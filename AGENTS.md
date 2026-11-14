@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The civilizations portal is a self-contained vanilla HTML/JS app in `public/portal.html`, shown full-screen by `src/routes/index.tsx` in an iframe. Why: it is ~4k lines of imperative DOM code; porting to React would risk breaking its many features.
+- Portal photos are hosted on the Lovable CDN and referenced through the `window.IMG_MAP` object in `portal.html` (gallery filename / landmark name / map record id -> URL). Why: hotlinking Wikimedia is rate-limited and many original filenames did not exist.
+- Map libraries (d3, topojson, world-atlas) are vendored in `public/portal-lib/`. Why: the map should not depend on a third-party CDN.
