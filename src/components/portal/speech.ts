@@ -1,0 +1,187 @@
+// Browser-side narrator: streams Lovable AI speech chunk by chunk and exposes a live
+// loudness level so the Thoth model can move its beak while it talks.
+import { createParser } from "eventsource-parser";
+
+type Listener = (speaking: boolean) => void;
+
+function cleanForSpeech(text: string) {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/^.*المصادر:.*$/gm, "")
+    .replace(/[*_#>`~|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function splitForSpeech(text: string, max = 380): string[] {
+  const clean = cleanForSpeech(text);
+  const sentences = clean.match(/[^.!؟?،;\n]+[.!؟?،;]*/g) ?? [clean];
+  const chunks: string[] = [];
+  let cur = "";
+  for (const s of sentences) {
+    if ((cur + s).length > max && cur) {
+      chunks.push(cur.trim());
+      cur = "";
+    }
+    cur += s;
+    while (cur.length > max * 1.6) {
+      chunks.push(cur.slice(0, max));
+      cur = cur.slice(max);
+    }
+  }
+  if (cur.trim()) chunks.push(cur.trim());
+  return chunks.filter((c) => c.replace(/[\s.،]/g, "").length > 0);
+}
+
+class Narrator {
+  private ctx: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  private sources = new Set<AudioBufferSourceNode>();
+  private abort: AbortController | null = null;
+  private listeners = new Set<Listener>();
+  private buf = new Uint8Array(512);
+  speaking = false;
+  owner: string | null = null;
+
+  onChange(fn: Listener) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  private set(v: boolean) {
+    this.speaking = v;
+    this.listeners.forEach((l) => l(v));
+  }
+
+  /** 0..1 loudness of what is currently playing. */
+  level() {
+    if (!this.analyser || !this.speaking) return 0;
+    this.analyser.getByteTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) {
+      const v = (this.buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.min(1, Math.sqrt(sum / this.buf.length) * 4);
+  }
+
+  stop() {
+    this.abort?.abort();
+    this.abort = null;
+    for (const s of this.sources) {
+      try {
+        s.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    this.sources.clear();
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    this.owner = null;
+    if (this.speaking) this.set(false);
+  }
+
+  async speak(text: string, owner = "default"): Promise<void> {
+    this.stop();
+    const chunks = splitForSpeech(text);
+    if (!chunks.length) return;
+    this.owner = owner;
+    const controller = new AbortController();
+    this.abort = controller;
+    if (!this.ctx) {
+      this.ctx = new AudioContext({ sampleRate: 24000 });
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 512;
+      this.analyser.connect(this.ctx.destination);
+    }
+    const ctx = this.ctx;
+    if (ctx.state === "suspended") await ctx.resume();
+    this.set(true);
+    let playhead = ctx.currentTime + 0.05;
+    let last: Promise<void> = Promise.resolve();
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        if (controller.signal.aborted) return;
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: chunks[i] }),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) throw new Error(`tts ${res.status}`);
+        let pending = new Uint8Array(0);
+        let done = false;
+        const parser = createParser({
+          onEvent: (ev) => {
+            const p = JSON.parse(ev.data) as { type: string; audio?: string; error?: unknown };
+            if (p.type === "error" || p.error) throw new Error("speech failed");
+            if (p.type === "speech.audio.done") {
+              done = true;
+              return;
+            }
+            if (p.type !== "speech.audio.delta" || !p.audio) return;
+            const inc = Uint8Array.from(atob(p.audio), (c) => c.charCodeAt(0));
+            const bytes = new Uint8Array(pending.length + inc.length);
+            bytes.set(pending);
+            bytes.set(inc, pending.length);
+            const usable = bytes.length - (bytes.length % 2);
+            const view = new DataView(bytes.buffer);
+            const samples = new Float32Array(usable / 2);
+            for (let k = 0; k < samples.length; k++) samples[k] = view.getInt16(k * 2, true) / 32768;
+            pending = bytes.slice(usable);
+            if (!samples.length) return;
+            const b = ctx.createBuffer(1, samples.length, 24000);
+            b.copyToChannel(samples, 0);
+            const src = ctx.createBufferSource();
+            src.buffer = b;
+            src.connect(this.analyser!);
+            this.sources.add(src);
+            last = new Promise((r) => {
+              src.onended = () => {
+                this.sources.delete(src);
+                r();
+              };
+            });
+            playhead = Math.max(playhead, ctx.currentTime + 0.05);
+            src.start(playhead);
+            playhead += b.duration;
+          },
+        });
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        for (;;) {
+          const n = await reader.read();
+          if (n.done) break;
+          parser.feed(n.value);
+        }
+        if (!done) throw new Error("incomplete speech");
+      }
+      await last;
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      console.warn("Lovable AI speech unavailable, using the browser voice", e);
+      await this.browserSpeak(chunks.join(" "), controller.signal);
+    } finally {
+      if (this.abort === controller) {
+        this.abort = null;
+        this.owner = null;
+        this.set(false);
+      }
+    }
+  }
+
+  private browserSpeak(text: string, signal: AbortSignal) {
+    return new Promise<void>((resolve) => {
+      if (typeof speechSynthesis === "undefined") return resolve();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-EG";
+      const v = speechSynthesis.getVoices().find((x) => x.lang.startsWith("ar"));
+      if (v) u.voice = v;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      signal.addEventListener("abort", () => resolve(), { once: true });
+      speechSynthesis.speak(u);
+    });
+  }
+}
+
+export const narrator = new Narrator();
