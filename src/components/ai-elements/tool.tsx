@@ -45,13 +45,13 @@ export type ToolHeaderProps = {
 );
 
 const statusLabels: Record<ToolPart["state"], string> = {
-  "approval-requested": "Awaiting Approval",
-  "approval-responded": "Responded",
-  "input-available": "Running",
-  "input-streaming": "Pending",
-  "output-available": "Completed",
-  "output-denied": "Denied",
-  "output-error": "Error",
+  "approval-requested": "بانتظار الموافقة",
+  "approval-responded": "تم الرد",
+  "input-available": "جارٍ البحث",
+  "input-streaming": "قيد التحضير",
+  "output-available": "تم",
+  "output-denied": "مرفوض",
+  "output-error": "خطأ",
 };
 
 const statusIcons: Record<ToolPart["state"], ReactNode> = {
@@ -155,7 +155,7 @@ export const ToolOutput = ({
   return (
     <div className={cn("space-y-2", className)} {...props}>
       <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-        {errorText ? "Error" : "Result"}
+        {errorText ? "خطأ" : "النتيجة"}
       </h4>
       <div
         className={cn(
