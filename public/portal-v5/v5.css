@@ -1,0 +1,68 @@
+/* ===== حضارات v5: هوية هادئة رملية + إضافات ===== */
+:root{--sand-1:#fbf6ea;--sand-2:#f1e6cc;--sand-3:#dcc49a;--gold:#c49a5a;--ink:#2a2620;--nile:#2f5574}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+h1,h2,h3,.logo,.menu-head strong{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif}
+body.has-civ-bg{background-attachment:fixed!important;background-size:cover!important;background-position:center!important}
+body.has-civ-bg::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.84;z-index:-1;pointer-events:none}
+body.has-civ-bg main.container{position:relative}
+/* gentle floating ornaments */
+.v5-orn{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.v5-orn i{position:absolute;display:block;width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.18;animation:v5float 18s linear infinite}
+@keyframes v5float{0%{transform:translateY(105vh) scale(.6)}100%{transform:translateY(-10vh) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.v5-orn{display:none}}
+header{position:relative;z-index:2}
+main.container,footer{position:relative;z-index:1}
+.v5-logo{display:flex;align-items:center;gap:10px}
+.v5-logo img{height:38px;width:auto;background:var(--sand-1);border-radius:12px;padding:5px 10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.v5-account{position:fixed;top:14px;right:16px;z-index:1500;display:flex;align-items:center;gap:8px;border:1px solid rgba(196,154,90,.45);background:rgba(251,246,234,.92);color:#2a2620;border-radius:999px;padding:7px 14px 7px 8px;font:600 .9rem "IBM Plex Sans Arabic",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+.v5-account .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2f5574;color:#fbf6ea;font-size:.85rem}
+.hero{background:radial-gradient(circle at 85% 10%,rgba(246,214,140,.28),transparent 34%),radial-gradient(circle at 10% 90%,rgba(196,154,90,.25),transparent 40%),linear-gradient(130deg,#1f3a52,#2f5574 55%,#7a5530)!important}
+.hero::after{content:"𓂀 𓋹 𓆣 𓅝 𓇳 𓊝";position:absolute;bottom:10px;left:18px;font-size:1.6rem;letter-spacing:10px;color:rgba(255,240,200,.16);pointer-events:none}
+.v5-hero-brand{display:block;margin:0 auto 14px;height:64px;width:auto;background:rgba(251,246,234,.95);border-radius:16px;padding:8px 18px}
+.civ-card{border:1px solid rgba(196,154,90,.25)}
+.v5-divider{height:14px;margin:26px auto;max-width:420px;background:radial-gradient(circle,var(--gold) 2px,transparent 3px) center/18px 14px repeat-x;opacity:.5}
+/* read-aloud bar */
+.v5-readbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(196,154,90,.16),rgba(47,85,116,.08));border:1px solid rgba(196,154,90,.35)}
+.v5-readbar button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 16px;background:var(--primary);color:#fff;font:700 .95rem inherit;cursor:pointer}
+.v5-readbar button.on{background:#9c4221}
+.v5-readbar small{color:var(--text-muted)}
+.v5-wave{display:inline-flex;gap:3px;align-items:end;height:16px}.v5-wave i{width:3px;background:currentColor;border-radius:2px;animation:v5wave 1s ease-in-out infinite}.v5-wave i:nth-child(2){animation-delay:.15s}.v5-wave i:nth-child(3){animation-delay:.3s}.v5-wave i:nth-child(4){animation-delay:.45s}
+@keyframes v5wave{0%,100%{height:4px}50%{height:16px}}
+/* games */
+.v5-section{margin:26px 0;padding:18px;border-radius:20px;background:var(--card-bg);border:1px solid var(--border);box-shadow:var(--shadow)}
+.v5-section>h3{margin:0 0 6px;color:var(--primary)}
+.v5-section .lead{color:var(--text-muted);margin:0 0 12px;font-size:.93rem}
+.v5-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.v5-tabs button{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:7px 13px;font:inherit;cursor:pointer}.v5-tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.v5-match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.v5-match .col{display:flex;flex-direction:column;gap:8px}
+.v5-card{border:2px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);padding:8px;font:inherit;cursor:pointer;text-align:right;transition:.18s;line-height:1.6}
+.v5-card img{width:100%;height:96px;object-fit:cover;border-radius:10px;display:block}
+.v5-card.sel{border-color:var(--accent);box-shadow:0 0 0 3px rgba(214,158,46,.25)}
+.v5-card.ok{border-color:var(--success);background:var(--success-bg);cursor:default}
+.v5-card.bad{animation:v5shake .35s}
+@keyframes v5shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.v5-tf{display:flex;flex-direction:column;gap:10px}.v5-tf .stmt{font-size:1.05rem;line-height:1.9;padding:14px;border-radius:14px;background:var(--bg)}
+.v5-row{display:flex;gap:8px;flex-wrap:wrap}.v5-row button,.v5-btn{border:0;border-radius:12px;padding:10px 16px;background:var(--primary);color:#fff;font:700 .95rem inherit;cursor:pointer}.v5-btn.ghost{background:var(--bg2);color:var(--text)}
+.v5-score{font-weight:700;color:var(--success)}
+/* videos */
+.v5-videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.v5-video{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-decoration:none;transition:.18s}
+.v5-video:hover{transform:translateY(-2px);border-color:var(--accent)}
+.v5-video .yt{flex:0 0 40px;height:28px;border-radius:8px;background:#e62117;display:grid;place-items:center}
+.v5-video .yt:after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.v5-video b{display:block;font-size:.95rem}.v5-video small{color:var(--text-muted)}
+/* congrats */
+.v5-congrats{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:rgba(20,26,34,.55);backdrop-filter:blur(3px);animation:v5fade .25s}
+.v5-congrats .box{width:min(440px,92vw);background:var(--card-bg);color:var(--text);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);border:1px solid rgba(196,154,90,.5);animation:v5pop .35s cubic-bezier(.2,1.4,.4,1)}
+.v5-congrats h2{color:var(--primary);margin:6px 0}.v5-congrats .chap{font-weight:800;color:#9c4221;font-size:1.15rem}
+.v5-congrats .art{margin:16px 0;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(196,154,90,.2),rgba(196,154,90,.05));border:1px dashed var(--gold)}
+.v5-congrats .art img{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+@keyframes v5fade{from{opacity:0}}@keyframes v5pop{from{transform:scale(.8);opacity:0}}
+.v5-confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:3001;pointer-events:none;animation:v5fall 2.6s ease-in forwards}
+@keyframes v5fall{to{transform:translateY(105vh) rotate(720deg);opacity:.7}}
+/* settings backgrounds */
+.v5-bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.v5-bg-grid button{position:relative;border:3px solid transparent;border-radius:14px;padding:0;overflow:hidden;cursor:pointer;background:var(--bg2);height:86px}
+.v5-bg-grid button img{width:100%;height:100%;object-fit:cover;display:block}
+.v5-bg-grid button span{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:3px 5px}
+.v5-bg-grid button.active{border-color:var(--accent)}
