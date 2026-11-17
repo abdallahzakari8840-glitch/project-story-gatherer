@@ -1,0 +1,120 @@
+// Everything that lives above the portal iframe: the Thoth guide, accounts and the
+// group game room. The portal (same origin) talks to it through window.civBridge.
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+
+import mark from "@/assets/hadarat-mark.png.asset.json";
+import { AccountDialog, AuthDialog } from "./AuthDialog";
+import { RoomDialog } from "./RoomDialog";
+import type { CivQuestions } from "./room-logic";
+import { narrator } from "./speech";
+import type { GuideContext } from "./ThothGuide";
+import { useAuth } from "./useAuth";
+
+const ThothGuide = lazy(() => import("./ThothGuide"));
+
+type AuthInfo = { name: string; email: string | null } | null;
+
+export type CivBridge = {
+  openGuide: (ctx?: GuideContext) => void;
+  setContext: (ctx: GuideContext) => void;
+  speak: (text: string, owner?: string) => Promise<void>;
+  stopSpeaking: () => void;
+  speakingOwner: () => string | null;
+  onSpeaking: (cb: (speaking: boolean, owner: string | null) => void) => () => void;
+  openAuth: (mode?: "signin" | "signup" | "forgot") => void;
+  openAccount: () => void;
+  getUser: () => AuthInfo;
+  onAuth: (cb: (u: AuthInfo) => void) => () => void;
+  registerCivs: (civs: CivQuestions[]) => void;
+  openRoom: () => void;
+};
+
+declare global {
+  interface Window {
+    civBridge?: CivBridge;
+  }
+}
+
+export default function PortalOverlays() {
+  const { user, profile, setProfile, name } = useAuth();
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [ctx, setCtx] = useState<GuideContext>({});
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [roomOpen, setRoomOpen] = useState(false);
+  const [roomCode, setRoomCode] = useState<string | undefined>();
+  const [civs, setCivs] = useState<CivQuestions[]>([]);
+  const authListeners = useRef(new Set<(u: AuthInfo) => void>());
+  const authInfo = useRef<AuthInfo>(null);
+
+  authInfo.current = user ? { name, email: user.email ?? null } : null;
+  useEffect(() => {
+    authListeners.current.forEach((cb) => cb(authInfo.current));
+  }, [user, name]);
+
+  useEffect(() => {
+    const bridge: CivBridge = {
+      openGuide: (c) => {
+        if (c) setCtx(c);
+        setGuideOpen(true);
+      },
+      setContext: (c) => setCtx(c),
+      speak: (text, owner = "portal") => narrator.speak(text, owner),
+      stopSpeaking: () => narrator.stop(),
+      speakingOwner: () => (narrator.speaking ? narrator.owner : null),
+      onSpeaking: (cb) => narrator.onChange((v) => cb(v, narrator.owner)),
+      openAuth: (mode = "signin") => {
+        setAuthMode(mode);
+        setAuthOpen(true);
+      },
+      openAccount: () => (authInfo.current ? setAccountOpen(true) : (setAuthMode("signin"), setAuthOpen(true))),
+      getUser: () => authInfo.current,
+      onAuth: (cb) => {
+        authListeners.current.add(cb);
+        cb(authInfo.current);
+        return () => authListeners.current.delete(cb);
+      },
+      registerCivs: (list) => setCivs(list),
+      openRoom: () => setRoomOpen(true),
+    };
+    window.civBridge = bridge;
+    const room = new URLSearchParams(window.location.search).get("room");
+    if (room) {
+      setRoomCode(room.toUpperCase().slice(0, 5));
+      setRoomOpen(true);
+    }
+    return () => {
+      if (window.civBridge === bridge) delete window.civBridge;
+    };
+  }, []);
+
+  return (
+    <>
+      {!guideOpen && (
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="thoth-fab fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-border bg-card py-1.5 pe-4 ps-1.5 text-card-foreground shadow-xl transition hover:-translate-y-0.5"
+          aria-label="اسأل تحوت، إله الحكمة"
+        >
+          <span className="grid size-10 place-items-center rounded-full bg-secondary">
+            <img src={mark.url} alt="" className="h-7 w-auto" />
+          </span>
+          <span className="text-right leading-tight">
+            <b className="block font-display text-sm">اسأل تحوت</b>
+            <small className="text-xs text-muted-foreground">تاريخ • حضارات • جغرافيا</small>
+          </span>
+        </button>
+      )}
+      {guideOpen && (
+        <Suspense fallback={null}>
+          <ThothGuide context={ctx} onClose={() => setGuideOpen(false)} />
+        </Suspense>
+      )}
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={authMode} />
+      {user && <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} user={user} profile={profile} onSaved={setProfile} />}
+      <RoomDialog open={roomOpen} onOpenChange={setRoomOpen} civs={civs} defaultName={name} initialCode={roomCode} />
+    </>
+  );
+}
