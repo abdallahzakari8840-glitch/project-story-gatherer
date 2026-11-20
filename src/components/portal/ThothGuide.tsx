@@ -93,7 +93,10 @@ export default function ThothGuide({ context, onClose }: { context: GuideContext
   voiceModeRef.current = voiceMode;
   const lastSpoken = useRef<string | null>(null);
 
-  useEffect(() => narrator.onChange((v) => { setSpeaking(v); if (!v) setSpeakingId(null); }), []);
+  useEffect(() => {
+    const off = narrator.onChange((v) => { setSpeaking(v); if (!v) setSpeakingId(null); });
+    return () => { off(); };
+  }, []);
   useEffect(() => { localStorage.setItem("thothAutoSpeak", autoSpeak ? "1" : "0"); }, [autoSpeak]);
   useEffect(() => () => { narrator.stop(); recRef.current?.stop(); }, []);
 
@@ -109,7 +112,7 @@ export default function ThothGuide({ context, onClose }: { context: GuideContext
     rec.interimResults = false;
     rec.continuous = false;
     rec.onresult = (e) => {
-      const text = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
+      const text = Array.from(e.results).map((r) => r[0]?.transcript ?? "").join(" ").trim();
       if (text) sendMessage({ text });
     };
     rec.onerror = () => setListening(false);

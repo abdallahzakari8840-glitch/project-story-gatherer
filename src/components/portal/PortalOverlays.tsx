@@ -114,7 +114,7 @@ export default function PortalOverlays() {
       )}
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={authMode} />
       {user && <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} user={user} profile={profile} onSaved={setProfile} />}
-      <RoomDialog open={roomOpen} onOpenChange={setRoomOpen} civs={civs} defaultName={name} initialCode={roomCode} />
+      <RoomDialog open={roomOpen} onOpenChange={setRoomOpen} civs={civs} defaultName={name} {...(roomCode ? { initialCode: roomCode } : {})} />
     </>
   );
 }

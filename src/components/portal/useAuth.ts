@@ -8,7 +8,7 @@ export type Profile = { display_name: string | null; avatar_url: string | null; 
 export function displayNameOf(user: User | null, profile: Profile | null) {
   if (!user) return "";
   const m = user.user_metadata as Record<string, string | undefined>;
-  return profile?.display_name || m.display_name || m.full_name || m.name || user.email?.split("@")[0] || "مستكشف";
+  return profile?.display_name || m["display_name"] || m["full_name"] || m["name"] || user.email?.split("@")[0] || "مستكشف";
 }
 
 export function useAuth() {

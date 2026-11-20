@@ -26,8 +26,8 @@ function taperedBeak(length: number, r0: number, curve: number, segments = 24) {
     const r = r0 * (1 - t * 0.92);
     for (let j = 0; j < radial; j++) {
       const a = (j / radial) * Math.PI * 2;
-      const n = frames.normals[i].clone().multiplyScalar(Math.cos(a) * r);
-      const b = frames.binormals[i].clone().multiplyScalar(Math.sin(a) * r * 0.75);
+      const n = frames.normals[i]!.clone().multiplyScalar(Math.cos(a) * r);
+      const b = frames.binormals[i]!.clone().multiplyScalar(Math.sin(a) * r * 0.75);
       positions.push(p.x + n.x + b.x, p.y + n.y + b.y, p.z + n.z + b.z);
     }
   }
