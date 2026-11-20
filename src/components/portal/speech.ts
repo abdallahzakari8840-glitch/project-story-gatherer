@@ -59,7 +59,7 @@ class Narrator {
     this.analyser.getByteTimeDomainData(this.buf);
     let sum = 0;
     for (let i = 0; i < this.buf.length; i++) {
-      const v = (this.buf[i] - 128) / 128;
+      const v = (this.buf[i]! - 128) / 128;
       sum += v * v;
     }
     return Math.min(1, Math.sqrt(sum / this.buf.length) * 4);

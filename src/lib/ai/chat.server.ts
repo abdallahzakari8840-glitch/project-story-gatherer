@@ -33,7 +33,7 @@ const bodySchema = z.object({
 });
 
 export async function handleChat(request: Request) {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return Response.json({ error: "خدمة الذكاء الاصطناعي غير مهيأة." }, { status: 500 });
 
   let parsed: z.infer<typeof bodySchema>;

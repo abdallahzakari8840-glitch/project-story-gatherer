@@ -104,6 +104,7 @@ export function RoomDialog({
     if (!s || s.phase !== "question") return;
     if (h.timer) clearTimeout(h.timer);
     const q = h.questions[s.index];
+    if (!q) return;
     const scores = { ...s.scores };
     const right: string[] = [];
     for (const [pid, a] of Object.entries(h.answers)) {
@@ -119,6 +120,7 @@ export function RoomDialog({
       const h = hostData.current;
       const s = h.state!;
       const q = h.questions[index];
+      if (!q) return;
       h.answers = {};
       setMyChoice(null);
       const names: Record<string, string> = { ...s.names };

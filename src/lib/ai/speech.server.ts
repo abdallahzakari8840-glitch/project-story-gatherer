@@ -4,7 +4,7 @@ const MODEL = "google/gemini-3.1-flash-tts-preview";
 const VOICE = "Charon";
 
 export async function handleSpeech(request: Request) {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return Response.json({ error: "خدمة الصوت غير مهيأة." }, { status: 500 });
   let text = "";
   try {

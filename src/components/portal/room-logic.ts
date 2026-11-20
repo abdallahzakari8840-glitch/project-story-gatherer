@@ -20,7 +20,9 @@ function shuffle<T>(arr: T[], rand: () => number) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    const t = a[i]!;
+    a[i] = a[j]!;
+    a[j] = t;
   }
   return a;
 }
@@ -42,7 +44,7 @@ export function buildQuestionSet(civs: CivQuestions[], civId: string | "all", co
     .slice(0, count)
     .map((q) => {
       const order = shuffle(q.options.map((_, i) => i), rand);
-      return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+      return { ...q, options: order.map((i) => q.options[i]!), answer: order.indexOf(q.answer) };
     });
 }
 
