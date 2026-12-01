@@ -17,7 +17,7 @@ type AuthInfo = { name: string; email: string | null } | null;
 export type CivBridge = {
   openGuide: (ctx?: GuideContext) => void;
   setContext: (ctx: GuideContext) => void;
-  speak: (text: string, owner?: string) => Promise<void>;
+  speak: (text: string, owner?: string, voice?: string) => Promise<void>;
   stopSpeaking: () => void;
   speakingOwner: () => string | null;
   onSpeaking: (cb: (speaking: boolean, owner: string | null) => void) => () => void;
@@ -27,6 +27,7 @@ export type CivBridge = {
   onAuth: (cb: (u: AuthInfo) => void) => () => void;
   registerCivs: (civs: CivQuestions[]) => void;
   openRoom: () => void;
+  setLanguage: (language: "ar" | "en") => void;
 };
 
 declare global {
@@ -45,6 +46,7 @@ export default function PortalOverlays() {
   const [roomOpen, setRoomOpen] = useState(false);
   const [roomCode, setRoomCode] = useState<string | undefined>();
   const [civs, setCivs] = useState<CivQuestions[]>([]);
+  const [language, setLanguage] = useState<"ar" | "en">("ar");
   const authListeners = useRef(new Set<(u: AuthInfo) => void>());
   const authInfo = useRef<AuthInfo>(null);
 
@@ -54,13 +56,23 @@ export default function PortalOverlays() {
   }, [user, name]);
 
   useEffect(() => {
+    const stored = localStorage.getItem("hadaratLang");
+    if (stored === "en") setLanguage("en");
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  }, [language]);
+
+  useEffect(() => {
     const bridge: CivBridge = {
       openGuide: (c) => {
         if (c) setCtx(c);
         setGuideOpen(true);
       },
       setContext: (c) => setCtx(c),
-      speak: (text, owner = "portal") => narrator.speak(text, owner),
+      speak: (text, owner = "portal", voice) => narrator.speak(text, owner, voice),
       stopSpeaking: () => narrator.stop(),
       speakingOwner: () => (narrator.speaking ? narrator.owner : null),
       onSpeaking: (cb) => narrator.onChange((v) => cb(v, narrator.owner)),
@@ -77,6 +89,7 @@ export default function PortalOverlays() {
       },
       registerCivs: (list) => setCivs(list),
       openRoom: () => setRoomOpen(true),
+      setLanguage,
     };
     window.civBridge = bridge;
     const room = new URLSearchParams(window.location.search).get("room");
@@ -103,13 +116,13 @@ export default function PortalOverlays() {
           </span>
           <span className="text-right leading-tight">
             <b className="block font-display text-sm">اسأل تحوت</b>
-            <small className="text-xs text-muted-foreground">تاريخ • حضارات • جغرافيا</small>
+            <small className="text-xs text-muted-foreground">تاريخ • حضارات</small>
           </span>
         </button>
       )}
       {guideOpen && (
         <Suspense fallback={null}>
-          <ThothGuide context={ctx} onClose={() => setGuideOpen(false)} />
+          <ThothGuide context={ctx} language={language} onClose={() => setGuideOpen(false)} />
         </Suspense>
       )}
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={authMode} />

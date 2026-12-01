@@ -111,7 +111,9 @@
         return '<ol class="v5-day-line">' + SLOTS.map(function (s, i) { return '<li class="' + (i < step ? 'done' : i === step ? 'now' : '') + '"><span>' + s[0] + '</span><small>' + s[1] + '</small></li>'; }).join('') + '</ol>';
       }
       function render(outcome) {
-        var head = '<figure class="v5-day-hero"><img src="' + BASE + d.img + '" alt="' + esc(d.cap) + '"><figcaption>' + esc(d.cap) + '</figcaption></figure><p class="v5-day-who">👤 أنت: ' + esc(d.who) + '</p>' + timeline() + bars();
+        var timeIndex = Math.min(step, SLOTS.length - 1);
+        var timeImage = d.img.replace(/\.jpg$/, '-' + timeIndex + '.jpg');
+        var head = '<figure class="v5-day-hero v6-time-' + timeIndex + '"><img src="' + BASE + timeImage + '" alt="' + esc(d.cap) + ' — ' + esc(SLOTS[timeIndex][1]) + '"><figcaption>' + SLOTS[timeIndex][0] + ' ' + esc(SLOTS[timeIndex][1]) + ' • ' + esc(d.cap) + '</figcaption></figure><p class="v5-day-who">👤 أنت: ' + esc(d.who) + '</p>' + timeline() + bars();
         if (step >= SLOTS.length) {
           var t = titleFor(st);
           host.innerHTML = head + '<article class="v5-day-card v5-day-end"><div style="font-size:2.6rem">' + t[0] + '</div><h3>انتهى يومك: ' + t[1] + '</h3><p>هذا ما تعلّمته اليوم:</p><ul>' + log.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="v5-row" style="justify-content:center"><button class="v5-btn" data-again>عِش اليوم من جديد</button><button class="v5-btn ghost" data-other>جرّب حضارة أخرى</button></div></article>';
