@@ -23,6 +23,7 @@ const INSTRUCTIONS = `أنت «تحوت»، إله الحكمة والمعرفة
 
 const bodySchema = z.object({
   messages: z.array(z.any()).min(1).max(60),
+  language: z.enum(["ar", "en"]).optional(),
   context: z
     .object({
       civ: z.string().max(80).optional(),
@@ -45,6 +46,7 @@ export async function handleChat(request: Request) {
   const messages = parsed.messages as UIMessage[];
 
   const ctx = parsed.context;
+  const languageNote = parsed.language === "en" ? "\n\nAnswer entirely in clear, simple English, including the Sources heading. Keep Wikipedia source links." : "";
   const contextNote =
     ctx && (ctx.civ || ctx.chapter)
       ? `\n\nالطالب يقرأ الآن: ${ctx.civ ?? ""}${ctx.chapter ? ` — فصل «${ctx.chapter}»` : ""}.${
@@ -62,7 +64,7 @@ export async function handleChat(request: Request) {
 
   const result = streamText({
     model: provider.responses(MODEL),
-    instructions: INSTRUCTIONS + contextNote,
+    instructions: INSTRUCTIONS + languageNote + contextNote,
     messages: await convertToModelMessages(messages),
     abortSignal: request.signal,
     stopWhen: stepCountIs(50),

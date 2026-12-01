@@ -65,9 +65,7 @@ class Narrator {
     return Math.min(1, Math.sqrt(sum / this.buf.length) * 4);
   }
 
-  stop() {
-    this.abort?.abort();
-    this.abort = null;
+  private stopBuffers() {
     for (const s of this.sources) {
       try {
         s.stop();
@@ -76,12 +74,18 @@ class Narrator {
       }
     }
     this.sources.clear();
+  }
+
+  stop() {
+    this.abort?.abort();
+    this.abort = null;
+    this.stopBuffers();
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
     this.owner = null;
     if (this.speaking) this.set(false);
   }
 
-  async speak(text: string, owner = "default"): Promise<void> {
+  async speak(text: string, owner = "default", voice = "Charon"): Promise<void> {
     this.stop();
     const chunks = splitForSpeech(text);
     if (!chunks.length) return;
@@ -105,7 +109,7 @@ class Narrator {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: chunks[i] }),
+          body: JSON.stringify({ text: chunks[i], voice }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) throw new Error(`tts ${res.status}`);
@@ -159,6 +163,9 @@ class Narrator {
     } catch (e) {
       if (controller.signal.aborted) return;
       console.warn("Lovable AI speech unavailable, using the browser voice", e);
+      // A failed later chunk may leave earlier audio scheduled; stop it before the fallback starts.
+      this.stopBuffers();
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
       await this.browserSpeak(chunks.join(" "), controller.signal);
     } finally {
       if (this.abort === controller) {
@@ -173,8 +180,9 @@ class Narrator {
     return new Promise<void>((resolve) => {
       if (typeof speechSynthesis === "undefined") return resolve();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "ar-EG";
-      const v = speechSynthesis.getVoices().find((x) => x.lang.startsWith("ar"));
+      const english = !/[\u0600-\u06ff]/.test(text);
+      u.lang = english ? "en-US" : "ar-EG";
+      const v = speechSynthesis.getVoices().find((x) => x.lang.startsWith(english ? "en" : "ar"));
       if (v) u.voice = v;
       u.onend = () => resolve();
       u.onerror = () => resolve();
