@@ -25,7 +25,36 @@
   H.MAP_INFO = INFO;
   var projection, path, svg, landLayer, civLayer, labelLayer, zoomBehavior;
   var land, eras = {}, activeCiv = null, activeEra = 0;
-  var host, mapEl, cardEl, btnEl;
+  var host, mapEl, cardEl, btnEl, dataPromise = null, dataReady = false;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var old = document.querySelector('script[data-v6-map-lib="' + src + '"]');
+      if (old) {
+        if (old.dataset.loaded === '1') resolve();
+        else { old.addEventListener('load', resolve, { once: true }); old.addEventListener('error', reject, { once: true }); }
+        return;
+      }
+      var script = document.createElement('script'); script.src = src; script.dataset.v6MapLib = src;
+      script.onload = function () { script.dataset.loaded = '1'; resolve(); }; script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  function ensureData() {
+    if (dataPromise) return dataPromise;
+    dataPromise = Promise.all([
+      loadScript('/portal-lib/d3.min.js'),
+      loadScript('/portal-lib/topojson-client.min.js'),
+      fetch('/portal-lib/land-50m.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch('/portal-lib/civ-eras.json').then(function (r) { if (!r.ok) throw Error('eras'); return r.json(); })
+    ]).then(function (results) {
+      land = results[2]; eras = results[3]; dataReady = true;
+      if (mapEl && cardEl && btnEl && document.body.contains(mapEl)) initMap();
+    }).catch(function () {
+      dataPromise = null;
+      if (cardEl) cardEl.textContent = 'تعذر تحميل بيانات الحدود التاريخية. أعد فتح الخريطة للمحاولة.';
+    });
+    return dataPromise;
+  }
   function mapFit(feature) {
     var b = path.bounds(feature);
     if (!isFinite(b[0][0])) return;
@@ -36,10 +65,15 @@
     svg.transition().duration(750).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
   }
   function gallery(id) {
-    var rows = (typeof civGalleries !== 'undefined' && civGalleries[id]) || [];
-    return '<div class="v6-map-gallery">' + rows.slice(0, 3).map(function (row) {
-      return '<figure><img src="' + esc(galleryImg(row[0])) + '" alt="' + esc(row[1]) + '" loading="lazy"><figcaption>' + esc(row[1]) + '</figcaption></figure>';
-    }).join('') + '</div>';
+    var rows = ((typeof civGalleries !== 'undefined' && civGalleries[id]) || []).slice(0, 3);
+    var html = rows.map(function (row) {
+      return '<figure><img src="' + esc(wmDirect(row[0])) + '" alt="' + esc(row[1]) + '" loading="lazy"><figcaption>' + esc(row[1]) + '</figcaption></figure>';
+    }).join('');
+    // The eight additional map civilizations have a curated record image even
+    // though they do not have a chapter gallery in the original portal.
+    var record = window.IMG_MAP && window.IMG_MAP.r && (window.IMG_MAP.r[id] || window.IMG_MAP.r[id + '-map']);
+    if (record) html += '<figure><img src="' + esc(record) + '" alt="معلم من ' + esc(INFO[id].name) + '" loading="lazy"><figcaption>معلم من ' + esc(INFO[id].name) + '</figcaption></figure>';
+    return html ? '<div class="v6-map-gallery">' + html + '</div>' : '';
   }
   function setCard(id) {
     var info = INFO[id], list = eras[id] || [], e = list[activeEra] || list[0];
@@ -75,28 +109,30 @@
     H.qa('[data-mapciv]', btnEl).forEach(function (b) { b.onclick = function () { var id = b.dataset.mapciv; activeEra = Math.max(0, (eras[id] || []).length - 1); drawCiv(id); }; });
   }
   function initMap() {
+    if (!dataReady || !window.d3 || !mapEl || !cardEl || !btnEl) return;
     mapEl.innerHTML = ''; cardEl.innerHTML = ''; makeButtons();
     svg = d3.select(mapEl).append('svg').attr('viewBox', '0 0 ' + WIDTH + ' ' + HEIGHT).attr('role', 'img').attr('aria-label', 'خريطة تاريخية تفاعلية');
     var g = svg.append('g');
     projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [WIDTH - 8, HEIGHT - 8]], { type: 'Sphere' }); path = d3.geoPath(projection);
     g.append('path').datum({ type: 'Sphere' }).attr('fill', '#eaf3f6');
     landLayer = g.append('g'); civLayer = g.append('g'); labelLayer = g.append('g');
-    if (land) landLayer.selectAll('path').data(land.features).join('path').attr('d', path).attr('fill', '#eadfc7').attr('stroke', '#c5b492').attr('stroke-width', .4);
+    var landFeatures = land && land.type === 'Topology' && window.topojson ? topojson.feature(land, land.objects.land) : land;
+    if (landFeatures) {
+      var shapes = landFeatures.type === 'FeatureCollection' ? landFeatures.features : [landFeatures];
+      landLayer.selectAll('path').data(shapes).join('path').attr('d', path).attr('fill', '#eadfc7').attr('stroke', '#c5b492').attr('stroke-width', .4);
+    }
     zoomBehavior = d3.zoom().scaleExtent([1, 8]).on('zoom', function (e) { g.attr('transform', e.transform); g.selectAll('path').attr('stroke-width', function () { return .5 / e.transform.k; }); });
     svg.call(zoomBehavior);
     if (activeCiv) drawCiv(activeCiv, true);
   }
-  Promise.all([
-    fetch('/portal-lib/land-50m.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch('/portal-lib/civ-eras.json').then(function (r) { if (!r.ok) throw Error('eras'); return r.json(); })
-  ]).then(function (results) { land = results[0]; eras = results[1]; initMap(); }).catch(function () { cardEl.textContent = 'تعذر تحميل بيانات الحدود التاريخية.'; makeButtons(); });
   H.mapScreen = function () {
     host = H.openOverlay('🗺️ خريطة الحضارات عبر الزمن', '<p class="adventure-lead">لا تظهر أي حدود عند فتح الخريطة. اختر حضارة من الأزرار، ثم حرّك شريط الزمن لترى توسعها وانكماشها، واضغط أيقونتها لعرض صورها ووصفها.</p><div id="v5-map-area"></div><div id="v5-map-buttons" class="v5-map-btns"></div><div id="v5-map-card" class="v5-map-card"></div>');
     mapEl = q('#v5-map-area', host); cardEl = q('#v5-map-card', host); btnEl = q('#v5-map-buttons', host);
     mapEl.style.cssText = 'width:100%;aspect-ratio:2/1;background:#eaf3f6;border:1px solid var(--border);border-radius:16px;overflow:hidden';
     mapEl.querySelector('svg') && mapEl.querySelector('svg').remove();
     if (svg) { d3.select(mapEl).append(function () { return svg.node(); }); makeButtons(); if (activeCiv) setCard(activeCiv); }
-    else initMap();
+    else if (dataReady) initMap();
+    else { mapEl.innerHTML = '<p class="map-loading">جارٍ تجهيز الخريطة والعصور التاريخية…</p>'; ensureData(); }
   };
   var oldMapView = window.mapView;
   window.mapView = function () { var result = oldMapView.apply(this, arguments); setTimeout(function () { var old = q('#map-view'); if (!old) return; H.mapScreen(); old.style.display = 'none'; }, 0); return result; };

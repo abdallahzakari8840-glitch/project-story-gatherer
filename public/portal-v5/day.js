@@ -135,7 +135,8 @@
       }
       render();
     }
-    var first = pre && DAYS[pre] ? pre : (window.currentCiv && DAYS[currentCiv.id] ? currentCiv.id : ids[0]);
+    var selected = typeof currentCiv !== 'undefined' && currentCiv;
+    var first = pre && DAYS[pre] ? pre : (selected && DAYS[selected.id] ? selected.id : ids[0]);
     start(first);
   };
 })();
