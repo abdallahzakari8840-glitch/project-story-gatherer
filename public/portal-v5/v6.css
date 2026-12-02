@@ -1,5 +1,5 @@
 /* حضارات v6 — chapter index, local video thumbnails, language and 3D game pieces */
-.v6-lang{border:1px solid var(--border);border-radius:999px;background:var(--card-bg);color:var(--text);padding:7px 13px;font:700 .8rem system-ui;cursor:pointer;white-space:nowrap}
+.v6-lang{position:fixed;z-index:1600;top:17px;left:76px;display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--border);border-radius:999px;background:var(--card-bg);color:var(--text);padding:7px 13px;font:700 .8rem system-ui;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
 .v6-english body,.v6-english .v6-civ-view,.v6-english .adventure-window{direction:ltr;font-family:system-ui,sans-serif}
 .v6-english .v6-civ-view,.v6-english .v6-civ-view p,.v6-english .v6-monument,.v6-english .adventure-window{text-align:left}
 .v5-voice{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);font-size:.82rem}.v5-voice select{border:1px solid var(--border);background:var(--card-bg);color:var(--text);border-radius:10px;padding:6px;max-width:150px}

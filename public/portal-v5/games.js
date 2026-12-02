@@ -95,7 +95,7 @@
   }
 
   H.buildChapterGames = function () {
-    var content = q('#chapter-content'); if (!content || !window.currentCiv) return;
+    var content = q('#chapter-content'); if (!content || typeof currentCiv === 'undefined' || !currentCiv) return;
     qa('.v5-games-sec', content).forEach(function (x) { x.remove(); });
     var civ = currentCiv, ch = civ.chapters[currentChapterIndex];
     var sec = document.createElement('section'); sec.className = 'v5-section v5-games-sec';

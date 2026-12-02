@@ -59,7 +59,8 @@
   var CIVN = { egypt: ['جنود الفرعون', 'هرم'], mesopotamia: ['محاربو أكد', 'زقورة'], greece: ['جنود الهوبلايت', 'بارثينون'], rome: ['فيلق روماني', 'كولوسيوم'], china: ['حرس أسرة هان', 'سور عظيم'], islamic: ['فرسان', 'بيت الحكمة'], industrial: ['عمال المصانع', 'قصر الكريستال'] };
   var timer = null, sel = null;
   H.builderScreen = function () {
-    var civ = window.currentCiv ? currentCiv.id : (S.civ || 'egypt'); S.civ = civ;
+    var selected = typeof currentCiv !== 'undefined' && currentCiv;
+    var civ = selected ? selected.id : (S.civ || 'egypt'); S.civ = civ;
     var nm = CIVN[civ] || CIVN.egypt;
     var body = H.openOverlay('🏰 ابنِ حضارتك', '<p class="adventure-lead">ابنِ مدينة على أرض من 81 قطعة. اجمع الإنتاج من ستة أنواع من المباني، رقِّ قصر الحاكم لتفتح المكتبة والمعبد والأكاديمية، درّب ' + esc(nm[0]) + ' وابنِ ' + esc(nm[1]) + '. يُحفظ تقدمك تلقائياً.</p><div class="v5-cb-res" id="cb-res"></div><div class="v5-cb-wrap"><div class="v5-cb-board" id="cb-board"></div></div><div id="cb-panel" class="v5-cb-panel"></div>');
     var board = q('#cb-board', body), panel = q('#cb-panel', body), resEl = q('#cb-res', body);

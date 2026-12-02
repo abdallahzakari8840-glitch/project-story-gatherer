@@ -28,7 +28,7 @@
   }
   function parentBridge() { try { return window.parent && window.parent !== window ? window.parent.civBridge : null; } catch (e) { return null; } }
   function parts(value) { var m = String(value).match(/^(\s*)([\s\S]*?)(\s*)$/); return [m[1], m[2], m[3]]; }
-  function translatable(value) { return /[\u0600-\u06ff]/.test(value) && value.replace(/[\s\W_]/g, '').length > 0; }
+  function translatable(value) { return /[\u0600-\u06ff]/.test(value) && String(value).trim().length > 0; }
   function textNodes() {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
@@ -72,8 +72,8 @@
     if (lang !== 'en' || running) return;
     var all = Object.keys(queued); if (!all.length) return;
     var batch = [], size = 0;
-    for (var i = 0; i < all.length && batch.length < 35; i++) {
-      var s = all[i]; if (size + s.length > 7000 && batch.length) break;
+    for (var i = 0; i < all.length && batch.length < 45; i++) {
+      var s = all[i]; if (size + s.length > 11000 && batch.length) break;
       batch.push(s); size += s.length; delete queued[s];
     }
     running = true;
@@ -118,7 +118,9 @@
   }
   var button = document.createElement('button'); button.type = 'button'; button.className = 'v6-lang';
   button.onclick = function () { setLang(lang === 'ar' ? 'en' : 'ar'); };
-  var nav = document.querySelector('header nav'); if (nav) nav.insertBefore(button, nav.children[1] || null); else document.body.appendChild(button);
+  // The original portal hides its desktop navigation on every screen. Keep the
+  // language switch outside that navigation so it remains visible and usable.
+  document.body.appendChild(button);
   H.getLanguage = function () { return lang; };
   H.setLanguage = setLang;
   var observer = new MutationObserver(function () { if (!applying && lang === 'en') { clearTimeout(timer); timer = setTimeout(function () { timer = 0; apply(); }, 180); } });

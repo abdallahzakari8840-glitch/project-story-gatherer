@@ -194,7 +194,7 @@ function Figure({ mood }: { mood: ThothMood }) {
 export default function Thoth3D({ mood, className }: { mood: ThothMood; className?: string }) {
   return (
     <div className={className} data-scene-ready>
-      <Canvas camera={{ position: [0, 0.72, 4.25], fov: 32 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
+      <Canvas camera={{ position: [0, 0.55, 5.05], fov: 32 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={0.7} color="#fff1d6" />
         <hemisphereLight args={["#fff4dc", "#3b2a18", 0.65]} />
         <directionalLight position={[3, 5, 4]} intensity={2.2} color="#ffe2b0" />
