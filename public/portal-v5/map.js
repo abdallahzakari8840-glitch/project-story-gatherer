@@ -24,7 +24,7 @@
   };
   H.MAP_INFO = INFO;
   var projection, path, svg, landLayer, civLayer, labelLayer, zoomBehavior;
-  var land, eras = {}, activeCiv = null, activeEra = 0;
+  var land, eras = {}, mapGalleries = {}, activeCiv = null, activeEra = 0;
   var host, mapEl, cardEl, btnEl, dataPromise = null, dataReady = false;
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -45,9 +45,10 @@
       loadScript('/portal-lib/d3.min.js'),
       loadScript('/portal-lib/topojson-client.min.js'),
       fetch('/portal-lib/land-50m.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch('/portal-lib/civ-eras.json').then(function (r) { if (!r.ok) throw Error('eras'); return r.json(); })
+      fetch('/portal-lib/civ-eras.json').then(function (r) { if (!r.ok) throw Error('eras'); return r.json(); }),
+      fetch('/portal-lib/map-galleries.json').then(function (r) { if (!r.ok) throw Error('galleries'); return r.json(); })
     ]).then(function (results) {
-      land = results[2]; eras = results[3]; dataReady = true;
+      land = results[2]; eras = results[3]; mapGalleries = results[4]; dataReady = true;
       if (mapEl && cardEl && btnEl && document.body.contains(mapEl)) initMap();
     }).catch(function () {
       dataPromise = null;
@@ -65,12 +66,17 @@
     svg.transition().duration(750).call(zoomBehavior.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
   }
   function gallery(id) {
+    var curated = mapGalleries[id];
+    if (curated && curated.length) {
+      return '<div class="v6-map-gallery">' + curated.map(function (row) {
+        return '<figure><img src="' + esc(row.url) + '" alt="' + esc(row.caption) + '" loading="lazy"><figcaption>' + esc(row.caption) + '<small class="map-photo-credit"><a href="' + esc(row.source) + '" target="_blank" rel="noopener noreferrer">' + esc(row.author) + '</a> · ' + (row.licenseUrl ? '<a href="' + esc(row.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(row.license) + '</a>' : esc(row.license)) + ' · نسخة مصغرة</small></figcaption></figure>';
+      }).join('') + '</div>';
+    }
     var rows = ((typeof civGalleries !== 'undefined' && civGalleries[id]) || []).slice(0, 3);
     var html = rows.map(function (row) {
       return '<figure><img src="' + esc(wmDirect(row[0])) + '" alt="' + esc(row[1]) + '" loading="lazy"><figcaption>' + esc(row[1]) + '</figcaption></figure>';
     }).join('');
-    // The eight additional map civilizations have a curated record image even
-    // though they do not have a chapter gallery in the original portal.
+    // Original chapter civilizations retain their existing gallery and cover.
     var record = window.IMG_MAP && window.IMG_MAP.r && (window.IMG_MAP.r[id] || window.IMG_MAP.r[id + '-map']);
     if (record) html += '<figure><img src="' + esc(record) + '" alt="معلم من ' + esc(INFO[id].name) + '" loading="lazy"><figcaption>معلم من ' + esc(INFO[id].name) + '</figcaption></figure>';
     return html ? '<div class="v6-map-gallery">' + html + '</div>' : '';
