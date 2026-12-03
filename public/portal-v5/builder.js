@@ -59,10 +59,11 @@
   var CIVN = { egypt: ['جنود الفرعون', 'هرم'], mesopotamia: ['محاربو أكد', 'زقورة'], greece: ['جنود الهوبلايت', 'بارثينون'], rome: ['فيلق روماني', 'كولوسيوم'], china: ['حرس أسرة هان', 'سور عظيم'], islamic: ['فرسان', 'بيت الحكمة'], industrial: ['عمال المصانع', 'قصر الكريستال'] };
   var timer = null, sel = null;
   H.builderScreen = function () {
+    sel = null;
     var selected = typeof currentCiv !== 'undefined' && currentCiv;
     var civ = selected ? selected.id : (S.civ || 'egypt'); S.civ = civ;
     var nm = CIVN[civ] || CIVN.egypt;
-    var body = H.openOverlay('🏰 ابنِ حضارتك', '<p class="adventure-lead">ابنِ مدينة على أرض من 81 قطعة. اجمع الإنتاج من ستة أنواع من المباني، رقِّ قصر الحاكم لتفتح المكتبة والمعبد والأكاديمية، درّب ' + esc(nm[0]) + ' وابنِ ' + esc(nm[1]) + '. يُحفظ تقدمك تلقائياً.</p><div class="v5-cb-res" id="cb-res"></div><div class="v5-cb-wrap"><div class="v5-cb-board" id="cb-board"></div></div><div id="cb-panel" class="v5-cb-panel"></div>');
+    var body = H.openOverlay('🏰 ابنِ حضارتك', '<p class="adventure-lead">ابنِ مدينة على أرض من 81 قطعة. اجمع الإنتاج من ستة أنواع من المباني، رقِّ قصر الحاكم لتفتح المكتبة والمعبد والأكاديمية، درّب ' + esc(nm[0]) + ' وابنِ ' + esc(nm[1]) + '. يُحفظ تقدمك تلقائياً.</p><div class="v5-cb-res" id="cb-res"></div><div class="v5-cb-collect"><button type="button" class="v5-btn" id="cb-all">🧺 جمع كل الموارد مرة واحدة</button><p id="cb-collect-msg" role="status" aria-live="polite"></p></div><div class="v5-cb-wrap"><div class="v5-cb-board" id="cb-board"></div></div><div id="cb-panel" class="v5-cb-panel"></div>');
     var board = q('#cb-board', body), panel = q('#cb-panel', body), resEl = q('#cb-res', body);
     for (var i = 0; i < N * N; i++) { var tile = document.createElement('button'); tile.type = 'button'; tile.dataset.i = i; tile.setAttribute('aria-label', 'قطعة أرض ' + (i + 1)); board.appendChild(tile); }
     function draw() {
@@ -76,14 +77,22 @@
         b.innerHTML = '<span class="cb-model cb-' + x.t + '" aria-label="' + esc(B[x.t][1]) + '"><i class="cb-front"></i><i class="cb-side"></i><i class="cb-roof"></i><i class="cb-top"></i></span><span class="lv">' + x.lv + '</span>' + ready + prog;
       });
     }
-    function collect(x) { var k = B[x.t][4], v = Math.floor(x.s || 0); if (!k || !v) return 0; S.r[k] = Math.min(cap(), S.r[k] + v); x.s -= v; return v; }
-    function collectAll() {
-      var total = 0; S.g.forEach(function (x) { if (x && B[x.t][4]) total += collect(x); }); draw();
-      var msg = q('#cb-msg', panel); if (msg) msg.textContent = total ? 'تم جمع ' + total + ' من الموارد المخزنة في كل المباني.' : 'لا توجد موارد جاهزة للجمع بعد.';
+    function collect(x) {
+      var k = B[x.t][4]; if (!k || x.until) return 0;
+      var v = Math.min(Math.floor(x.s || 0), Math.max(0, Math.floor(cap() - S.r[k])));
+      if (!v) return 0;
+      S.r[k] += v; x.s -= v; return v;
     }
+    function collectAll() {
+      step();
+      var total = 0; S.g.forEach(function (x) { if (x && B[x.t][4]) total += collect(x); }); draw(); showPanel();
+      var remaining = S.g.some(function (x) { return x && !x.until && B[x.t][4] && x.s >= 1; });
+      q('#cb-collect-msg', body).textContent = (total ? 'تم جمع ' + total + ' من الموارد.' : remaining ? 'المخازن ممتلئة.' : 'لا توجد موارد جاهزة للجمع بعد.') + (remaining ? ' الموارد الزائدة محفوظة في المباني لحين توفير مساحة.' : '');
+    }
+    q('#cb-all', body).onclick = collectAll;
     function showPanel() {
       if (sel == null) {
-        panel.innerHTML = '<div class="v5-row"><button class="v5-btn" id="cb-all">🧺 جمع كل الموارد مرة واحدة</button><button class="v5-btn" id="cb-train">درّب 5 جنود (🌾 25)</button><button class="v5-btn" id="cb-raid">أغِر على معسكر ⚔️</button></div><p id="cb-msg" class="lead">اضغط أرضاً فارغة لتبني، أو مبنى لترقيته.</p>'; wire(); return;
+        panel.innerHTML = '<div class="v5-row"><button class="v5-btn" id="cb-train">درّب 5 جنود (🌾 25)</button><button class="v5-btn" id="cb-raid">أغِر على معسكر ⚔️</button></div><p id="cb-msg" class="lead">اضغط أرضاً فارغة لتبني، أو مبنى لترقيته.</p>'; wire(); return;
       }
       var x = S.g[sel];
       if (!x) {
@@ -102,7 +111,6 @@
     }
     function wire() {
       var msg = q('#cb-msg', panel);
-      q('#cb-all', panel).onclick = collectAll;
       q('#cb-train', panel).onclick = function () { if (!soldierPower()) { msg.textContent = 'ابنِ ثكنة أولاً.'; return; } if (S.r.food < 25) { msg.textContent = 'الطعام لا يكفي.'; return; } S.r.food -= 25; S.army += 5; draw(); msg.textContent = 'انضم 5 جنود إلى ' + nm[0] + '.'; };
       q('#cb-raid', panel).onclick = function () {
         if (!S.army) { msg.textContent = 'لا يوجد جنود. درّب جيشاً أولاً.'; return; }

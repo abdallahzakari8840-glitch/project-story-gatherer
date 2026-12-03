@@ -23,6 +23,25 @@
     olmec: { icon: '◉', name: 'الأولمك', era: '1500–400 ق.م', capital: 'سان لورينسو ولافينتا', color: '#718096', label: [-95, 18], desc: 'من أقدم حضارات أمريكا الوسطى، اشتهرت بالرؤوس الحجرية الضخمة والفن والتجارة.' }
   };
   H.MAP_INFO = INFO;
+  // Small, consistent landmark drawings rather than platform-dependent glyphs.
+  var ICONS = {
+    egypt: 'M3 20 12 4 21 20ZM12 4v16M8 13h8',
+    mesopotamia: 'M3 20h18v-4H5v-4h14V8H8V4h8v4M9 20v-4h6v4',
+    greece: 'M3 8 12 3 21 8ZM5 10v8m5-8v8m4-8v8m5-8v8M3 21h18',
+    rome: 'M3 9Q12 3 21 9v11H3ZM3 12h18M6 20v-5a2 2 0 0 1 4 0v5m4 0v-5a2 2 0 0 1 4 0v5',
+    china: 'M3 9h18M5 8l7-5 7 5M5 15h14M7 14l5-4 5 4M8 16v5m8-5v5M6 21h12',
+    islamic: 'M5 20v-7h14v7M7 11q0-5 5-7 5 2 5 7M12 2v2M3 20V7m18 13V7M10 20v-4h4v4',
+    industrial: 'M3 20V10l6 4v-4l6 4V5h4v15ZM6 17h1m4 0h1m4 0h1M16 2h2',
+    indus: 'M3 20V5h7v15m4 0V5h7v15M3 9h7m-7 5h7m4-5h7m-7 5h7M10 18h4',
+    maya: 'M2 21h20M4 20v-4h3v-4h3V8h4v4h3v4h3v4M10 8V4h4v4',
+    aztec: 'M12 6v12M6 12h12M8 8l8 8m0-8-8 8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2',
+    inca: 'M2 21 8 6l5 10 3-7 6 12ZM5 15h6m3 3h6M8 6l2-3 2 3',
+    mali: 'M3 21h18M5 20l1-11h4l1 11m2 0 1-15h4l1 15M6 9V6m10-1V2M5 14h5m4-3h4',
+    japan: 'M2 5q10 3 20 0M4 9h16M7 6v15m10-15v15M5 21h4m6 0h4',
+    khmer: 'M3 21h18M5 20v-8l3-4 3 4v8m2 0V9l3-6 3 6v11M4 16h7m2-3h7',
+    olmec: 'M6 20q-3-3-3-8Q3 3 12 3t9 9q0 5-3 8ZM4 9h16M7 12h3m4 0h3M12 12v4h2M8 18h8'
+  };
+  function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICONS[id] + '"></path></svg>'; }
   var projection, path, svg, landLayer, civLayer, labelLayer, zoomBehavior;
   var land, eras = {}, mapGalleries = {}, activeCiv = null, activeEra = 0;
   var host, mapEl, cardEl, btnEl, dataPromise = null, dataReady = false;
@@ -103,14 +122,23 @@
     civLayer.append('path').datum(feature).attr('fill', INFO[id].color).attr('fill-opacity', .36).attr('stroke', INFO[id].color).attr('stroke-width', 1.5).attr('d', path);
     var centroid = d3.geoCentroid(feature), pt = projection(centroid);
     var g = labelLayer.append('g').attr('transform', 'translate(' + pt + ')').style('cursor', 'pointer').on('click', function () { drawCiv(id, true); });
-    g.append('circle').attr('r', 19).attr('fill', INFO[id].color).attr('stroke', '#fff').attr('stroke-width', 2);
-    g.append('text').attr('text-anchor', 'middle').attr('dy', '.35em').attr('font-size', 19).attr('fill', '#fff').text(INFO[id].icon);
-    g.append('text').attr('text-anchor', 'middle').attr('y', -25).attr('font-size', 13).attr('font-weight', 800).attr('fill', '#3c3020').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3).text(INFO[id].name);
+    g.attr('class', 'v6-map-marker').attr('data-lon', centroid[0]).attr('data-lat', centroid[1]).attr('role', 'button').attr('tabindex', 0).attr('aria-label', INFO[id].name)
+      .on('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); drawCiv(id, true); } });
+    g.append('title').text(INFO[id].name);
+    g.append('circle').attr('r', 15).attr('class', 'v6-marker-disc');
+    g.append('svg').attr('x', -10).attr('y', -10).attr('width', 20).attr('height', 20).attr('viewBox', '0 0 24 24').html('<path d="' + ICONS[id] + '"></path>');
+    g.append('text').attr('text-anchor', 'middle').attr('y', -22).attr('class', 'v6-marker-label').text(INFO[id].name);
+    positionMarkers(d3.zoomTransform(svg.node()));
     setCard(id); if (!doNotFit) mapFit(feature);
+  }
+  function positionMarkers(transform) {
+    labelLayer.selectAll('g.v6-map-marker').attr('transform', function () {
+      return 'translate(' + transform.apply(projection([+this.dataset.lon, +this.dataset.lat])) + ')';
+    });
   }
   function drawEmpty() { activeCiv = null; activeEra = 0; civLayer.selectAll('path').remove(); labelLayer.selectAll('g').remove(); setCard(null); svg.transition().duration(600).call(zoomBehavior.transform, d3.zoomIdentity); }
   function makeButtons() {
-    btnEl.innerHTML = '<button class="v5-btn ghost" id="v5-map-none">✕ من دون حدود</button>' + Object.keys(INFO).map(function (id) { return '<button class="v5-btn" data-mapciv="' + id + '"><span class="v6-map-icon">' + INFO[id].icon + '</span>' + esc(INFO[id].name) + '</button>'; }).join('');
+    btnEl.innerHTML = '<button class="v5-btn ghost" id="v5-map-none">✕ من دون حدود</button>' + Object.keys(INFO).map(function (id) { return '<button class="v5-btn" data-mapciv="' + id + '"><span class="v6-map-icon">' + icon(id) + '</span>' + esc(INFO[id].name) + '</button>'; }).join('');
     q('#v5-map-none', btnEl).onclick = drawEmpty;
     H.qa('[data-mapciv]', btnEl).forEach(function (b) { b.onclick = function () { var id = b.dataset.mapciv; activeEra = Math.max(0, (eras[id] || []).length - 1); drawCiv(id); }; });
   }
@@ -121,13 +149,13 @@
     var g = svg.append('g');
     projection = d3.geoNaturalEarth1().fitExtent([[8, 8], [WIDTH - 8, HEIGHT - 8]], { type: 'Sphere' }); path = d3.geoPath(projection);
     g.append('path').datum({ type: 'Sphere' }).attr('fill', '#eaf3f6');
-    landLayer = g.append('g'); civLayer = g.append('g'); labelLayer = g.append('g');
+    landLayer = g.append('g'); civLayer = g.append('g'); labelLayer = svg.append('g');
     var landFeatures = land && land.type === 'Topology' && window.topojson ? topojson.feature(land, land.objects.land) : land;
     if (landFeatures) {
       var shapes = landFeatures.type === 'FeatureCollection' ? landFeatures.features : [landFeatures];
       landLayer.selectAll('path').data(shapes).join('path').attr('d', path).attr('fill', '#eadfc7').attr('stroke', '#c5b492').attr('stroke-width', .4);
     }
-    zoomBehavior = d3.zoom().scaleExtent([1, 8]).on('zoom', function (e) { g.attr('transform', e.transform); g.selectAll('path').attr('stroke-width', function () { return .5 / e.transform.k; }); });
+    zoomBehavior = d3.zoom().scaleExtent([1, 8]).on('zoom', function (e) { g.attr('transform', e.transform); g.selectAll('path').attr('stroke-width', function () { return .5 / e.transform.k; }); positionMarkers(e.transform); });
     svg.call(zoomBehavior);
     if (activeCiv) drawCiv(activeCiv, true);
   }

@@ -9,7 +9,8 @@
   try { cache = JSON.parse(localStorage.getItem('hadaratEnCacheV1') || '{}') || {}; } catch (e) {}
   var COMMON = {
     'الرئيسية': 'Home', 'العودة للرئيسية': 'Back to home', 'استكشف الحضارات': 'Explore Civilizations',
-    'حضارات': 'Hadarat', 'اسأل تحوت': 'Ask Thoth', 'مرشد الحكمة: تاريخ وحضارات وجغرافيا': 'Guide to history and civilizations',
+    'حضارات': 'Civilizations', 'اسأل تحوت': 'Ask Thoth', 'مرشد الحكمة: تاريخ وحضارات وجغرافيا': 'Guide to history and civilizations',
+    'مرشد الحكمة: تاريخ وحضارات': 'Guide to history and civilizations', 'تاريخ • حضارات': 'History • Civilizations',
     'تاريخ • حضارات • جغرافيا': 'History • Civilizations', 'تسجيل الدخول': 'Sign in', 'حسابي': 'My account',
     'فاتح': 'Light', 'داكن': 'Dark', 'دافئ': 'Warm', 'أخضر': 'Green', 'الإعدادات': 'Settings',
     'ابدأ تحدي الفصل (سؤال واحد)': 'Start the chapter challenge (one question)',
@@ -19,7 +20,7 @@
     'جمع كل الموارد': 'Collect all resources', 'ابنِ حضارتك': 'Build Your Civilization', 'يوم من حياتك': 'A Day in Your Life',
     'إخفاء الحدود': 'Hide borders', 'لم تُحدَّد أي حضارة بعد.': 'No civilization selected yet.'
   };
-  Object.keys(COMMON).forEach(function (k) { if (!cache[k]) cache[k] = COMMON[k]; });
+  Object.keys(COMMON).forEach(function (k) { cache[k] = COMMON[k]; });
   function saveCache() {
     try {
       var keys = Object.keys(cache); if (keys.length > 2500) delete cache[keys[0]];

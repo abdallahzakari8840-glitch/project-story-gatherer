@@ -34,5 +34,6 @@ use the editor.
 - The civilizations portal is a self-contained vanilla HTML/JS app in `public/portal.html`, shown full-screen by `src/routes/index.tsx` in an iframe. Why: it is ~4k lines of imperative DOM code; porting to React would risk breaking its many features.
 - Portal photos are hosted on the Lovable CDN and referenced through the `window.IMG_MAP` object in `portal.html` (gallery filename / landmark name / map record id -> URL). Why: hotlinking Wikimedia is rate-limited and many original filenames did not exist.
 - Map libraries (d3, topojson, world-atlas) are vendored in `public/portal-lib/`. Why: the map should not depend on a third-party CDN.
+- Map markers live outside the zoomed terrain layer and follow projected screen positions. Why: landmark icons and labels must stay small at every zoom level.
 - Additional map galleries load from a curated JSON manifest with CDN URLs, precise captions and per-photo attribution. Why: civilizations without chapters still need reliable, accurately identified photo sets.
 - Arabic-to-English translation runs through `src/routes/api/translate.ts`, while `public/portal-v5/i18n.js` preserves original DOM text and caches translations in the visitor's browser. Why: the imperative portal can translate current and dynamically inserted content without maintaining a second copy of every chapter.

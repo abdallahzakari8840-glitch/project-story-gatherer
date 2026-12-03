@@ -33,11 +33,12 @@
   /* ---------- branding: "حضارات" + logo ---------- */
   document.title = 'حضارات | رحلة تفاعلية عبر الزمن';
   var lg = q('header .logo');
-  if (lg) { lg.classList.add('v5-logo'); lg.innerHTML = '<img src="' + LOGO + '" alt="حضارات">'; }
+  if (lg) { lg.classList.add('v5-logo'); lg.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="">Civilizations</span>'; }
   var ico = q('link[rel="icon"]'); if (ico) ico.href = '/favicon.png';
   var hero = q('#home-view .hero');
   if (hero && !q('.v5-hero-brand', hero)) {
-    var hb = document.createElement('img'); hb.className = 'v5-hero-brand'; hb.src = LOGO; hb.alt = 'حضارات';
+    var hb = document.createElement('div'); hb.className = 'v5-hero-brand v6-hero-brand';
+    hb.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="">Civilizations</span>';
     hero.insertBefore(hb, hero.firstChild);
     var h1 = q('h1', hero); if (h1) h1.textContent = 'حضارات: عوالم ضاعت… وأسرارها مستنية تكتشفها';
     var ps = qa('p', hero); if (ps[1]) ps[1].textContent = 'اختار حضارتك الأولى • اسأل تحوت عن أي سؤال • العب مع أصدقائك';
