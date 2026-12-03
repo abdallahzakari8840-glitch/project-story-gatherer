@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import mark from "@/assets/hadarat-mark.png.asset.json";
+import { Button } from "@/components/ui/button";
 import { AccountDialog, AuthDialog } from "./AuthDialog";
 import { RoomDialog } from "./RoomDialog";
 import type { CivQuestions } from "./room-logic";
@@ -92,6 +93,10 @@ export default function PortalOverlays() {
       setLanguage,
     };
     window.civBridge = bridge;
+    // The iframe may finish its language setup before this lazy overlay mounts.
+    const portal = document.querySelector("iframe")?.contentWindow;
+    const portalLanguage = (portal as (Window & { HADARAT?: { getLanguage?: () => string } }) | null)?.HADARAT?.getLanguage?.();
+    if (portalLanguage === "ar" || portalLanguage === "en") setLanguage(portalLanguage);
     const room = new URLSearchParams(window.location.search).get("room");
     if (room) {
       setRoomCode(room.toUpperCase().slice(0, 5));
@@ -105,20 +110,21 @@ export default function PortalOverlays() {
   return (
     <>
       {!guideOpen && (
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => setGuideOpen(true)}
-          className="thoth-fab fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-border bg-card py-1.5 pe-4 ps-1.5 text-card-foreground shadow-xl transition hover:-translate-y-0.5"
-          aria-label="اسأل تحوت، إله الحكمة"
+          className="thoth-fab fixed bottom-4 start-4 z-40 flex h-auto items-center gap-2 rounded-full border border-border bg-card py-1.5 pe-4 ps-1.5 text-card-foreground shadow-xl transition hover:-translate-y-0.5"
+          aria-label={language === "en" ? "Ask Thoth, god of wisdom" : "اسأل تحوت، إله الحكمة"}
         >
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
             <img src={mark.url} alt="" className="h-7 w-auto" />
           </span>
-          <span className="text-right leading-tight">
-            <b className="block font-display text-sm">اسأل تحوت</b>
-            <small className="text-xs text-muted-foreground">تاريخ • حضارات</small>
+          <span className="text-start leading-tight">
+            <b className="block font-display text-sm">{language === "en" ? "Ask Thoth" : "اسأل تحوت"}</b>
+            <small className="text-xs text-muted-foreground">{language === "en" ? "History • Civilizations" : "تاريخ • حضارات"}</small>
           </span>
-        </button>
+        </Button>
       )}
       {guideOpen && (
         <Suspense fallback={null}>
