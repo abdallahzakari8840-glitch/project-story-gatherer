@@ -125,9 +125,9 @@
     g.attr('class', 'v6-map-marker').attr('data-lon', centroid[0]).attr('data-lat', centroid[1]).attr('role', 'button').attr('tabindex', 0).attr('aria-label', INFO[id].name)
       .on('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); drawCiv(id, true); } });
     g.append('title').text(INFO[id].name);
-    g.append('circle').attr('r', 15).attr('class', 'v6-marker-disc');
-    g.append('svg').attr('x', -10).attr('y', -10).attr('width', 20).attr('height', 20).attr('viewBox', '0 0 24 24').html('<path d="' + ICONS[id] + '"></path>');
-    g.append('text').attr('text-anchor', 'middle').attr('y', -22).attr('class', 'v6-marker-label').text(INFO[id].name);
+    g.append('circle').attr('r', 8).attr('class', 'v6-marker-disc');
+    g.append('svg').attr('x', -5.5).attr('y', -5.5).attr('width', 11).attr('height', 11).attr('viewBox', '0 0 24 24').html('<path d="' + ICONS[id] + '"></path>');
+    g.append('text').attr('text-anchor', 'middle').attr('y', -12).attr('class', 'v6-marker-label').text(INFO[id].name);
     positionMarkers(d3.zoomTransform(svg.node()));
     setCard(id); if (!doNotFit) mapFit(feature);
   }
