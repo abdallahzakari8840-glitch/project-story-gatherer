@@ -10,14 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as CivilizationsCivIdRouteImport } from './routes/civilizations.$civId'
+import { Route as ChaptersCivIdChapterRouteImport } from './routes/chapters.$civId.$chapter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -40,50 +48,90 @@ const ApiTtsRoute = ApiTtsRouteImport.update({
   path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CivilizationsCivIdRoute = CivilizationsCivIdRouteImport.update({
+  id: '/civilizations/$civId',
+  path: '/civilizations/$civId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChaptersCivIdChapterRoute = ChaptersCivIdChapterRouteImport.update({
+  id: '/chapters/$civId/$chapter',
+  path: '/chapters/$civId/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/tts': typeof ApiTtsRoute
+  '/civilizations/$civId': typeof CivilizationsCivIdRoute
+  '/chapters/$civId/$chapter': typeof ChaptersCivIdChapterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/tts': typeof ApiTtsRoute
+  '/civilizations/$civId': typeof CivilizationsCivIdRoute
+  '/chapters/$civId/$chapter': typeof ChaptersCivIdChapterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/chat': typeof ApiChatRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/tts': typeof ApiTtsRoute
+  '/civilizations/$civId': typeof CivilizationsCivIdRoute
+  '/chapters/$civId/$chapter': typeof ChaptersCivIdChapterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/reset-password' | '/api/chat' | '/api/translate' | '/api/tts'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/reset-password' | '/api/chat' | '/api/translate' | '/api/tts'
-  id:
-    | '__root__'
     | '/'
+    | '/privacy'
     | '/reset-password'
     | '/api/chat'
     | '/api/translate'
     | '/api/tts'
+    | '/civilizations/$civId'
+    | '/chapters/$civId/$chapter'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/privacy'
+    | '/reset-password'
+    | '/api/chat'
+    | '/api/translate'
+    | '/api/tts'
+    | '/civilizations/$civId'
+    | '/chapters/$civId/$chapter'
+  id:
+    | '__root__'
+    | '/'
+    | '/privacy'
+    | '/reset-password'
+    | '/api/chat'
+    | '/api/translate'
+    | '/api/tts'
+    | '/civilizations/$civId'
+    | '/chapters/$civId/$chapter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   ApiTtsRoute: typeof ApiTtsRoute
+  CivilizationsCivIdRoute: typeof CivilizationsCivIdRoute
+  ChaptersCivIdChapterRoute: typeof ChaptersCivIdChapterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -93,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -123,15 +178,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/civilizations/$civId': {
+      id: '/civilizations/$civId'
+      path: '/civilizations/$civId'
+      fullPath: '/civilizations/$civId'
+      preLoaderRoute: typeof CivilizationsCivIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chapters/$civId/$chapter': {
+      id: '/chapters/$civId/$chapter'
+      path: '/chapters/$civId/$chapter'
+      fullPath: '/chapters/$civId/$chapter'
+      preLoaderRoute: typeof ChaptersCivIdChapterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   ApiTtsRoute: ApiTtsRoute,
+  CivilizationsCivIdRoute: CivilizationsCivIdRoute,
+  ChaptersCivIdChapterRoute: ChaptersCivIdChapterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
