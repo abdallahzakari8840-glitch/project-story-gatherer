@@ -10,17 +10,6 @@
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
   window.HADARAT = window.HADARAT || {};
   var H = window.HADARAT; H.q = q; H.qa = qa; H.esc = esc; H.bridge = bridge;
-  H.loadFeature = window.loadPortalFeature;
-  function openFeature(name) {
-    var body = H.openOverlay('حضارات', '<p role="status">جارٍ التحميل…</p>');
-    H.loadFeature(name).then(function () {
-      if (document.body.contains(body) && q('#expansion-modal.open') && body.textContent === 'جارٍ التحميل…') H[name + 'Screen']();
-    }).catch(function () {
-      if (!document.body.contains(body)) return;
-      body.innerHTML = '<p role="alert">تعذر التحميل. تحقق من اتصالك بالإنترنت.</p><button class="v5-btn" type="button">حاول مرة أخرى</button>';
-      q('button', body).onclick = function () { openFeature(name); };
-    });
-  }
   var LOGO = '/__l5e/assets-v1/9e1edfa4-dab6-4145-83d3-d0c74789837c/hadarat-logo.png';
   var MARK = '/__l5e/assets-v1/d2a3c02e-95ee-43af-b183-85435582e36f/hadarat-mark.png';
   H.LOGO = LOGO; H.MARK = MARK;
@@ -104,9 +93,9 @@
       room: function () { var b = bridge(); if (b) b.openRoom(); },
       profile: function () { var b = bridge(); if (b) b.openAccount(); },
       settings: function () { H.settingsScreen(); },
-      map: function () { openFeature('map'); },
-      day: function () { openFeature('day'); },
-      builder: function () { openFeature('builder'); }
+      map: function () { H.mapScreen && H.mapScreen(); },
+      day: function () { H.dayScreen && H.dayScreen(); },
+      builder: function () { H.builderScreen && H.builderScreen(); }
     };
     if (!map[key]) return;
     e.preventDefault(); e.stopImmediatePropagation();
@@ -167,12 +156,6 @@
     try {
       readBar();
       if (H.buildChapterGames) H.buildChapterGames();
-      else {
-        var civ = currentCiv, idx = currentChapterIndex;
-        H.loadFeature('games').then(function () {
-          if (currentCiv === civ && currentChapterIndex === idx && q('#chapter-view').style.display === 'block') H.buildChapterGames();
-        }).catch(function () { console.warn('Chapter games could not load; reopen the chapter to retry.'); });
-      }
       buildVideos();
       if (b) b.setContext(guideContext());
     } catch (e) { console.error(e); }

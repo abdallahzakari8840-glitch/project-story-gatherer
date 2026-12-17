@@ -158,10 +158,3 @@
     color: var(--color-foreground);
   }
 }
-
-.portal-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: 9999; transform: translateY(-160%); background: var(--primary); color: var(--primary-foreground); padding: 10px 16px; border-radius: var(--radius-sm); }
-.portal-skip:focus { transform: translateY(0); }
-.portal-fallback { position: absolute; inset: 0; overflow: auto; padding: 32px; background: var(--background); color: var(--foreground); }
-.portal-fallback h1 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
-.portal-fallback h2 { font-size: 20px; font-weight: 600; margin-top: 16px; }
-.portal-fallback a { color: var(--primary); text-decoration: underline; }

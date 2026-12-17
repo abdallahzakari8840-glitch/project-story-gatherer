@@ -12,6 +12,3 @@ Allow: /
 
 User-agent: *
 Allow: /
-Disallow: /api/
-
-Sitemap: https://project-story-gatherer.lovable.app/sitemap.xml
