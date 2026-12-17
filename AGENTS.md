@@ -37,6 +37,3 @@ use the editor.
 - Map markers live outside the zoomed terrain layer and follow projected screen positions. Why: landmark icons and labels must stay small at every zoom level.
 - Additional map galleries load from a curated JSON manifest with CDN URLs, precise captions and per-photo attribution. Why: civilizations without chapters still need reliable, accurately identified photo sets.
 - Arabic-to-English translation runs through `src/routes/api/translate.ts`, while `public/portal-v5/i18n.js` preserves original DOM text and caches translations in the visitor's browser. Why: the imperative portal can translate current and dynamically inserted content without maintaining a second copy of every chapter.
-- Indexable civilization and chapter routes use generated portal content and the shared iframe wrapper; run scripts/sync-portal-content.mjs after editing chapter content. Why: search engines need real text and stable links without replacing the interactive portal.
-- Apply privacy-aware response headers in src/server.ts; keep resource CSP report-only until verified on published hosting. Why: private responses must not be cached and preview integration must remain usable.
-- Optional portal map, day, builder and chapter-game scripts load through the shared promise loader on use. Why: homepage visitors should not download unused feature code.

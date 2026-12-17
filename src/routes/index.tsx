@@ -1,26 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
-import { PortalPage } from "@/components/portal/PortalPage";
-import civilizations from "@/data/portal-index.json";
-import { portalHead, SITE_URL } from "@/lib/portal-seo";
+import { lazy, Suspense, useEffect, useState } from "react";
+
+const PortalOverlays = lazy(() => import("@/components/portal/PortalOverlays"));
 
 const TITLE = "حضارات | رحلة تفاعلية عبر الزمن";
 const DESCRIPTION =
   "استكشف أعظم حضارات العالم بفصول مصوّرة وقراءة صوتية واختبارات وألعاب تفاعلية، واسأل تحوت مرشد الحكمة عن التاريخ والحضارات.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ ...portalHead(TITLE, DESCRIPTION, "/"), scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "حضارات", url: SITE_URL, inLanguage: ["ar", "en"], description: DESCRIPTION }) }] }),
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
 // The portal is a self-contained interactive page served from /portal.html; the
 // React overlays (guide, accounts, group room) sit on top of it.
 function Index() {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   return (
-    <PortalPage>
-      <h1>حضارات</h1><p>{DESCRIPTION}</p>
-      <nav aria-label="الحضارات">{civilizations.map(civ => <div key={civ.id}><h2><Link to="/civilizations/$civId" params={{ civId: civ.id }}>{civ.name}</Link></h2><p>{civ.short}</p></div>)}</nav>
-      <Link to="/privacy">سياسة الخصوصية</Link>
-    </PortalPage>
+    <main className="h-dvh w-full overflow-hidden bg-background">
+      <iframe
+        src="/portal.html"
+        title="حضارات"
+        className="block h-full w-full border-0"
+        allow="autoplay; fullscreen; microphone; clipboard-write"
+      />
+      {hydrated && (
+        <Suspense fallback={null}>
+          <PortalOverlays />
+        </Suspense>
+      )}
+    </main>
   );
 }
