@@ -11,7 +11,9 @@ import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
 const bodySchema = z.object({
-  texts: z.array(z.string().min(1).max(1600)).min(1).max(50),
+  // Chapter paragraphs can run to several thousand characters; the limit
+  // only guards against abuse, the client batches far below these values.
+  texts: z.array(z.string().min(1).max(4000)).min(1).max(50),
 });
 
 const responseSchema = z.object({ translations: z.array(z.string()) });
@@ -140,7 +142,7 @@ export async function handleTranslate(request: Request) {
   try {
     const body = bodySchema.parse(await request.json());
     texts = body.texts;
-    if (texts.reduce((sum, text) => sum + text.length, 0) > 12000) throw new Error("too long");
+    if (texts.reduce((sum, text) => sum + text.length, 0) > 24000) throw new Error("too long");
   } catch {
     return Response.json({ error: "طلب ترجمة غير صالح." }, { status: 400 });
   }

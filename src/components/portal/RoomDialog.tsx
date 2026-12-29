@@ -39,13 +39,17 @@ export function RoomDialog({
   civs,
   defaultName,
   initialCode,
+  language = "ar",
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   civs: CivQuestions[];
   defaultName: string;
   initialCode?: string;
+  language?: "ar" | "en";
 }) {
+  const en = language === "en";
+  const t = (ar: string, enText: string) => (en ? enText : ar);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [name, setName] = useState(defaultName);
   const [code, setCode] = useState(initialCode ?? "");
@@ -148,7 +152,7 @@ export function RoomDialog({
     (roomCode: string, host: boolean) => {
       const clean = name.trim().slice(0, 30);
       if (!clean) {
-        setError("اكتب اسمك أولاً.");
+        setError(t("اكتب اسمك أولاً.", "Enter your name first."));
         return;
       }
       setError(null);
@@ -163,7 +167,7 @@ export function RoomDialog({
 
       ch.on("presence", { event: "sync" }, () => {
         const st = ch.presenceState<{ name: string; host: boolean }>();
-        const list: Player[] = Object.entries(st).map(([id, metas]) => ({ id, name: metas[0]?.name ?? "لاعب", host: !!metas[0]?.host }));
+        const list: Player[] = Object.entries(st).map(([id, metas]) => ({ id, name: metas[0]?.name ?? t("لاعب", "Player"), host: !!metas[0]?.host }));
         list.sort((a, b) => Number(b.host) - Number(a.host));
         playersRef.current = list;
         setPlayers(list);
@@ -194,7 +198,7 @@ export function RoomDialog({
           if (status === "SUBSCRIBED") {
             const st = ch.presenceState();
             if (!host && Object.keys(st).length >= MAX_PLAYERS) {
-              setError("الغرفة ممتلئة (8 لاعبين).");
+              setError(t("الغرفة ممتلئة (8 لاعبين).", "This room is full (8 players)."));
               leave();
               return;
             }
@@ -205,24 +209,24 @@ export function RoomDialog({
               setPhase("waiting");
               setTimeout(() => {
                 if (chRef.current === ch && !sawHost) {
-                  setError("لم نجد غرفة بهذا الرمز، أو صاحب الغرفة غير متصل.");
+                  setError(t("لم نجد غرفة بهذا الرمز، أو صاحب الغرفة غير متصل.", "We could not find a room with this code, or its host is offline."));
                   leave();
                 }
               }, 5000);
             }
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setError("تعذّر الاتصال بالغرفة. تأكد من الإنترنت وحاول مجدداً.");
+            setError(t("تعذّر الاتصال بالغرفة. تأكد من الإنترنت وحاول مجدداً.", "Could not connect to the room. Check your internet connection and try again."));
             leave();
           }
         });
     },
-    [name, pushState, recordAnswer, leave],
+    [name, pushState, recordAnswer, leave, en],
   );
 
   const startGame = () => {
     const qs = buildQuestionSet(civs, civChoice, count);
     if (qs.length < 3) {
-      setError("لا توجد أسئلة كافية لهذا الاختيار.");
+      setError(t("لا توجد أسئلة كافية لهذا الاختيار.", "There are not enough questions for this choice."));
       return;
     }
     hostData.current.questions = qs;
@@ -254,18 +258,18 @@ export function RoomDialog({
   const remaining = game?.startedAt ? Math.max(0, Math.ceil(QUESTION_SECONDS - (now - game.startedAt) / 1000)) : QUESTION_SECONDS;
   const ranking = game
     ? Object.entries(game.scores)
-        .map(([id, s]) => ({ id, s, name: game.names[id] ?? players.find((p) => p.id === id)?.name ?? "لاعب" }))
+        .map(([id, s]) => ({ id, s, name: game.names[id] ?? players.find((p) => p.id === id)?.name ?? t("لاعب", "Player") }))
         .sort((a, b) => b.s - a.s)
     : [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-h-[92dvh] max-w-lg overflow-y-auto text-right">
+      <DialogContent dir={en ? "ltr" : "rtl"} className={`max-h-[92dvh] max-w-lg overflow-y-auto ${en ? "text-left" : "text-right"}`}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
-            <Users className="size-5" /> اللعبة الجماعية
+            <Users className="size-5" /> {t("اللعبة الجماعية", "Group game")}
           </DialogTitle>
-          <DialogDescription>غرفة مسابقة مباشرة: كل اللاعبين يرون نفس السؤال، والأسرع في الإجابة الصحيحة يكسب نقاطاً أكثر.</DialogDescription>
+          <DialogDescription>{t("غرفة مسابقة مباشرة: كل اللاعبين يرون نفس السؤال، والأسرع في الإجابة الصحيحة يكسب نقاطاً أكثر.", "Live quiz room: every player sees the same question, and the fastest correct answer earns more points.")}</DialogDescription>
         </DialogHeader>
 
         {error && <p className="rounded-md bg-destructive/10 p-2.5 text-sm text-destructive">{error}</p>}
@@ -273,30 +277,30 @@ export function RoomDialog({
         {phase === "lobby" && (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="room-name">اسمك</Label>
-              <Input id="room-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="اسمك في اللعبة" />
+              <Label htmlFor="room-name">{t("اسمك", "Your name")}</Label>
+              <Input id="room-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder={t("اسمك في اللعبة", "Your in-game name")} />
             </div>
             <Button className="w-full" onClick={() => connect(makeRoomCode(), true)}>
-              إنشاء غرفة جديدة
+              {t("إنشاء غرفة جديدة", "Create a new room")}
             </Button>
             <div className="flex items-end gap-2">
               <div className="flex-1 space-y-1.5">
-                <Label htmlFor="room-code">أو ادخل برمز غرفة</Label>
+                <Label htmlFor="room-code">{t("أو ادخل برمز غرفة", "Or join with a room code")}</Label>
                 <Input id="room-code" dir="ltr" className="text-center font-mono tracking-[0.3em]" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} placeholder="ABCDE" />
               </div>
               <Button variant="outline" disabled={code.length !== 5} onClick={() => connect(code, false)}>
-                انضمام
+                {t("انضمام", "Join")}
               </Button>
             </div>
           </div>
         )}
 
-        {phase === "connecting" && <p className="py-6 text-center text-muted-foreground">جارٍ الاتصال بالغرفة…</p>}
+        {phase === "connecting" && <p className="py-6 text-center text-muted-foreground">{t("جارٍ الاتصال بالغرفة…", "Connecting to the room…")}</p>}
 
         {phase === "closed" && (
           <div className="space-y-3 py-4 text-center">
-            <p>غادر صاحب الغرفة، فانتهت اللعبة.</p>
-            <Button onClick={leave}>العودة</Button>
+            <p>{t("غادر صاحب الغرفة، فانتهت اللعبة.", "The host left, so the game ended.")}</p>
+            <Button onClick={leave}>{t("العودة", "Back")}</Button>
           </div>
         )}
 
@@ -304,7 +308,7 @@ export function RoomDialog({
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-xl bg-secondary p-3">
               <div>
-                <small className="block text-xs text-muted-foreground">رمز الغرفة</small>
+                <small className="block text-xs text-muted-foreground">{t("رمز الغرفة", "Room code")}</small>
                 <b dir="ltr" className="font-mono text-2xl tracking-[0.3em]">{code}</b>
               </div>
               <Button
@@ -316,18 +320,18 @@ export function RoomDialog({
                   setTimeout(() => setCopied(false), 1500);
                 }}
               >
-                <Copy className="size-4" /> {copied ? "تم النسخ" : "نسخ رابط الدعوة"}
+                <Copy className="size-4" /> {copied ? t("تم النسخ", "Copied") : t("نسخ رابط الدعوة", "Copy invite link")}
               </Button>
             </div>
 
             {phase === "waiting" && (
               <>
                 <div>
-                  <h4 className="mb-2 text-sm font-semibold">اللاعبون ({players.length}/{MAX_PLAYERS})</h4>
+                  <h4 className="mb-2 text-sm font-semibold">{t("اللاعبون", "Players")} ({players.length}/{MAX_PLAYERS})</h4>
                   <ul className="flex flex-wrap gap-2">
                     {players.map((p) => (
                       <li key={p.id} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm">
-                        {p.host && <Crown className="size-3.5 text-accent" />} {p.name} {p.id === myId && "(أنت)"}
+                        {p.host && <Crown className="size-3.5 text-accent" />} {p.name} {p.id === myId && t("(أنت)", "(you)")}
                       </li>
                     ))}
                   </ul>
@@ -336,16 +340,16 @@ export function RoomDialog({
                   <div className="space-y-3 rounded-xl border border-border p-3">
                     <div className="grid grid-cols-2 gap-2">
                       <label className="space-y-1 text-sm">
-                        <span>الحضارة</span>
+                        <span>{t("الحضارة", "Civilization")}</span>
                         <select className="w-full rounded-md border border-input bg-background p-2" value={civChoice} onChange={(e) => setCivChoice(e.target.value)}>
-                          <option value="all">كل الحضارات</option>
+                          <option value="all">{t("كل الحضارات", "All civilizations")}</option>
                           {civs.map((c) => (
                             <option key={c.id} value={c.id}>{c.name}</option>
                           ))}
                         </select>
                       </label>
                       <label className="space-y-1 text-sm">
-                        <span>عدد الأسئلة</span>
+                        <span>{t("عدد الأسئلة", "Number of questions")}</span>
                         <select className="w-full rounded-md border border-input bg-background p-2" value={count} onChange={(e) => setCount(+e.target.value)}>
                           {[5, 8, 10, 15].map((n) => (
                             <option key={n} value={n}>{n}</option>
@@ -354,12 +358,12 @@ export function RoomDialog({
                       </label>
                     </div>
                     <Button className="w-full" onClick={startGame} disabled={!civs.length}>
-                      ابدأ اللعبة
+                      {t("ابدأ اللعبة", "Start the game")}
                     </Button>
-                    <p className="text-xs text-muted-foreground">شارك الرمز أو الرابط مع أصدقائك، وابدأ عندما ينضموا.</p>
+                    <p className="text-xs text-muted-foreground">{t("شارك الرمز أو الرابط مع أصدقائك، وابدأ عندما ينضموا.", "Share the code or link with your friends, and start when they join.")}</p>
                   </div>
                 ) : (
-                  <p className="text-center text-muted-foreground">بانتظار صاحب الغرفة ليبدأ اللعبة…</p>
+                  <p className="text-center text-muted-foreground">{t("بانتظار صاحب الغرفة ليبدأ اللعبة…", "Waiting for the host to start the game…")}</p>
                 )}
               </>
             )}
@@ -367,7 +371,7 @@ export function RoomDialog({
             {(phase === "question" || phase === "reveal") && game?.question && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>سؤال {game.index + 1} من {game.total} • {game.question.civ}</span>
+                  <span>{t(`سؤال ${game.index + 1} من ${game.total}`, `Question ${game.index + 1} of ${game.total}`)} • {game.question.civ}</span>
                   {phase === "question" && <b className={remaining <= 5 ? "text-destructive" : ""}>⏳ {remaining}</b>}
                 </div>
                 <h3 className="font-display text-lg leading-8">{game.question.q}</h3>
@@ -380,23 +384,23 @@ export function RoomDialog({
                         key={i}
                         disabled={phase !== "question" || myChoice !== null}
                         onClick={() => answer(i)}
-                        className={`rounded-xl border p-3 text-right transition ${isRight ? "border-chart-3 bg-chart-3/15" : isMineWrong ? "border-destructive bg-destructive/10" : myChoice === i ? "border-primary bg-primary/10" : "border-border hover:bg-muted"}`}
+                        className={`rounded-xl border p-3 ${en ? "text-left" : "text-right"} transition ${isRight ? "border-chart-3 bg-chart-3/15" : isMineWrong ? "border-destructive bg-destructive/10" : myChoice === i ? "border-primary bg-primary/10" : "border-border hover:bg-muted"}`}
                       >
                         {o}
                       </button>
                     );
                   })}
                 </div>
-                {phase === "question" && myChoice !== null && <p className="text-center text-sm text-muted-foreground">تم إرسال إجابتك ✓ بانتظار الباقين…</p>}
+                {phase === "question" && myChoice !== null && <p className="text-center text-sm text-muted-foreground">{t("تم إرسال إجابتك ✓ بانتظار الباقين…", "Answer sent ✓ waiting for the others…")}</p>}
                 {phase === "reveal" && (
                   <>
                     <p className="text-center text-sm">
-                      {game.lastRight?.includes(myId) ? "🎉 إجابة صحيحة!" : myChoice === null ? "انتهى الوقت." : "إجابة خاطئة."}
+                      {game.lastRight?.includes(myId) ? t("🎉 إجابة صحيحة!", "🎉 Correct!") : myChoice === null ? t("انتهى الوقت.", "Time's up.") : t("إجابة خاطئة.", "Wrong answer.")}
                     </p>
-                    <Scoreboard ranking={ranking} />
+                    <Scoreboard ranking={ranking} en={en} />
                     {isHost && (
                       <Button className="w-full" onClick={next}>
-                        {game.index + 1 >= game.total ? "عرض النتيجة النهائية" : "السؤال التالي"}
+                        {game.index + 1 >= game.total ? t("عرض النتيجة النهائية", "Show final results") : t("السؤال التالي", "Next question")}
                       </Button>
                     )}
                   </>
@@ -407,18 +411,18 @@ export function RoomDialog({
             {phase === "final" && game && (
               <div className="space-y-3 text-center">
                 <div className="text-5xl">🏆</div>
-                <h3 className="font-display text-xl">الفائز: {ranking[0]?.name ?? "—"}</h3>
-                <Scoreboard ranking={ranking} />
+                <h3 className="font-display text-xl">{t("الفائز:", "Winner:")} {ranking[0]?.name ?? "—"}</h3>
+                <Scoreboard ranking={ranking} en={en} />
                 {isHost && (
                   <Button className="w-full" onClick={() => pushState({ phase: "waiting", index: 0, total: 0, scores: {}, names: {} })}>
-                    جولة جديدة
+                    {t("جولة جديدة", "New round")}
                   </Button>
                 )}
               </div>
             )}
 
             <Button variant="ghost" className="w-full" onClick={leave}>
-              مغادرة الغرفة
+              {t("مغادرة الغرفة", "Leave room")}
             </Button>
           </div>
         )}
@@ -427,9 +431,9 @@ export function RoomDialog({
   );
 }
 
-function Scoreboard({ ranking }: { ranking: { id: string; name: string; s: number }[] }) {
+function Scoreboard({ ranking, en }: { ranking: { id: string; name: string; s: number }[]; en: boolean }) {
   return (
-    <ol className="space-y-1.5 text-right">
+    <ol className={`space-y-1.5 ${en ? "text-left" : "text-right"}`}>
       {ranking.map((r, i) => (
         <li key={r.id} className={`flex items-center justify-between rounded-lg px-3 py-2 ${r.id === myId ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
           <span>{["🥇", "🥈", "🥉"][i] ?? `${i + 1}.`} {r.name}</span>

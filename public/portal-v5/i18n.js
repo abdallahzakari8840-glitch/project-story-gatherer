@@ -5,7 +5,7 @@
   var H = window.HADARAT || (window.HADARAT = {});
   var lang = 'ar';
   try { lang = localStorage.getItem('hadaratLang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  var originals = new WeakMap(), attrs = new WeakMap(), cache = {}, queued = {}, retryAt = {}, timer = 0, running = false, applying = false, failRounds = 0, retryTimer = 0;
+  var originals = new WeakMap(), attrs = new WeakMap(), cache = {}, queued = {}, retryAt = {}, attempts = {}, timer = 0, running = false, applying = false, retryTimer = 0;
   try { cache = JSON.parse(localStorage.getItem('hadaratEnCacheV1') || '{}') || {}; } catch (e) {}
   var COMMON = {
     'الرئيسية': 'Home', 'العودة للرئيسية': 'Back to home', 'استكشف الحضارات': 'Explore Civilizations',
@@ -24,7 +24,7 @@
   function saveCache() {
     try {
       var keys = Object.keys(cache);
-      if (keys.length > 2500) keys.slice(0, keys.length - 2000).forEach(function (k) { delete cache[k]; });
+      if (keys.length > 6000) keys.slice(0, keys.length - 4500).forEach(function (k) { delete cache[k]; });
       localStorage.setItem('hadaratEnCacheV1', JSON.stringify(cache));
     } catch (e) {}
   }
@@ -47,6 +47,40 @@
     var p = parts(originals.get(node)), next = p[0] + value + p[2];
     if (node.nodeValue === next) return;
     applying = true; node.nodeValue = next; applying = false;
+  }
+  /* Whole chapters can live in a single text node tens of thousands of
+     characters long. Such a node can never pass through one translation
+     request (and one failure would block the entire chapter), so split it
+     into sentence-sized sibling text nodes first — each piece is then
+     translated and cached on its own, exactly like any other string, and
+     partial progress (some sentences done) is kept. Pieces are exact
+     substrings, so concatenating them reproduces the original verbatim. */
+  function sliceLongText(value, max) {
+    var sentences = String(value).match(/[^.!؟?؛;\n]+[.!؟?؛;\n]*/g) || [String(value)];
+    var out = [], cur = '';
+    sentences.forEach(function (s) {
+      if ((cur + s).length > max && cur) { out.push(cur); cur = ''; }
+      cur += s;
+      while (cur.length > max) {
+        var cut = cur.lastIndexOf(' ', max), at = cut > 40 ? cut : max;
+        out.push(cur.slice(0, at)); cur = cur.slice(at);
+      }
+    });
+    if (cur) out.push(cur);
+    return out.filter(Boolean);
+  }
+  function splitLongNode(node) {
+    var pieces = sliceLongText(node.nodeValue || '', 1200);
+    if (pieces.length < 2 || !node.parentNode) return false;
+    applying = true;
+    pieces.forEach(function (piece) {
+      var t = document.createTextNode(piece);
+      originals.set(t, piece);
+      node.parentNode.insertBefore(t, node);
+    });
+    node.parentNode.removeChild(node);
+    applying = false;
+    return true;
   }
   function translateAttributes() {
     document.querySelectorAll('[placeholder],[title],[aria-label],img[alt]').forEach(function (el) {
@@ -114,27 +148,36 @@
      instead of being dropped, so translation resumes by itself. While a
      string is backing off, apply() will not re-queue it on every mutation. */
   function requeueWithBackoff(list) {
-    if (!list.length || failRounds >= 4) return;
-    var delay = Math.min(120000, 8000 * Math.pow(2, failRounds));
-    failRounds++;
+    /* Per-string attempt cap: a string that keeps failing (e.g. quota) is
+       retried a few times with growing delays, then left alone until the
+       language is toggled again — instead of looping forever while other
+       strings succeed around it. */
+    var keep = [];
+    list.forEach(function (s) {
+      attempts[s] = (attempts[s] || 0) + 1;
+      if (attempts[s] <= 3) keep.push(s);
+    });
+    if (!keep.length) return;
+    var round = 1;
+    keep.forEach(function (s) { if (attempts[s] > round) round = attempts[s]; });
+    var delay = Math.min(120000, 8000 * Math.pow(2, round - 1));
     var until = Date.now() + delay;
-    list.forEach(function (s) { retryAt[s] = until; });
+    keep.forEach(function (s) { retryAt[s] = until; });
     clearTimeout(retryTimer);
     retryTimer = setTimeout(function () {
       retryTimer = 0;
       if (lang !== 'en') return;
-      list.forEach(function (s) { delete retryAt[s]; if (!cache[s]) queued[s] = true; });
+      keep.forEach(function (s) { delete retryAt[s]; if (!cache[s]) queued[s] = true; });
       schedule();
     }, delay);
   }
   function useTranslations(batch, translations) {
-    var failed = [], ok = false;
+    var failed = [];
     batch.forEach(function (s, i) {
       var t = translations[i];
-      if (t == null) failed.push(s); else { cache[s] = t; ok = true; }
+      if (t == null) failed.push(s); else cache[s] = t;
     });
     saveCache();
-    if (ok) failRounds = 0;
     if (failed.length) requeueWithBackoff(failed);
     if (lang === 'en') apply();
   }
@@ -163,7 +206,12 @@
     if (lang !== 'en') return;
     var nodes = textNodes();
     nodes.forEach(function (node) {
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
+      if (!originals.has(node)) {
+        /* Giant paragraph nodes (whole chapters) are split into pieces
+           first; the MutationObserver re-runs apply() for the pieces. */
+        if (parts(node.nodeValue || '')[1].length > 1400 && splitLongNode(node)) return;
+        originals.set(node, node.nodeValue);
+      }
       var key = parts(originals.get(node))[1];
       if (cache[key]) setText(node, cache[key]);
       else if (!retryAt[key] || retryAt[key] <= Date.now()) queued[key] = true;
@@ -179,7 +227,7 @@
   }
   function setLang(next, initial) {
     lang = next;
-    if (lang === 'en') failRounds = 0;
+    if (lang === 'en') attempts = {};
     try { localStorage.setItem('hadaratLang', lang); } catch (e) {}
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.body.classList.toggle('v6-english', lang === 'en');
