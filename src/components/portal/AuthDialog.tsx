@@ -14,16 +14,21 @@ import type { User } from "@supabase/supabase-js";
 
 type Mode = "signin" | "signup" | "forgot";
 
-const errText = (m: string) => {
-  if (/Invalid login credentials/i.test(m)) return "البريد أو كلمة المرور غير صحيحة.";
-  if (/Email not confirmed/i.test(m)) return "لم يتم تأكيد بريدك بعد. افتح رسالة التأكيد في بريدك أولاً.";
-  if (/already registered|already exists/i.test(m)) return "هذا البريد مسجّل بالفعل. سجّل الدخول أو استعد كلمة المرور.";
-  if (/Password should be|weak/i.test(m)) return "كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل مع أرقام وحروف.";
-  if (/rate limit/i.test(m)) return "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
-  return "حدث خطأ: " + m;
+const errText = (m: string, en = false) => {
+  if (/Invalid login credentials/i.test(m)) return en ? "Incorrect email or password." : "البريد أو كلمة المرور غير صحيحة.";
+  if (/Email not confirmed/i.test(m))
+    return en ? "Your email is not confirmed yet. Open the confirmation message in your inbox first." : "لم يتم تأكيد بريدك بعد. افتح رسالة التأكيد في بريدك أولاً.";
+  if (/already registered|already exists/i.test(m))
+    return en ? "This email is already registered. Sign in or reset your password." : "هذا البريد مسجّل بالفعل. سجّل الدخول أو استعد كلمة المرور.";
+  if (/Password should be|weak/i.test(m))
+    return en ? "Weak password: use at least 8 characters with letters and numbers." : "كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل مع أرقام وحروف.";
+  if (/rate limit/i.test(m)) return en ? "Too many attempts. Wait a moment and try again." : "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
+  return (en ? "Something went wrong: " : "حدث خطأ: ") + m;
 };
 
-export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { open: boolean; onOpenChange: (v: boolean) => void; initialMode?: Mode }) {
+export function AuthDialog({ open, onOpenChange, initialMode = "signin", language = "ar" }: { open: boolean; onOpenChange: (v: boolean) => void; initialMode?: Mode; language?: "ar" | "en" }) {
+  const en = language === "en";
+  const t = (ar: string, enText: string) => (en ? enText : ar);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,17 +65,17 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
         if (data.session) onOpenChange(false);
         else {
           setPendingConfirm(true);
-          setMsg({ ok: true, text: "أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك ثم سجّل الدخول. إن لم تصل، راجع البريد غير المرغوب أو أعد إرسالها من الزر بالأسفل." });
+          setMsg({ ok: true, text: t("أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك ثم سجّل الدخول. إن لم تصل، راجع البريد غير المرغوب أو أعد إرسالها من الزر بالأسفل.", "We sent a confirmation email. Open it and click the link to activate your account, then sign in. If it did not arrive, check Spam or resend it with the button below.") });
         }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
         if (error) throw error;
-        setMsg({ ok: true, text: "إن كان البريد مسجلاً فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. راجع البريد غير المرغوب أيضاً." });
+        setMsg({ ok: true, text: t("إن كان البريد مسجلاً فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. راجع البريد غير المرغوب أيضاً.", "If this email is registered, you will receive a message with a link to set a new password. Check Spam too.") });
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (/not confirmed/i.test(message)) setPendingConfirm(true);
-      setMsg({ ok: false, text: errText(message) });
+      setMsg({ ok: false, text: errText(message, en) });
     } finally {
       setBusy(false);
     }
@@ -86,7 +91,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
         // completes the return trip, so go straight to Supabase's provider.
         const { error } = await supabase.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: window.location.origin },
+          options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
         });
         if (error) throw error;
         return; // browser is redirecting to Google
@@ -99,7 +104,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
       }
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
       });
       if (error) throw error;
     } catch (err) {
@@ -107,8 +112,8 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
       setMsg({
         ok: false,
         text: /provider|unsupported/i.test(m)
-          ? "تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني."
-          : "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.",
+          ? t("تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني.", "Google sign-in is not enabled in Supabase yet. Enable it under Authentication → Providers → Google, then try again — or use your email.")
+          : t("تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.", "Could not sign in with Google. Try your email instead, or try again in a moment."),
       });
     } finally {
       setBusy(false);
@@ -125,20 +130,20 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
     setBusy(false);
     setMsg(
       error
-        ? { ok: false, text: "تعذّرت إعادة الإرسال: " + errText(error.message) }
-        : { ok: true, text: "أعدنا إرسال رسالة التأكيد إلى بريدك. راجع البريد الوارد والبريد غير المرغوب (Spam) أيضاً." },
+        ? { ok: false, text: t("تعذّرت إعادة الإرسال: ", "Could not resend: ") + errText(error.message, en) }
+        : { ok: true, text: t("أعدنا إرسال رسالة التأكيد إلى بريدك. راجع البريد الوارد والبريد غير المرغوب (Spam) أيضاً.", "We resent the confirmation email. Check your inbox and Spam folder too.") },
     );
   }
 
-  const title = mode === "signin" ? "تسجيل الدخول" : mode === "signup" ? "إنشاء حساب جديد" : "استعادة كلمة المرور";
+  const title = mode === "signin" ? t("تسجيل الدخول", "Sign in") : mode === "signup" ? t("إنشاء حساب جديد", "Create a new account") : t("استعادة كلمة المرور", "Reset your password");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-sm text-right">
+      <DialogContent dir={en ? "ltr" : "rtl"} className={`max-w-sm ${en ? "text-left" : "text-right"}`}>
         <DialogHeader className="items-center text-center">
           <img
             src="/hadarat-logo.png"
-            alt="حضارات"
+            alt={t("حضارات", "Hadarat")}
             className="mb-1 h-10 w-auto"
             onError={(e) => {
               const img = e.currentTarget;
@@ -153,15 +158,15 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
           />
           <DialogTitle className="font-display">{title}</DialogTitle>
           <DialogDescription>
-            {mode === "forgot" ? "اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة." : "احفظ اسمك والعب مع أصدقائك في الغرف الجماعية."}
+            {mode === "forgot" ? t("اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.", "Enter your email and we will send you a link to set a new password.") : t("احفظ اسمك والعب مع أصدقائك في الغرف الجماعية.", "Save your name and play with friends in group rooms.")}
           </DialogDescription>
         </DialogHeader>
 
         {mode !== "forgot" && (
           <>
-            <GoogleButton onClick={google} disabled={busy} />
+            <GoogleButton onClick={google} disabled={busy} label={t("المتابعة باستخدام Google", "Continue with Google")} />
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" /> أو بالبريد الإلكتروني <span className="h-px flex-1 bg-border" />
+              <span className="h-px flex-1 bg-border" /> {t("أو بالبريد الإلكتروني", "or continue with email")} <span className="h-px flex-1 bg-border" />
             </div>
           </>
         )}
@@ -169,21 +174,21 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
         <form onSubmit={submit} className="space-y-3">
           {mode === "signup" && (
             <div className="space-y-1.5">
-              <Label htmlFor="auth-name">اسمك في اللعبة</Label>
-              <Input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="مثلاً: نفرتاري" />
+              <Label htmlFor="auth-name">{t("اسمك في اللعبة", "Your in-game name")}</Label>
+              <Input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t("مثلاً: نفرتاري", "e.g. Nefertari")} />
             </div>
           )}
           <div className="space-y-1.5">
-            <Label htmlFor="auth-email">البريد الإلكتروني</Label>
+            <Label htmlFor="auth-email">{t("البريد الإلكتروني", "Email")}</Label>
             <Input id="auth-email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
           {mode !== "forgot" && (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="auth-pass">كلمة المرور</Label>
+                <Label htmlFor="auth-pass">{t("كلمة المرور", "Password")}</Label>
                 {mode === "signin" && (
                   <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => { setMode("forgot"); setMsg(null); }}>
-                    نسيت كلمة المرور؟
+                    {t("نسيت كلمة المرور؟", "Forgot password?")}
                   </button>
                 )}
               </div>
@@ -193,19 +198,19 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
           {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
           {pendingConfirm && mode !== "forgot" && (
             <Button type="button" variant="outline" className="w-full" onClick={resendConfirmation} disabled={busy || !email}>
-              إعادة إرسال رسالة التأكيد إلى بريدي
+              {t("إعادة إرسال رسالة التأكيد إلى بريدي", "Resend the confirmation email")}
             </Button>
           )}
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? "لحظة…" : mode === "signin" ? "دخول" : mode === "signup" ? "إنشاء الحساب" : "أرسل رابط الاستعادة"}
+            {busy ? t("لحظة…", "Please wait…") : mode === "signin" ? t("دخول", "Sign in") : mode === "signup" ? t("إنشاء الحساب", "Create account") : t("أرسل رابط الاستعادة", "Send reset link")}
           </Button>
         </form>
 
         <div className="text-center text-sm text-muted-foreground">
           {mode === "signin" ? (
-            <>ليس لديك حساب؟ <button className="text-primary hover:underline" onClick={() => { setMode("signup"); setMsg(null); }}>أنشئ حساباً</button></>
+            <>{t("ليس لديك حساب؟", "No account yet?")} <button className="text-primary hover:underline" onClick={() => { setMode("signup"); setMsg(null); }}>{t("أنشئ حساباً", "Create one")}</button></>
           ) : (
-            <button className="text-primary hover:underline" onClick={() => { setMode("signin"); setMsg(null); }}>العودة لتسجيل الدخول</button>
+            <button className="text-primary hover:underline" onClick={() => { setMode("signin"); setMsg(null); }}>{t("العودة لتسجيل الدخول", "Back to sign in")}</button>
           )}
         </div>
       </DialogContent>
@@ -213,7 +218,9 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
   );
 }
 
-export function AccountDialog({ open, onOpenChange, user, profile, onSaved }: { open: boolean; onOpenChange: (v: boolean) => void; user: User; profile: Profile | null; onSaved: (p: Profile) => void }) {
+export function AccountDialog({ open, onOpenChange, user, profile, onSaved, language = "ar" }: { open: boolean; onOpenChange: (v: boolean) => void; user: User; profile: Profile | null; onSaved: (p: Profile) => void; language?: "ar" | "en" }) {
+  const en = language === "en";
+  const t = (ar: string, enText: string) => (en ? enText : ar);
   const [name, setName] = useState(profile?.display_name ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [msg, setMsg] = useState<string | null>(null);
@@ -231,33 +238,33 @@ export function AccountDialog({ open, onOpenChange, user, profile, onSaved }: { 
     const next = { display_name: name.trim().slice(0, 40) || null, bio: bio.trim().slice(0, 300) || null, avatar_url: profile?.avatar_url ?? null };
     const { error } = await supabase.from("profiles").upsert({ id: user.id, ...next });
     setBusy(false);
-    if (error) setMsg("تعذّر الحفظ، حاول مرة أخرى.");
+    if (error) setMsg(t("تعذّر الحفظ، حاول مرة أخرى.", "Could not save, please try again."));
     else {
       onSaved(next);
-      setMsg("تم الحفظ ✓");
+      setMsg(t("تم الحفظ ✓", "Saved ✓"));
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-sm text-right">
+      <DialogContent dir={en ? "ltr" : "rtl"} className={`max-w-sm ${en ? "text-left" : "text-right"}`}>
         <DialogHeader>
-          <DialogTitle className="font-display">حسابي</DialogTitle>
+          <DialogTitle className="font-display">{t("حسابي", "My account")}</DialogTitle>
           <DialogDescription dir="ltr" className="text-right">{user.email}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="acc-name">اسم العرض</Label>
+            <Label htmlFor="acc-name">{t("اسم العرض", "Display name")}</Label>
             <Input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="acc-bio">نبذة قصيرة</Label>
+            <Label htmlFor="acc-bio">{t("نبذة قصيرة", "Short bio")}</Label>
             <Input id="acc-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} />
           </div>
           {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
           <div className="flex gap-2">
-            <Button className="flex-1" onClick={save} disabled={busy}>حفظ</Button>
-            <Button variant="outline" onClick={async () => { await supabase.auth.signOut(); onOpenChange(false); }}>تسجيل الخروج</Button>
+            <Button className="flex-1" onClick={save} disabled={busy}>{t("حفظ", "Save")}</Button>
+            <Button variant="outline" onClick={async () => { await supabase.auth.signOut(); onOpenChange(false); }}>{t("تسجيل الخروج", "Sign out")}</Button>
           </div>
         </div>
       </DialogContent>

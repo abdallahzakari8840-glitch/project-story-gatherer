@@ -141,8 +141,8 @@ export default function PortalOverlays() {
           <ThothGuide context={ctx} language={language} onClose={() => setGuideOpen(false)} />
         </Suspense>
       )}
-      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={authMode} />
-      {user && <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} user={user} profile={profile} onSaved={setProfile} />}
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={authMode} language={language} />
+      {user && <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} user={user} profile={profile} onSaved={setProfile} language={language} />}
       <RoomDialog open={roomOpen} onOpenChange={setRoomOpen} civs={civs} defaultName={name} {...(roomCode ? { initialCode: roomCode } : {})} />
     </>
   );
