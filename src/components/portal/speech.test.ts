@@ -60,10 +60,18 @@ const mockVoices: MockVoice[] = [
 
 vi.stubGlobal("AudioContext", MockAudioContext);
 vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+let failNextExplicitVoice = false;
+
 vi.stubGlobal("speechSynthesis", {
   getVoices: () => mockVoices,
+  resume: () => {},
   speak: (u: MockUtterance) => {
     utterances.push(u);
+    if (failNextExplicitVoice && u.voice) {
+      failNextExplicitVoice = false;
+      queueMicrotask(() => u.onerror?.(new Event("error")));
+      return;
+    }
     queueMicrotask(() => u.onend?.());
   },
   cancel: () => {},
@@ -99,5 +107,39 @@ describe("narrator in restricted preview contexts", () => {
     // Charon persona: calm pitch/rate, first sorted Arabic device voice.
     expect(utterances[0]?.pitch).toBeCloseTo(0.9);
     expect(utterances[0]?.voice?.name).toBe("Microsoft Salma");
+  });
+
+  it("speaks a long text chunk by chunk instead of one giant utterance", async () => {
+    const instance = audioInstances[0];
+    if (instance) instance.state = "running";
+    utterances.length = 0;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, body: null }));
+
+    await narrator.speak(
+      "أهلا بكم في حضارات. هذه فقرة ثانية طويلة نسبيا. وهذه الثالثة.",
+      "test-chunks",
+      "Charon",
+    );
+
+    // One utterance per sentence — never the whole text in a single call,
+    // which Chrome pauses or drops silently.
+    expect(utterances.length).toBeGreaterThan(1);
+    for (const u of utterances) {
+      expect(u.text.length).toBeLessThan(120);
+    }
+  });
+
+  it("retries a failed explicit voice with the platform default voice", async () => {
+    const instance = audioInstances[0];
+    if (instance) instance.state = "running";
+    utterances.length = 0;
+    failNextExplicitVoice = true;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, body: null }));
+
+    await narrator.speak("نص واحد قصير.", "test-retry", "Fenrir");
+
+    expect(utterances).toHaveLength(2);
+    expect(utterances[0]?.voice).toBeTruthy();
+    expect(utterances[1]?.voice).toBeFalsy();
   });
 });
