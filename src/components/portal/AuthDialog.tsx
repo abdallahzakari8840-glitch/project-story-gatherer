@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/hadarat-logo.png.asset.json";
 import { lovableAssetUrl } from "@/lib/utils";
 import { GoogleButton } from "./GoogleButton";
-import type { Profile } from "./useAuth";
+import { OAUTH_ERROR_KEY, type Profile } from "./useAuth";
 import type { User } from "@supabase/supabase-js";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -32,6 +31,39 @@ const errText = (m: string, en = false) => {
   return (en ? "Something went wrong: " : "حدث خطأ: ") + m;
 };
 
+const googleErrorText = (m: string, en = false) => {
+  if (/provider|unsupported|not enabled/i.test(m))
+    return en
+      ? "Google sign-in is not enabled in Supabase yet. Enable it under Authentication → Providers → Google, then try again — or use your email."
+      : "تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني.";
+  if (/redirect|404|not found/i.test(m))
+    return en
+      ? "Google rejected the return URL (redirect_uri). In Google Cloud Console the authorized redirect URI must be exactly https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback, and in Supabase add this site's domain under Redirect URLs, then try again."
+      : "رفض جوجل رابط العودة (redirect_uri). في Google Cloud Console يجب أن يكون Authorized redirect URI هو https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback بالضبط، وفي Supabase أضف نطاق هذا الموقع ضمن Redirect URLs ثم حاول مجدداً.";
+  return en ? "Could not sign in with Google. Try your email instead, or try again in a moment." : "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.";
+};
+
+/** Explains an error captured when returning from the OAuth provider (see useAuth). */
+const readOAuthReturnError = (en: boolean): string | null => {
+  try {
+    const raw = localStorage.getItem(OAUTH_ERROR_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(OAUTH_ERROR_KEY);
+    const { error = "", description = "", at = 0 } = JSON.parse(raw) as { error?: string; description?: string; at?: number };
+    if (Date.now() - at > 10 * 60 * 1000) return null;
+    const combined = `${error} ${description}`;
+    if (/access_denied/i.test(combined))
+      return en
+        ? "Google sign-in was cancelled. Please try again and choose your account to finish signing in."
+        : "تم إلغاء تسجيل الدخول بجوجل. حاول مرة أخرى واختر حسابك لإكمال الدخول.";
+    if (/provider|unsupported|not enabled|redirect|404|not found/i.test(combined)) return googleErrorText(combined, en);
+    const detail = description || error;
+    return (en ? "Could not sign in with Google" : "تعذّر تسجيل الدخول بجوجل") + (detail ? `: ${detail}` : ".");
+  } catch {
+    return null;
+  }
+};
+
 export function AuthDialog({ open, onOpenChange, initialMode = "signin", language = "ar" }: { open: boolean; onOpenChange: (v: boolean) => void; initialMode?: Mode; language?: "ar" | "en" }) {
   const en = language === "en";
   const t = (ar: string, enText: string) => (en ? enText : ar);
@@ -48,8 +80,10 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
       setMode(initialMode);
       setMsg(null);
       setPendingConfirm(false);
+      const oauthError = readOAuthReturnError(en);
+      if (oauthError) setMsg({ ok: false, text: oauthError });
     }
-  }, [open, initialMode]);
+  }, [open, initialMode, en]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -90,39 +124,20 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
   async function google() {
     setBusy(true);
     setMsg(null);
-    const onLovableHost = /(^|\.)lovable\.app$|(^|\.)lovableproject\.com$/.test(window.location.hostname);
     try {
-      if (!onLovableHost) {
-        // Outside Lovable hosts the OAuth broker redirects away and never
-        // completes the return trip, so go straight to Supabase's provider.
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
-        });
-        if (error) throw error;
-        return; // browser is redirecting to Google
-      }
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-      if (result.redirected) return;
-      if (!result.error) {
-        onOpenChange(false);
-        return;
-      }
+      // Always go straight to Supabase's Google provider. The Lovable OAuth
+      // broker redirects away and does not reliably complete the return
+      // trip, and Google sign-in needs Supabase's own client configured
+      // anyway — one code path on every host (Vercel, Lovable, preview).
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
       });
       if (error) throw error;
+      return; // browser is redirecting to Google
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
-      setMsg({
-        ok: false,
-        text: /provider|unsupported/i.test(m)
-          ? t("تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني.", "Google sign-in is not enabled in Supabase yet. Enable it under Authentication → Providers → Google, then try again — or use your email.")
-          : /redirect|404|not found/i.test(m)
-            ? t("رفض جوجل رابط العودة (redirect_uri). في Google Cloud Console يجب أن يكون Authorized redirect URI هو https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback بالضبط، وفي Supabase أضف نطاق هذا الموقع ضمن Redirect URLs ثم حاول مجدداً.", "Google rejected the return URL (redirect_uri). In Google Cloud Console the authorized redirect URI must be exactly https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback, and in Supabase add this site's domain under Redirect URLs, then try again.")
-            : t("تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.", "Could not sign in with Google. Try your email instead, or try again in a moment."),
-      });
+      setMsg({ ok: false, text: googleErrorText(m, en) });
     } finally {
       setBusy(false);
     }

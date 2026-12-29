@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { supabaseAuthMock, lovableOAuthMock } = vi.hoisted(() => ({
+const { supabaseAuthMock } = vi.hoisted(() => ({
   supabaseAuthMock: {
     signInWithPassword: vi.fn(),
     signUp: vi.fn(),
@@ -9,15 +9,10 @@ const { supabaseAuthMock, lovableOAuthMock } = vi.hoisted(() => ({
     resetPasswordForEmail: vi.fn(),
     signInWithOAuth: vi.fn(),
   },
-  lovableOAuthMock: vi.fn(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: supabaseAuthMock },
-}));
-
-vi.mock("@/integrations/lovable", () => ({
-  lovable: { auth: { signInWithOAuth: lovableOAuthMock } },
 }));
 
 import { AuthDialog } from "./AuthDialog";
@@ -60,12 +55,11 @@ describe("AuthDialog", () => {
     expect(screen.getByText("or continue with email")).toBeTruthy();
   });
 
-  it("uses Supabase OAuth directly on non-Lovable hosts (Vercel/preview)", async () => {
+  it("sends Google sign-in straight to Supabase OAuth on every host", async () => {
     render(<AuthDialog open onOpenChange={() => {}} language="en" />);
 
     fireEvent.click(screen.getByText("Continue with Google"));
 
-    expect(lovableOAuthMock).not.toHaveBeenCalled();
     expect(supabaseAuthMock.signInWithOAuth).toHaveBeenCalledTimes(1);
     expect(supabaseAuthMock.signInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
@@ -114,5 +108,16 @@ describe("AuthDialog", () => {
 
     expect(await screen.findByText(/Google Cloud Console/)).toBeTruthy();
     expect(screen.getByText(/auth\/v1\/callback/)).toBeTruthy();
+  });
+
+  it("explains a captured OAuth return error when the dialog opens", async () => {
+    localStorage.setItem(
+      "hadaratAuthError",
+      JSON.stringify({ error: "access_denied", description: "The user cancelled the flow", at: Date.now() }),
+    );
+    render(<AuthDialog open onOpenChange={() => {}} />);
+
+    expect(await screen.findByText(/تم إلغاء تسجيل الدخول بجوجل/)).toBeTruthy();
+    expect(localStorage.getItem("hadaratAuthError")).toBeNull();
   });
 });

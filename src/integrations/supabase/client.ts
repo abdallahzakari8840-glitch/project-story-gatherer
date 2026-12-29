@@ -70,6 +70,12 @@ function createSupabaseClient() {
       storage: brokeredPreviewStorage(),
       persistSession: true,
       autoRefreshToken: true,
+      // Explicit PKCE: auth-js 2.119 still defaults to the implicit flow
+      // (tokens returned in the URL hash). PKCE returns ?code= instead,
+      // which survives in-app navigation and is Supabase's recommended
+      // flow for browser apps; detectSessionInUrl exchanges it on return.
+      flowType: 'pkce',
+      detectSessionInUrl: true,
     },
   });
 }
