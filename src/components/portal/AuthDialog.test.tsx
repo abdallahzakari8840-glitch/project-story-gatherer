@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { supabaseAuthMock } = vi.hoisted(() => ({
   supabaseAuthMock: {
@@ -12,7 +12,11 @@ const { supabaseAuthMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: supabaseAuthMock },
+  supabase: {
+    auth: supabaseAuthMock,
+    supabaseUrl: "https://test.supabase.co",
+    supabaseKey: "test-publishable-key",
+  },
 }));
 
 import { AuthDialog } from "./AuthDialog";
@@ -34,6 +38,13 @@ window.matchMedia = (q: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   supabaseAuthMock.signInWithOAuth.mockResolvedValue({ error: null });
+  // The Google preflight checks Supabase's public settings; default to
+  // "unknown" (offline) so tests exercise the proceed-anyway path.
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("AuthDialog", () => {
@@ -66,6 +77,7 @@ describe("AuthDialog", () => {
       options: {
         redirectTo: window.location.origin,
         queryParams: { prompt: "select_account" },
+        skipBrowserRedirect: true,
       },
     });
   });
@@ -119,5 +131,27 @@ describe("AuthDialog", () => {
 
     expect(await screen.findByText(/تم إلغاء تسجيل الدخول بجوجل/)).toBeTruthy();
     expect(localStorage.getItem("hadaratAuthError")).toBeNull();
+  });
+
+  it("warns in-dialog instead of navigating away when Supabase reports Google unconfigured", async () => {
+    supabaseAuthMock.signInWithOAuth.mockResolvedValue({
+      data: { url: "https://test.supabase.co/auth/v1/authorize?provider=google", provider: "google" },
+      error: null,
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ external: { google: false } }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
+    render(<AuthDialog open onOpenChange={() => {}} language="en" />);
+
+    fireEvent.click(screen.getByText("Continue with Google"));
+
+    expect(await screen.findByText(/Client Secret/)).toBeTruthy();
+    expect(window.location.href).not.toContain("authorize");
   });
 });

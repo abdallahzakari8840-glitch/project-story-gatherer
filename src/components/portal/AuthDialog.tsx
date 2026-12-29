@@ -34,14 +34,39 @@ const errText = (m: string, en = false) => {
 const googleErrorText = (m: string, en = false) => {
   if (/provider|unsupported|not enabled/i.test(m))
     return en
-      ? "Google sign-in is not enabled in Supabase yet. Enable it under Authentication → Providers → Google, then try again — or use your email."
-      : "تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني.";
+      ? "Google sign-in is not fully configured in Supabase. Under Authentication → Providers → Google, enable it and make sure BOTH Client ID and Client Secret are filled in (\"missing OAuth secret\" means the Secret field is empty), then Save and try again — or use your email."
+      : "تسجيل جوجل غير مكتمل الإعداد في Supabase. من Authentication ← Providers ← Google فعّل الخيار وتأكد أن Client ID وClient Secret مكتوبان معاً (رسالة missing OAuth secret تعني أن حقل Secret فارغ)، ثم اضغط Save وحاول مجدداً — أو سجّل بالبريد الإلكتروني.";
   if (/redirect|404|not found/i.test(m))
     return en
       ? "Google rejected the return URL (redirect_uri). In Google Cloud Console the authorized redirect URI must be exactly https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback, and in Supabase add this site's domain under Redirect URLs, then try again."
       : "رفض جوجل رابط العودة (redirect_uri). في Google Cloud Console يجب أن يكون Authorized redirect URI هو https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback بالضبط، وفي Supabase أضف نطاق هذا الموقع ضمن Redirect URLs ثم حاول مجدداً.";
   return en ? "Could not sign in with Google. Try your email instead, or try again in a moment." : "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.";
 };
+
+/**
+ * Best-effort check of Supabase's public settings: does it report the Google
+ * provider as configured? Lets the dialog explain a missing provider here
+ * instead of redirecting into Supabase's raw JSON error page
+ * (e.g. "Unsupported provider: missing OAuth secret"). `null` = unknown,
+ * in which case sign-in proceeds as before.
+ */
+async function googleProviderConfigured(): Promise<boolean | null> {
+  try {
+    const client = supabase as unknown as { supabaseUrl?: string; supabaseKey?: string };
+    const base = client.supabaseUrl?.replace(/\/+$/, "");
+    const key = client.supabaseKey;
+    if (!base || !key) return null;
+    const res = await fetch(`${base}/auth/v1/settings`, {
+      headers: { apikey: key },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { external?: { google?: boolean } };
+    return typeof data.external?.google === "boolean" ? data.external.google : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Explains an error captured when returning from the OAuth provider (see useAuth). */
 const readOAuthReturnError = (en: boolean): string | null => {
@@ -129,12 +154,22 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
       // broker redirects away and does not reliably complete the return
       // trip, and Google sign-in needs Supabase's own client configured
       // anyway — one code path on every host (Vercel, Lovable, preview).
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin, queryParams: { prompt: "select_account" } },
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account" },
+          skipBrowserRedirect: true,
+        },
       });
       if (error) throw error;
-      return; // browser is redirecting to Google
+      // If Supabase reports Google as not configured, explain it here
+      // instead of landing on its raw JSON error page.
+      if ((await googleProviderConfigured()) === false) {
+        setMsg({ ok: false, text: googleErrorText("provider is not enabled", en) });
+        return;
+      }
+      if (data?.url) window.location.href = data.url;
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
       setMsg({ ok: false, text: googleErrorText(m, en) });
