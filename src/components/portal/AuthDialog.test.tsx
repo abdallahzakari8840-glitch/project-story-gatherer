@@ -89,4 +89,30 @@ describe("AuthDialog", () => {
     expect(await screen.findByText(/not confirmed yet/i)).toBeTruthy();
     expect(screen.getByText("Resend the confirmation email")).toBeTruthy();
   });
+
+  it("explains an undeliverable email instead of showing the raw error", async () => {
+    supabaseAuthMock.signInWithPassword.mockResolvedValue({
+      error: new Error("Email to this address could not be delivered recently, so this message was not sent. Check the address or use a different one."),
+    });
+    render(<AuthDialog open onOpenChange={() => {}} />);
+
+    fireEvent.change(screen.getByLabelText("البريد الإلكتروني"), { target: { value: "away@mail.com" } });
+    fireEvent.change(screen.getByLabelText("كلمة المرور"), { target: { value: "password1" } });
+    fireEvent.click(screen.getByRole("button", { name: "دخول" }));
+
+    expect(await screen.findByText(/تعذّر توصيل رسالة إلى هذا البريد/)).toBeTruthy();
+    expect(screen.queryByText(/could not be delivered/i)).toBeNull();
+  });
+
+  it("shows redirect guidance when Google rejects the return URL", async () => {
+    supabaseAuthMock.signInWithOAuth.mockResolvedValue({
+      error: new Error("Error 404: redirect_uri_mismatch"),
+    });
+    render(<AuthDialog open onOpenChange={() => {}} language="en" />);
+
+    fireEvent.click(screen.getByText("Continue with Google"));
+
+    expect(await screen.findByText(/Google Cloud Console/)).toBeTruthy();
+    expect(screen.getByText(/auth\/v1\/callback/)).toBeTruthy();
+  });
 });

@@ -23,6 +23,12 @@ const errText = (m: string, en = false) => {
   if (/Password should be|weak/i.test(m))
     return en ? "Weak password: use at least 8 characters with letters and numbers." : "كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل مع أرقام وحروف.";
   if (/rate limit/i.test(m)) return en ? "Too many attempts. Wait a moment and try again." : "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
+  if (/could not be delivered|undeliverable|delivery failed|bounc/i.test(m))
+    return en
+      ? "An email could not be delivered to this address (it may be invalid or full). Try a different email, or continue with Google."
+      : "تعذّر توصيل رسالة إلى هذا البريد الإلكتروني (قد يكون غير صحيح أو ممتلئاً). جرّب بريداً آخر أو تابع بجوجل.";
+  if (/invalid format|unable to validate/i.test(m))
+    return en ? "This email address looks invalid. Check its spelling and try again." : "يبدو أن هذا البريد الإلكتروني غير صحيح. راجع كتابته وحاول مجدداً.";
   return (en ? "Something went wrong: " : "حدث خطأ: ") + m;
 };
 
@@ -113,7 +119,9 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
         ok: false,
         text: /provider|unsupported/i.test(m)
           ? t("تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني.", "Google sign-in is not enabled in Supabase yet. Enable it under Authentication → Providers → Google, then try again — or use your email.")
-          : t("تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.", "Could not sign in with Google. Try your email instead, or try again in a moment."),
+          : /redirect|404|not found/i.test(m)
+            ? t("رفض جوجل رابط العودة (redirect_uri). في Google Cloud Console يجب أن يكون Authorized redirect URI هو https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback بالضبط، وفي Supabase أضف نطاق هذا الموقع ضمن Redirect URLs ثم حاول مجدداً.", "Google rejected the return URL (redirect_uri). In Google Cloud Console the authorized redirect URI must be exactly https://kuwtngxkmyxiynyugmoq.supabase.co/auth/v1/callback, and in Supabase add this site's domain under Redirect URLs, then try again.")
+            : t("تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.", "Could not sign in with Google. Try your email instead, or try again in a moment."),
       });
     } finally {
       setBusy(false);

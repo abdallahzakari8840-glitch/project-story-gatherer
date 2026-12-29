@@ -5,7 +5,7 @@
   var H = window.HADARAT || (window.HADARAT = {});
   var lang = 'ar';
   try { lang = localStorage.getItem('hadaratLang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  var originals = new WeakMap(), attrs = new WeakMap(), cache = {}, queued = {}, timer = 0, running = false, applying = false;
+  var originals = new WeakMap(), attrs = new WeakMap(), cache = {}, queued = {}, retryAt = {}, timer = 0, running = false, applying = false, failRounds = 0, retryTimer = 0;
   try { cache = JSON.parse(localStorage.getItem('hadaratEnCacheV1') || '{}') || {}; } catch (e) {}
   var COMMON = {
     'الرئيسية': 'Home', 'العودة للرئيسية': 'Back to home', 'استكشف الحضارات': 'Explore Civilizations',
@@ -23,7 +23,8 @@
   Object.keys(COMMON).forEach(function (k) { cache[k] = COMMON[k]; });
   function saveCache() {
     try {
-      var keys = Object.keys(cache); if (keys.length > 2500) delete cache[keys[0]];
+      var keys = Object.keys(cache);
+      if (keys.length > 2500) keys.slice(0, keys.length - 2000).forEach(function (k) { delete cache[k]; });
       localStorage.setItem('hadaratEnCacheV1', JSON.stringify(cache));
     } catch (e) {}
   }
@@ -58,7 +59,7 @@
         if (lang === 'ar') { if (el.getAttribute(a) !== original) el.setAttribute(a, original); }
         else if (translatable(original)) {
           if (cache[original] && el.getAttribute(a) !== cache[original]) el.setAttribute(a, cache[original]);
-          else queued[original] = true;
+          else if (!retryAt[original] || retryAt[original] <= Date.now()) queued[original] = true;
         }
       });
       attrs.set(el, saved);
@@ -104,12 +105,37 @@
     function worker() {
       if (idx >= batch.length) return Promise.resolve();
       var i = idx++;
-      return myMemoryOne(batch[i]).then(function (t) { results[i] = t; }).then(worker);
+      /* One failing string must not discard the strings that succeeded. */
+      return myMemoryOne(batch[i]).then(function (t) { results[i] = t; }, function () { results[i] = null; }).then(worker);
     }
     return Promise.all([worker(), worker(), worker()]).then(function () { return results; });
   }
+  /* Strings that failed (quota, network) are retried later with backoff
+     instead of being dropped, so translation resumes by itself. While a
+     string is backing off, apply() will not re-queue it on every mutation. */
+  function requeueWithBackoff(list) {
+    if (!list.length || failRounds >= 4) return;
+    var delay = Math.min(120000, 8000 * Math.pow(2, failRounds));
+    failRounds++;
+    var until = Date.now() + delay;
+    list.forEach(function (s) { retryAt[s] = until; });
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      retryTimer = 0;
+      if (lang !== 'en') return;
+      list.forEach(function (s) { delete retryAt[s]; if (!cache[s]) queued[s] = true; });
+      schedule();
+    }, delay);
+  }
   function useTranslations(batch, translations) {
-    batch.forEach(function (s, i) { cache[s] = translations[i]; }); saveCache();
+    var failed = [], ok = false;
+    batch.forEach(function (s, i) {
+      var t = translations[i];
+      if (t == null) failed.push(s); else { cache[s] = t; ok = true; }
+    });
+    saveCache();
+    if (ok) failRounds = 0;
+    if (failed.length) requeueWithBackoff(failed);
     if (lang === 'en') apply();
   }
   function flush() {
@@ -129,7 +155,7 @@
         useTranslations(batch, data.translations);
       })
       .catch(function () { return myMemoryBatch(batch).then(function (translations) { useTranslations(batch, translations); }); })
-      .catch(function () { batch.forEach(function (s) { delete queued[s]; }); updateButton(); })
+      .catch(function () { requeueWithBackoff(batch); updateButton(); })
       .finally(function () { running = false; updateButton(); if (Object.keys(queued).length) schedule(); });
   }
   function schedule() { if (!timer) timer = setTimeout(flush, 120); }
@@ -139,7 +165,8 @@
     nodes.forEach(function (node) {
       if (!originals.has(node)) originals.set(node, node.nodeValue);
       var key = parts(originals.get(node))[1];
-      if (cache[key]) setText(node, cache[key]); else queued[key] = true;
+      if (cache[key]) setText(node, cache[key]);
+      else if (!retryAt[key] || retryAt[key] <= Date.now()) queued[key] = true;
     });
     translateAttributes();
     if (Object.keys(queued).length) schedule();
@@ -152,6 +179,7 @@
   }
   function setLang(next, initial) {
     lang = next;
+    if (lang === 'en') failRounds = 0;
     try { localStorage.setItem('hadaratLang', lang); } catch (e) {}
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.body.classList.toggle('v6-english', lang === 'en');
