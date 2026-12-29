@@ -71,14 +71,25 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
   async function google() {
     setBusy(true);
     setMsg(null);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    setBusy(false);
-    if (result.error) {
-      setMsg({ ok: false, text: "تعذّر تسجيل الدخول بجوجل. حاول مرة أخرى." });
-      return;
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      if (result.redirected) return;
+      if (!result.error) {
+        onOpenChange(false);
+        return;
+      }
+      // Lovable's OAuth broker only works on Lovable hosts; outside them
+      // (Vercel, local preview) fall back to Supabase's own Google provider.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) throw error;
+    } catch {
+      setMsg({ ok: false, text: "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل." });
+    } finally {
+      setBusy(false);
     }
-    if (result.redirected) return;
-    onOpenChange(false);
   }
 
   const title = mode === "signin" ? "تسجيل الدخول" : mode === "signup" ? "إنشاء حساب جديد" : "استعادة كلمة المرور";
@@ -138,7 +149,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
                   </button>
                 )}
               </div>
-              <Input id="auth-pass" type="password" dir="ltr" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+              <Input id="auth-pass" type="password" dir="ltr" required minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
             </div>
           )}
           {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}

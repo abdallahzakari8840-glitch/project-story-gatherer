@@ -347,29 +347,46 @@
   function bgChoices() {
     var list = [];
     civilizations.forEach(function (c) {
-      (civGalleries[c.id] || []).slice(0, 3).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('/__l5e/') === 0) list.push({ url: u, label: it[1], civ: c.name }); });
+      (civGalleries[c.id] || []).slice(0, 3).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('/__l5e/') !== -1 && u.indexOf('data:') !== 0) list.push({ url: u, label: it[1], civ: c.name }); });
     });
     return list;
   }
   function applyBg() {
     var u = ''; try { u = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
-    if (u) { document.body.classList.add('has-civ-bg'); document.body.style.backgroundImage = 'url("' + u + '")'; }
+    if (window.__fixL5e) u = window.__fixL5e(u);
+    if (u) {
+      document.body.classList.add('has-civ-bg');
+      document.body.style.backgroundImage = 'url("' + u + '")';
+      /* If the asset host refuses the image, swap in the Wikimedia copy. */
+      var probe = new Image();
+      probe.onerror = function () {
+        var fb = window.__wmFallbackFor && window.__wmFallbackFor(u);
+        if (fb) document.body.style.backgroundImage = 'url("' + fb + '")';
+      };
+      probe.src = u;
+    }
     else { document.body.classList.remove('has-civ-bg'); document.body.style.backgroundImage = ''; }
   }
   applyBg();
+  /* The portal defines its own settings screen (advanced sound + themes)
+     and its menu handler captured that global binding before this file
+     loaded, so merely assigning H.settingsScreen left the backgrounds
+     unreachable. Wrap the portal screen instead: render it, then inject
+     the backgrounds picker at the top and wire it up. */
+  var prevSettingsScreen = window.settingsScreen;
   H.settingsScreen = function () {
-    var on = localStorage.getItem('civSound') !== 'off';
-    var cur = localStorage.getItem('hadaratBg') || '';
+    if (typeof prevSettingsScreen === 'function') prevSettingsScreen();
+    var cur = ''; try { cur = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
+    if (window.__fixL5e) cur = window.__fixL5e(cur);
+    var body = q('#exp-body');
+    if (!body || q('[data-bg]', body)) return;
     var choices = bgChoices();
-    var body = H.openOverlay('⚙️ الإعدادات',
-      '<article class="adventure-item"><h3>🖼️ خلفية الموقع</h3><p class="adventure-lead">اختر صورة من آثار الحضارات القديمة الموجودة في الموقع لتكون خلفية هادئة خلف المحتوى.</p><div class="v5-bg-grid"><button data-bg="" class="' + (cur ? '' : 'active') + '" style="display:grid;place-items:center;font-weight:700">بدون خلفية</button>' +
-      choices.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.civ) + '</span></button>'; }).join('') + '</div></article>' +
-      '<article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button></div></article>' +
-      '<article class="adventure-item"><h3>🔔 أصوات الأزرار</h3><label><input type="checkbox" id="sound-toggle" ' + (on ? 'checked' : '') + '> تشغيل صوت بسيط عند الضغط</label></article>');
+    var html = '<article class="adventure-item"><h3>🖼️ خلفية الموقع</h3><p class="adventure-lead">اختر صورة من آثار الحضارات القديمة الموجودة في الموقع لتكون خلفية هادئة خلف المحتوى.</p><div class="v5-bg-grid"><button data-bg="" class="' + (cur ? '' : 'active') + '" style="display:grid;place-items:center;font-weight:700">بدون خلفية</button>' +
+      choices.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.civ) + '</span></button>'; }).join('') + '</div></article>';
+    body.insertAdjacentHTML('afterbegin', html);
     qa('[data-bg]', body).forEach(function (b) {
       b.onclick = function () { try { localStorage.setItem('hadaratBg', b.dataset.bg); } catch (e) {} qa('[data-bg]', body).forEach(function (x) { x.classList.toggle('active', x === b); }); applyBg(); };
     });
-    qa('[data-theme]', body).forEach(function (x) { x.onclick = function () { if (window.setTheme) window.setTheme(x.dataset.theme); }; });
-    var st = q('#sound-toggle', body); if (st) st.onchange = function (e) { localStorage.setItem('civSound', e.target.checked ? 'on' : 'off'); try { soundOn = e.target.checked; } catch (er) {} };
   };
+  window.settingsScreen = H.settingsScreen;
 })();
