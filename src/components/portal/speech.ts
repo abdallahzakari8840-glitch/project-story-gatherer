@@ -16,6 +16,29 @@ function cleanForSpeech(text: string) {
     .trim();
 }
 
+/**
+ * Browser voices are happiest with one short utterance at a time: Chrome
+ * pauses or drops very long ones (a whole chapter read as a single call).
+ * Split already-cleaned speech chunks into sentences (breaking overlong
+ * sentences at word boundaries) for the speechSynthesis fallback.
+ */
+function splitForBrowserSpeech(text: string, max = 180): string[] {
+  const sentences = text.match(/[^.!؟?،;\n]+[.!؟?،;]*/g) ?? [text];
+  const out: string[] = [];
+  for (let s of sentences) {
+    s = s.trim();
+    if (!s) continue;
+    while (s.length > max) {
+      const cut = s.lastIndexOf(" ", max);
+      const at = cut > 40 ? cut : max;
+      out.push(s.slice(0, at).trim());
+      s = s.slice(at).trim();
+    }
+    if (s) out.push(s);
+  }
+  return out.filter(Boolean);
+}
+
 export function splitForSpeech(text: string, max = 380): string[] {
   const clean = cleanForSpeech(text);
   const sentences = clean.match(/[^.!؟?،;\n]+[.!؟?،;]*/g) ?? [clean];
@@ -111,6 +134,12 @@ class Narrator {
     this.abort = null;
     this.stopBuffers();
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    // Fallback speech may be running inside the portal iframe; stop it too.
+    try {
+      getPortalWindow()?.speechSynthesis?.cancel();
+    } catch {
+      /* cross-origin or missing frame — nothing to stop */
+    }
     this.owner = null;
     if (this.speaking) this.set(false);
   }
@@ -122,6 +151,33 @@ class Narrator {
     this.owner = owner;
     const controller = new AbortController();
     this.abort = controller;
+    // Prime both synthesizers synchronously, still inside the click that
+    // triggered narration — browsers may drop speech started later or
+    // outside a user-activation window (sandboxed preview iframes, mobile
+    // Safari), and Chrome can stay paused after cancel() until resume().
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.resume();
+    try {
+      getPortalWindow()?.speechSynthesis?.resume();
+    } catch {
+      /* ignore */
+    }
+    if (ttsAvailable === false) {
+      // Probed at startup: this deployment has no cloud TTS key (preview /
+      // local dev). Skip the doomed request and the AudioContext entirely;
+      // the browser voice — spoken from the portal iframe below — is the
+      // only working audio path here.
+      this.set(true);
+      try {
+        await this.browserSpeak(chunks, controller.signal, voice);
+      } finally {
+        if (this.abort === controller) {
+          this.abort = null;
+          this.owner = null;
+          this.set(false);
+        }
+      }
+      return;
+    }
     const ctx = await this.ensureAudioContext();
     if (!ctx) {
       // No usable AudioContext (preview iframe autoplay policy or browser
@@ -129,7 +185,7 @@ class Narrator {
       console.warn("AudioContext unavailable; using the browser voice directly.");
       this.set(true);
       try {
-        await this.browserSpeak(chunks.join(" "), controller.signal, voice);
+        await this.browserSpeak(chunks, controller.signal, voice);
       } finally {
         if (this.abort === controller) {
           this.abort = null;
@@ -153,7 +209,12 @@ class Narrator {
           // browser voice instead of leaving narration silent forever.
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         });
-        if (!res.ok || !res.body) throw new Error(`tts ${res.status}`);
+        if (!res.ok || !res.body) {
+          // 503 from our route means "no gateway key on this deployment":
+          // remember it so later narrations go straight to browser voices.
+          if (res.status === 503) ttsAvailable = false;
+          throw new Error(`tts ${res.status}`);
+        }
         let pending = new Uint8Array(0);
         let done = false;
         const parser = createParser({
@@ -208,7 +269,7 @@ class Narrator {
       // A failed later chunk may leave earlier audio scheduled; stop it before the fallback starts.
       this.stopBuffers();
       if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-      await this.browserSpeak(chunks.join(" "), controller.signal, voice);
+      await this.browserSpeak(chunks, controller.signal, voice);
     } finally {
       if (this.abort === controller) {
         this.abort = null;
@@ -218,8 +279,23 @@ class Narrator {
     }
   }
 
-  private async browserSpeak(text: string, signal: AbortSignal, voice = "Charon") {
-    if (typeof speechSynthesis === "undefined") {
+  private async browserSpeak(chunks: string[], signal: AbortSignal, voice = "Charon") {
+    // Prefer the portal iframe's synthesizer: the read-aloud click happens
+    // inside that document while this narrator lives in the parent. In the
+    // sandboxed preview the parent realm's speechSynthesis stays silent (no
+    // user activation in this realm), but the iframe's own — invoked from
+    // its click handler — produces sound.
+    const portalWindow = getPortalWindow();
+    const synth =
+      portalWindow?.speechSynthesis ??
+      (typeof speechSynthesis !== "undefined" ? speechSynthesis : undefined);
+    const UtteranceCtor =
+      synth && portalWindow?.speechSynthesis === synth
+        ? portalWindow.SpeechSynthesisUtterance
+        : typeof SpeechSynthesisUtterance !== "undefined"
+          ? SpeechSynthesisUtterance
+          : undefined;
+    if (!synth || !UtteranceCtor) {
       console.warn(
         "Browser voices are unavailable in this context (preview iframe policy?); narration will be silent.",
       );
@@ -227,49 +303,143 @@ class Narrator {
     }
     if (signal.aborted) return;
     const profile = getVoiceProfile(voice);
-    const english = !/[\u0600-\u06ff]/.test(text);
-    const voices = await loadVoices();
+    const voices = await loadVoicesFor(synth);
     if (signal.aborted) return;
-    await new Promise<void>((resolve) => {
-      const u = new SpeechSynthesisUtterance(text);
-      // Every persona gets its own device voice (when several are installed)
-      // plus its own pitch/rate, so the choices stay audibly different even
-      // when the machine only ships a single voice per language.
+    // Speak sentence by sentence: Chrome stalls or stays paused on one very
+    // long utterance (a whole chapter), especially right after cancel().
+    // Each persona still gets its own device voice (when several are
+    // installed) plus its own pitch/rate, so choices stay audibly different
+    // even on a single-voice machine. A sentence that errors is retried
+    // once with the platform default voice.
+    for (const chunk of chunks.flatMap((c) => splitForBrowserSpeech(c))) {
+      if (signal.aborted) return;
+      const english = !/[\u0600-\u06ff]/.test(chunk);
+      const fallbackLang = english ? "en-US" : "ar-EG";
       const picked = pickBrowserVoice(voices, english, profile);
-      if (picked) u.voice = picked;
-      u.lang = picked?.lang ?? (english ? "en-US" : "ar-EG");
-      u.pitch = profile.pitch;
-      u.rate = profile.rate;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
-      signal.addEventListener("abort", () => resolve(), { once: true });
-      speechSynthesis.speak(u);
+      const ok = await this.speakChunk(
+        chunk,
+        signal,
+        synth,
+        UtteranceCtor,
+        picked ?? null,
+        fallbackLang,
+        profile,
+      );
+      if (!ok && picked && !signal.aborted) {
+        await this.speakChunk(chunk, signal, synth, UtteranceCtor, null, fallbackLang, profile);
+      }
+    }
+  }
+
+  private speakChunk(
+    text: string,
+    signal: AbortSignal,
+    synth: SpeechSynthesis,
+    UtteranceCtor: typeof SpeechSynthesisUtterance,
+    voice: SpeechSynthesisVoice | null,
+    lang: string,
+    profile: ReturnType<typeof getVoiceProfile>,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (!settled) {
+          settled = true;
+          resolve(ok);
+        }
+      };
+      try {
+        const u = new UtteranceCtor(text);
+        if (voice) u.voice = voice;
+        u.lang = voice?.lang ?? lang;
+        u.pitch = profile.pitch;
+        u.rate = profile.rate;
+        u.onend = () => done(true);
+        u.onerror = () => done(false);
+        signal.addEventListener("abort", () => done(false), { once: true });
+        synth.resume();
+        synth.speak(u);
+      } catch {
+        done(false);
+      }
     });
+  }
+}
+
+/**
+ * The portal lives in a same-origin iframe; its window owns the document
+ * where read-aloud clicks happen. Its SpeechSynthesis realm is the one that
+ * actually produces sound in restricted previews (see browserSpeak).
+ */
+type PortalWindow = Window & {
+  speechSynthesis?: SpeechSynthesis;
+  SpeechSynthesisUtterance?: typeof SpeechSynthesisUtterance;
+};
+
+function getPortalWindow(): PortalWindow | null {
+  try {
+    const frame = document.querySelector("iframe") as HTMLIFrameElement | null;
+    const win = frame?.contentWindow as PortalWindow | null | undefined;
+    return win && "speechSynthesis" in win ? win : null;
+  } catch {
+    return null;
   }
 }
 
 // speechSynthesis.getVoices() is famously empty on first call in Chrome;
 // resolve on the voiceschanged event (with a short timeout fallback).
-let voicesPromise: Promise<SpeechSynthesisVoice[]> | null = null;
-function loadVoices(): Promise<SpeechSynthesisVoice[]> {
-  if (typeof speechSynthesis === "undefined") return Promise.resolve([]);
-  const existing = speechSynthesis.getVoices();
+// Cached per synthesizer realm (parent window vs portal iframe).
+const voicesCache = new WeakMap<object, Promise<SpeechSynthesisVoice[]>>();
+function loadVoicesFor(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
+  const existing = synth.getVoices();
   if (existing.length) return Promise.resolve(existing);
-  voicesPromise ??= new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(speechSynthesis.getVoices()), 1000);
-    speechSynthesis.addEventListener(
-      "voiceschanged",
-      () => {
-        const voices = speechSynthesis.getVoices();
-        if (voices.length) {
-          clearTimeout(timer);
-          resolve(voices);
-        }
-      },
-      { once: true },
-    );
-  });
-  return voicesPromise;
+  let pending = voicesCache.get(synth);
+  if (!pending) {
+    pending = new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(synth.getVoices()), 1000);
+      synth.addEventListener(
+        "voiceschanged",
+        () => {
+          const voices = synth.getVoices();
+          if (voices.length) {
+            clearTimeout(timer);
+            resolve(voices);
+          }
+        },
+        { once: true },
+      );
+    });
+    voicesCache.set(synth, pending);
+  }
+  return pending;
 }
+
+/**
+ * Whether this deployment has cloud TTS configured (LOVABLE_API_KEY on the
+ * server). Probed once at startup via GET /api/tts so narration in previews
+ * and local dev skips the doomed POST and goes straight to browser voices.
+ * null = not probed yet.
+ */
+let ttsAvailable: boolean | null = null;
+let ttsProbe: Promise<boolean> | null = null;
+function probeTtsAvailability(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(true);
+  ttsProbe ??= (async () => {
+    try {
+      const res = await fetch("/api/tts", { headers: { Accept: "application/json" } });
+      if (!res.ok) {
+        ttsAvailable = false;
+        return false;
+      }
+      const data = (await res.json()) as { available?: unknown };
+      ttsAvailable = data.available === true;
+    } catch {
+      ttsAvailable = false;
+    }
+    return ttsAvailable;
+  })();
+  return ttsProbe;
+}
+void probeTtsAvailability();
 
 export const narrator = new Narrator();

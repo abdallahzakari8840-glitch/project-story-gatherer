@@ -16,6 +16,14 @@ function getApiKey(): string | undefined {
   return typeof globalEnv === "string" && globalEnv.trim() ? globalEnv.trim() : undefined;
 }
 
+/** Capability probe so the client can skip doomed TTS requests entirely. */
+export function handleSpeechAvailability() {
+  return Response.json(
+    { available: Boolean(getApiKey()) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 export async function handleSpeech(request: Request) {
   let text = "";
   let voice: string = DEFAULT_VOICE_ID;
