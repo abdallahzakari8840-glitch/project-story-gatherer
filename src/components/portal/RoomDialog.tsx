@@ -159,13 +159,19 @@ export function RoomDialog({
       setPhase("connecting");
       setIsHost(host);
       setCode(roomCode);
+      // Never stack channels: drop any previous one so its presence and
+      // broadcast handlers can't fire into this room.
+      if (chRef.current) {
+        void supabase.removeChannel(chRef.current);
+        chRef.current = null;
+      }
       const ch = supabase.channel(`hadarat-room-${roomCode}`, {
         config: { broadcast: { self: false }, presence: { key: myId } },
       });
       chRef.current = ch;
       let sawHost = host;
 
-      ch.on("presence", { event: "sync" }, () => {
+      const syncPlayers = () => {
         const st = ch.presenceState<{ name: string; host: boolean }>();
         const list: Player[] = Object.entries(st).map(([id, metas]) => ({ id, name: metas[0]?.name ?? t("لاعب", "Player"), host: !!metas[0]?.host }));
         list.sort((a, b) => Number(b.host) - Number(a.host));
@@ -175,7 +181,13 @@ export function RoomDialog({
         else if (!host && sawHost) {
           setPhase("closed");
         }
-      })
+      };
+      const hasHost = () =>
+        Object.values(ch.presenceState<{ host?: boolean }>()).flat().some((m) => m?.host);
+
+      ch.on("presence", { event: "sync" }, syncPlayers)
+        .on("presence", { event: "join" }, syncPlayers)
+        .on("presence", { event: "leave" }, syncPlayers)
         .on("presence", { event: "join" }, () => {
           // Bring late joiners up to date.
           if (host && hostData.current.state) void ch.send({ type: "broadcast", event: "state", payload: hostData.current.state });
@@ -202,20 +214,32 @@ export function RoomDialog({
               leave();
               return;
             }
-            await ch.track({ name: clean, host });
+            // Presence must actually register. If Supabase rejects it
+            // (e.g. Realtime Authorization without policies), surface the
+            // failure instead of leaving everyone in a silent empty room.
+            let trackRes = await ch.track({ name: clean, host });
+            if (trackRes !== "ok") {
+              await new Promise((r) => setTimeout(r, 1200));
+              trackRes = chRef.current === ch ? await ch.track({ name: clean, host }) : "error";
+            }
+            if (trackRes !== "ok") {
+              setError(t("تعذّر الاتصال بالغرفة. تأكد من الإنترنت وحاول مجدداً.", "Could not connect to the room. Check your internet connection and try again.") + ` (${trackRes})`);
+              leave();
+              return;
+            }
             if (host) {
               pushState({ phase: "waiting", index: 0, total: 0, scores: {}, names: {} });
             } else {
               setPhase("waiting");
               setTimeout(() => {
-                if (chRef.current === ch && !sawHost) {
+                if (chRef.current === ch && !sawHost && !hasHost()) {
                   setError(t("لم نجد غرفة بهذا الرمز، أو صاحب الغرفة غير متصل.", "We could not find a room with this code, or its host is offline."));
                   leave();
                 }
-              }, 5000);
+              }, 10000);
             }
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setError(t("تعذّر الاتصال بالغرفة. تأكد من الإنترنت وحاول مجدداً.", "Could not connect to the room. Check your internet connection and try again."));
+            setError(t("تعذّر الاتصال بالغرفة. تأكد من الإنترنت وحاول مجدداً.", "Could not connect to the room. Check your internet connection and try again.") + ` (${status})`);
             leave();
           }
         });
