@@ -1,7 +1,12 @@
 // Translates small batches of the portal's Arabic text while preserving order.
 // Primary: Lovable AI gateway (needs LOVABLE_API_KEY). Fallback: MyMemory's
-// free anonymous API, so the language switch still works on deployments
-// without a gateway key (local dev, static previews).
+// free API, so the language switch still works on deployments without a
+// gateway key (local dev, static previews). Setting MYMEMORY_EMAIL (the site
+// owner's real email) raises MyMemory's daily quota tenfold. MyMemory
+// failures are isolated per string: the response keeps the same length/order
+// with `null` for strings that could not be translated yet, so one quota hit
+// no longer discards the whole batch. A 502 is returned only when every
+// string failed (the browser then retries through its own connection).
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
@@ -56,9 +61,11 @@ function splitForMyMemory(text: string, max = 450): string[] {
 }
 
 async function translateOneViaMyMemory(text: string): Promise<string> {
+  const contactEmail = process.env["MYMEMORY_EMAIL"]?.trim();
+  const contact = contactEmail ? `&de=${encodeURIComponent(contactEmail)}` : "";
   const parts: string[] = [];
   for (const chunk of splitForMyMemory(text)) {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=ar|en`;
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=ar|en${contact}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(`mymemory ${res.status}`);
     const data = (await res.json()) as {
@@ -78,13 +85,17 @@ async function translateOneViaMyMemory(text: string): Promise<string> {
   return parts.join("");
 }
 
-async function translateBatchViaMyMemory(texts: string[]): Promise<string[]> {
-  const results: string[] = new Array(texts.length);
+async function translateBatchViaMyMemory(texts: string[]): Promise<(string | null)[]> {
+  const results: (string | null)[] = new Array(texts.length);
   let next = 0;
   async function worker() {
     while (next < texts.length) {
       const i = next++;
-      results[i] = await translateOneViaMyMemory(texts[i]!);
+      try {
+        results[i] = await translateOneViaMyMemory(texts[i]!);
+      } catch {
+        results[i] = null;
+      }
     }
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
@@ -134,7 +145,7 @@ export async function handleTranslate(request: Request) {
     return Response.json({ error: "طلب ترجمة غير صالح." }, { status: 400 });
   }
 
-  let translations: string[] | null = null;
+  let translations: (string | null)[] | null = null;
   if (getApiKey()) {
     try {
       translations = await translateViaGateway(texts);
@@ -144,10 +155,9 @@ export async function handleTranslate(request: Request) {
     }
   }
   if (!translations) {
-    try {
-      translations = await translateBatchViaMyMemory(texts);
-    } catch (error) {
-      console.error("MyMemory translation fallback failed", error instanceof Error ? error.message : "unknown");
+    translations = await translateBatchViaMyMemory(texts);
+    if (translations.every((t) => t === null)) {
+      console.error("MyMemory translation fallback failed for the whole batch (quota or network)");
       return Response.json({ error: "تعذّرت الترجمة الآن." }, { status: 502 });
     }
   }
