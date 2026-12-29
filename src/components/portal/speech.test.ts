@@ -60,10 +60,18 @@ const mockVoices: MockVoice[] = [
 
 vi.stubGlobal("AudioContext", MockAudioContext);
 vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+let failNextExplicitVoice = false;
+
 vi.stubGlobal("speechSynthesis", {
   getVoices: () => mockVoices,
+  resume: () => {},
   speak: (u: MockUtterance) => {
     utterances.push(u);
+    if (failNextExplicitVoice && u.voice) {
+      failNextExplicitVoice = false;
+      queueMicrotask(() => u.onerror?.(new Event("error")));
+      return;
+    }
     queueMicrotask(() => u.onend?.());
   },
   cancel: () => {},
@@ -99,5 +107,26 @@ describe("narrator in restricted preview contexts", () => {
     // Charon persona: calm pitch/rate, first sorted Arabic device voice.
     expect(utterances[0]?.pitch).toBeCloseTo(0.9);
     expect(utterances[0]?.voice?.name).toBe("Microsoft Salma");
+  });
+
+  it("speaks long passages as multiple sequential chunks instead of one huge utterance", async () => {
+    utterances.length = 0;
+    const longText = "هذا نص طويل لقراءة الفصل بصوت واضح ومسموع. ".repeat(30);
+
+    await narrator.speak(longText, "test-long", "Charon");
+
+    expect(utterances.length).toBeGreaterThanOrEqual(3);
+    expect(utterances.every((u) => Math.abs(u.pitch - 0.9) < 0.01)).toBe(true);
+  });
+
+  it("retries a failed chunk once with the platform default voice", async () => {
+    utterances.length = 0;
+    failNextExplicitVoice = true;
+
+    await narrator.speak("نص قصير للاختبار", "test-retry", "Kore");
+
+    expect(utterances).toHaveLength(2);
+    expect(utterances[0]?.voice?.name).toBeTruthy();
+    expect(utterances[1]?.voice).toBeNull();
   });
 });

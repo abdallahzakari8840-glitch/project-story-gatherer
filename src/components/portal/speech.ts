@@ -122,6 +122,11 @@ class Narrator {
     this.owner = owner;
     const controller = new AbortController();
     this.abort = controller;
+    // Prime the browser synthesizer synchronously, still inside the click
+    // that triggered narration — some browsers silently drop speech that
+    // starts outside a user-activation window (e.g. mobile Safari), and
+    // Chrome can stay paused after cancel() until resume() is called.
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.resume();
     const ctx = await this.ensureAudioContext();
     if (!ctx) {
       // No usable AudioContext (preview iframe autoplay policy or browser
@@ -129,7 +134,7 @@ class Narrator {
       console.warn("AudioContext unavailable; using the browser voice directly.");
       this.set(true);
       try {
-        await this.browserSpeak(chunks.join(" "), controller.signal, voice);
+        await this.browserSpeak(chunks, controller.signal, voice);
       } finally {
         if (this.abort === controller) {
           this.abort = null;
@@ -208,7 +213,7 @@ class Narrator {
       // A failed later chunk may leave earlier audio scheduled; stop it before the fallback starts.
       this.stopBuffers();
       if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-      await this.browserSpeak(chunks.join(" "), controller.signal, voice);
+      await this.browserSpeak(chunks, controller.signal, voice);
     } finally {
       if (this.abort === controller) {
         this.abort = null;
@@ -218,7 +223,7 @@ class Narrator {
     }
   }
 
-  private async browserSpeak(text: string, signal: AbortSignal, voice = "Charon") {
+  private async browserSpeak(chunks: string[], signal: AbortSignal, voice = "Charon") {
     if (typeof speechSynthesis === "undefined") {
       console.warn(
         "Browser voices are unavailable in this context (preview iframe policy?); narration will be silent.",
@@ -227,23 +232,55 @@ class Narrator {
     }
     if (signal.aborted) return;
     const profile = getVoiceProfile(voice);
-    const english = !/[\u0600-\u06ff]/.test(text);
     const voices = await loadVoices();
     if (signal.aborted) return;
-    await new Promise<void>((resolve) => {
-      const u = new SpeechSynthesisUtterance(text);
-      // Every persona gets its own device voice (when several are installed)
-      // plus its own pitch/rate, so the choices stay audibly different even
-      // when the machine only ships a single voice per language.
+    // Speak chunk by chunk: Chrome stalls or stays paused on one very long
+    // utterance (a whole chapter), especially right after cancel(). Each
+    // persona still gets its own device voice (when several are installed)
+    // plus its own pitch/rate, so choices stay audibly different even on a
+    // single-voice machine. A chunk that errors is retried once with the
+    // platform default voice.
+    for (const chunk of chunks) {
+      if (signal.aborted) return;
+      const english = !/[\u0600-\u06ff]/.test(chunk);
+      const fallbackLang = english ? "en-US" : "ar-EG";
       const picked = pickBrowserVoice(voices, english, profile);
-      if (picked) u.voice = picked;
-      u.lang = picked?.lang ?? (english ? "en-US" : "ar-EG");
-      u.pitch = profile.pitch;
-      u.rate = profile.rate;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
-      signal.addEventListener("abort", () => resolve(), { once: true });
-      speechSynthesis.speak(u);
+      const ok = await this.speakChunk(chunk, signal, picked ?? null, fallbackLang, profile);
+      if (!ok && picked && !signal.aborted) {
+        await this.speakChunk(chunk, signal, null, fallbackLang, profile);
+      }
+    }
+  }
+
+  private speakChunk(
+    text: string,
+    signal: AbortSignal,
+    voice: SpeechSynthesisVoice | null,
+    lang: string,
+    profile: ReturnType<typeof getVoiceProfile>,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (!settled) {
+          settled = true;
+          resolve(ok);
+        }
+      };
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        if (voice) u.voice = voice;
+        u.lang = voice?.lang ?? lang;
+        u.pitch = profile.pitch;
+        u.rate = profile.rate;
+        u.onend = () => done(true);
+        u.onerror = () => done(false);
+        signal.addEventListener("abort", () => done(false), { once: true });
+        speechSynthesis.resume();
+        speechSynthesis.speak(u);
+      } catch {
+        done(false);
+      }
     });
   }
 }
