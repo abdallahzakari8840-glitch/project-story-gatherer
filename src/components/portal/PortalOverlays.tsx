@@ -2,8 +2,6 @@
 // group game room. The portal (same origin) talks to it through window.civBridge.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
-import mark from "@/assets/hadarat-mark.png.asset.json";
-import { lovableAssetUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AccountDialog, AuthDialog } from "./AuthDialog";
 import { RoomDialog } from "./RoomDialog";
@@ -119,7 +117,18 @@ export default function PortalOverlays() {
           aria-label={language === "en" ? "Ask Thoth, god of wisdom" : "اسأل تحوت، إله الحكمة"}
         >
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
-            <img src={lovableAssetUrl(mark.url)} alt="" className="h-7 w-auto" />
+            <img
+              src="/hadarat-mark.png"
+              alt=""
+              className="h-7 w-auto"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset["fallback"]) {
+                  img.dataset["fallback"] = "1";
+                  img.src = "/apple-touch-icon.png";
+                }
+              }}
+            />
           </span>
           <span className="text-start leading-tight">
             <b className="block font-display text-sm">{language === "en" ? "Ask Thoth" : "اسأل تحوت"}</b>

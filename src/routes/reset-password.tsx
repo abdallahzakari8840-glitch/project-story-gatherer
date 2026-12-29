@@ -54,7 +54,21 @@ function ResetPassword() {
   return (
     <main dir="rtl" className="grid min-h-dvh place-items-center bg-background p-4">
       <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-lg">
-        <img src={lovableAssetUrl(mark.url)} alt="حضارات" className="mx-auto h-10 w-auto" />
+        <img
+          src="/hadarat-logo.png"
+          alt="حضارات"
+          className="mx-auto h-10 w-auto"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (!img.dataset["fallback"]) {
+              img.dataset["fallback"] = "1";
+              img.src = lovableAssetUrl(mark.url);
+            } else if (img.dataset["fallback"] === "1") {
+              img.dataset["fallback"] = "2";
+              img.src = "/apple-touch-icon.png";
+            }
+          }}
+        />
         <h1 className="text-center font-display text-xl">تعيين كلمة مرور جديدة</h1>
         {!ready ? (
           <p className="text-center text-sm text-muted-foreground">

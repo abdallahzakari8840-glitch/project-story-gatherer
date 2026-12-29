@@ -10,9 +10,10 @@
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
   window.HADARAT = window.HADARAT || {};
   var H = window.HADARAT; H.q = q; H.qa = qa; H.esc = esc; H.bridge = bridge;
-  var __fixL5e = window.__fixL5e || function (u) { return u; };
-  var LOGO = __fixL5e('/__l5e/assets-v1/9e1edfa4-dab6-4145-83d3-d0c74789837c/hadarat-logo.png');
-  var MARK = __fixL5e('/__l5e/assets-v1/d2a3c02e-95ee-43af-b183-85435582e36f/hadarat-mark.png');
+  // Local logo files shipped in public/ (trimmed from the uploaded brand artwork),
+  // so branding never depends on Lovable's /__l5e asset service.
+  var LOGO = '/hadarat-logo.png';
+  var MARK = '/hadarat-mark.png';
   H.LOGO = LOGO; H.MARK = MARK;
 
   /* ---------- overlay (same markup as the existing feature windows) ---------- */
