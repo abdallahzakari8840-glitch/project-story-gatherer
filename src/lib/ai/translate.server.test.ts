@@ -111,6 +111,20 @@ describe("handleTranslate", () => {
     expect(data.translations[0]!.length).toBeLessThan(long.length);
   });
 
+  it("accepts chapter paragraphs longer than the old 1600-char limit", async () => {
+    const fetchMock = stubMyMemory((q) => `EN:${q}`);
+    const longParagraph = "حضارات عظيمة بنت مدناً ومعابد. ".repeat(90).trim(); // ~2700 chars
+    expect(longParagraph.length).toBeGreaterThan(1600);
+
+    const res = await handleTranslate(translateRequest({ texts: [longParagraph] }));
+
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as { translations: (string | null)[] };
+    expect(data.translations).toHaveLength(1);
+    expect(data.translations[0]).toContain("EN:");
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(1); // split into MyMemory-sized chunks
+  });
+
   it("returns 502 when MyMemory reports quota exhaustion", async () => {
     vi.stubGlobal(
       "fetch",

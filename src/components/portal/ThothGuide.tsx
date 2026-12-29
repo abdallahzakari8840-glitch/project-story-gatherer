@@ -322,8 +322,8 @@ export default function ThothGuide({
           ? "Speaking…"
           : "أتحدث…"
         : en
-          ? "Guide to wisdom and knowledge"
-          : "إله الحكمة والمعرفة";
+          ? "Ask me about history and civilizations"
+          : "اسألني عن التاريخ والحضارات";
 
   return (
     <section
@@ -344,7 +344,8 @@ export default function ThothGuide({
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
           <div className="rounded-xl bg-background/80 px-3 py-1.5 backdrop-blur">
             <strong className="block font-display text-base">𓅝 {en ? "Thoth" : "تحوت"}</strong>
-            <small className="text-xs text-muted-foreground">{statusText}</small>
+            <small className="block text-[11px] leading-tight text-muted-foreground">{en ? "God of knowledge in ancient Egypt" : "حاكم المعرفة عند المصريين القدماء"}</small>
+            <small className="block text-xs text-muted-foreground">{statusText}</small>
           </div>
           <button
             type="button"
