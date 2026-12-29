@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local helper artifacts (not site code)
+hadarat-website.zip
+download-images.md

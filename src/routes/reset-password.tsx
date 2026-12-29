@@ -29,6 +29,14 @@ function ResetPassword() {
   const [confirm, setConfirm] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [en] = useState(() => {
+    try {
+      return localStorage.getItem("hadaratLang") === "en";
+    } catch {
+      return false;
+    }
+  });
+  const t = (ar: string, enText: string) => (en ? enText : ar);
 
   useEffect(() => {
     const isRecovery = window.location.hash.includes("type=recovery");
@@ -43,20 +51,26 @@ function ResetPassword() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (password !== confirm) return setMsg({ ok: false, text: "كلمتا المرور غير متطابقتين." });
+    if (password !== confirm) return setMsg({ ok: false, text: t("كلمتا المرور غير متطابقتين.", "Passwords do not match.") });
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) setMsg({ ok: false, text: /weak|should be/i.test(error.message) ? "كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل." : "تعذّر التحديث: " + error.message });
-    else setMsg({ ok: true, text: "تم تغيير كلمة المرور بنجاح ✓" });
+    if (error)
+      setMsg({
+        ok: false,
+        text: /weak|should be/i.test(error.message)
+          ? t("كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل.", "Weak password: use at least 8 characters.")
+          : t("تعذّر التحديث: ", "Could not update: ") + error.message,
+      });
+    else setMsg({ ok: true, text: t("تم تغيير كلمة المرور بنجاح ✓", "Password changed successfully ✓") });
   }
 
   return (
-    <main dir="rtl" className="grid min-h-dvh place-items-center bg-background p-4">
+    <main dir={en ? "ltr" : "rtl"} className={`grid min-h-dvh place-items-center bg-background p-4 ${en ? "text-left" : "text-right"}`}>
       <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-lg">
         <img
           src="/hadarat-logo.png"
-          alt="حضارات"
+          alt={t("حضارات", "Hadarat")}
           className="mx-auto h-10 w-auto"
           onError={(e) => {
             const img = e.currentTarget;
@@ -69,26 +83,29 @@ function ResetPassword() {
             }
           }}
         />
-        <h1 className="text-center font-display text-xl">تعيين كلمة مرور جديدة</h1>
+        <h1 className="text-center font-display text-xl">{t("تعيين كلمة مرور جديدة", "Set a new password")}</h1>
         {!ready ? (
           <p className="text-center text-sm text-muted-foreground">
-            افتح هذه الصفحة من رابط الاستعادة الذي وصلك على البريد. إن انتهت صلاحية الرابط فاطلب رابطاً جديداً من نافذة تسجيل الدخول.
+            {t(
+              "افتح هذه الصفحة من رابط الاستعادة الذي وصلك على البريد. إن انتهت صلاحية الرابط فاطلب رابطاً جديداً من نافذة تسجيل الدخول.",
+              "Open this page from the recovery link sent to your email. If the link expired, request a new one from the sign-in window.",
+            )}
           </p>
         ) : (
           <form onSubmit={submit} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="np">كلمة المرور الجديدة</Label>
+              <Label htmlFor="np">{t("كلمة المرور الجديدة", "New password")}</Label>
               <Input id="np" type="password" dir="ltr" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="np2">تأكيد كلمة المرور</Label>
+              <Label htmlFor="np2">{t("تأكيد كلمة المرور", "Confirm password")}</Label>
               <Input id="np2" type="password" dir="ltr" minLength={8} required value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
             </div>
             {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
-            <Button type="submit" className="w-full" disabled={busy}>حفظ كلمة المرور</Button>
+            <Button type="submit" disabled={busy}>{t("حفظ كلمة المرور", "Save password")}</Button>
           </form>
         )}
-        <Link to="/" className="block text-center text-sm text-primary hover:underline">العودة إلى حضارات</Link>
+        <Link to="/" className="block text-center text-sm text-primary hover:underline">{t("العودة إلى حضارات", "Back to Hadarat")}</Link>
       </div>
     </main>
   );
