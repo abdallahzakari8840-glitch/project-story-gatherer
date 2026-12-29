@@ -1960,7 +1960,13 @@ window.IMG_MAP = {"g": {"Kheops-Pyramid.jpg": "/__l5e/assets-v1/19f103b7-0f0b-43
 /* Lovable serves /__l5e/assets-v1/* only on its own hosts (*.lovable.app /
    *.lovableproject.com). Outside Lovable (local dev, Arena preview, static
    hosting) those paths 404, so point them at the published site instead.
-   On Lovable hosts nothing changes. */
+   On Lovable hosts nothing changes. Defense in depth:
+   - IMG_MAP values and existing stylesheet rules are rewritten,
+   - a MutationObserver rewrites images/backgrounds inserted later
+     (galleries, settings background grid, dynamic cards),
+   - if a rewritten image still fails to load (asset host refusing
+     cross-site hotlinks), fall back to the same photo on Wikimedia
+     Commons via Special:FilePath, then to the SVG placeholder. */
 (function () {
   var host = location.hostname || '';
   var onLovable = /(^|\.)lovable\.app$|(^|\.)lovableproject\.com$/.test(host);
@@ -1975,6 +1981,27 @@ window.IMG_MAP = {"g": {"Kheops-Pyramid.jpg": "/__l5e/assets-v1/19f103b7-0f0b-43
   }
   window.__fixL5e = fixString;
   window.__fixL5eDeep = fixDeep;
+
+  /* Original Commons filename per asset path, captured BEFORE IMG_MAP
+     values are rewritten, so failed images can fall back to Wikimedia. */
+  var fileByAssetPath = {};
+  try {
+    var gMap = window.IMG_MAP && window.IMG_MAP.g;
+    if (gMap) for (var fname in gMap) {
+      var parts = String(gMap[fname]).split('/__l5e/');
+      if (parts.length > 1 && parts[1]) fileByAssetPath[parts[1]] = fname;
+    }
+  } catch (e) { /* ignore */ }
+  function wmFallbackFor(src) {
+    if (!src || String(src).indexOf('/__l5e/') === -1) return null;
+    var key = String(src).split('/__l5e/')[1];
+    if (!key) return null;
+    var fn = fileByAssetPath[key];
+    if (!fn) return null;
+    return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fn.replace(/ /g, '_')) + '?width=1024';
+  }
+  window.__wmFallbackFor = wmFallbackFor;
+
   if (onLovable) return;
   if (window.IMG_MAP) fixDeep(window.IMG_MAP);
   try {
@@ -1995,6 +2022,75 @@ window.IMG_MAP = {"g": {"Kheops-Pyramid.jpg": "/__l5e/assets-v1/19f103b7-0f0b-43
       } catch (e) { /* stylesheet not accessible; skip */ }
     }
   } catch (e) { /* ignore */ }
+
+  function fixStyleText(txt) {
+    return txt.replace(/url\((['"]?)\/__l5e\//g, 'url($1' + BASE + '/__l5e/');
+  }
+  function fixEl(el) {
+    if (!el || el.nodeType !== 1 || !el.getAttribute) return;
+    var tag = el.tagName;
+    if (tag === 'IMG' || tag === 'SOURCE') {
+      var src = el.getAttribute('src');
+      if (src && src.indexOf('/__l5e/') === 0) el.setAttribute('src', BASE + src);
+      var srcset = el.getAttribute('srcset');
+      if (srcset && srcset.indexOf('/__l5e/') !== -1) {
+        el.setAttribute('srcset', srcset.replace(/(^|,\s*)\/__l5e\//g, '$1' + BASE + '/__l5e/'));
+      }
+    }
+    if (tag === 'STYLE' && el.textContent && el.textContent.indexOf('/__l5e/') !== -1) {
+      el.textContent = fixStyleText(el.textContent);
+    }
+    var styleAttr = el.getAttribute('style');
+    if (styleAttr && styleAttr.indexOf('/__l5e/') !== -1) {
+      var fixed = fixStyleText(styleAttr);
+      if (fixed !== styleAttr) el.setAttribute('style', fixed);
+    }
+  }
+  function fixNode(el) {
+    if (!el || el.nodeType !== 1) return;
+    fixEl(el);
+    if (!el.querySelectorAll) return;
+    var imgs = el.querySelectorAll('img[src^="/__l5e/"], source[srcset*="/__l5e/"]');
+    for (var i = 0; i < imgs.length; i++) fixEl(imgs[i]);
+    var styled = el.querySelectorAll('[style]');
+    for (var j = 0; j < styled.length; j++) fixEl(styled[j]);
+    var styles = el.querySelectorAll('style');
+    for (var k = 0; k < styles.length; k++) fixEl(styles[k]);
+  }
+  try {
+    fixNode(document.documentElement);
+    var observer = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'childList') {
+          for (var n = 0; n < m.addedNodes.length; n++) fixNode(m.addedNodes[n]);
+        } else if (m.type === 'attributes' && m.target) {
+          fixEl(m.target);
+        } else if (m.type === 'characterData' && m.target && m.target.parentNode) {
+          fixEl(m.target.parentNode);
+        }
+      }
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset', 'style'], characterData: true });
+  } catch (e) { /* ignore */ }
+
+  /* Last-resort image fallback: Lovable asset -> Wikimedia Commons -> SVG placeholder. */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG') return;
+    var stage = t.getAttribute('data-img-fallback') || '';
+    if (stage === 'wm') {
+      t.setAttribute('data-img-fallback', 'svg');
+      try { if (typeof imgFallbackSrc === 'function') t.src = imgFallbackSrc(t.getAttribute('alt') || 'صورة'); } catch (err) { /* ignore */ }
+      return;
+    }
+    if (stage) return;
+    var fb = wmFallbackFor(t.getAttribute('src') || t.src);
+    if (!fb) return;
+    t.setAttribute('data-img-fallback', 'wm');
+    t.onerror = null;
+    t.src = fb;
+  }, true);
 })();
 /*L5E-REWRITE-END*/
 function imgFallbackSrc(label) {
