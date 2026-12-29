@@ -2,6 +2,8 @@
 // loudness level so the Thoth model can move its beak while it talks.
 import { createParser } from "eventsource-parser";
 
+import { getVoiceProfile, pickBrowserVoice } from "@/lib/ai/voices";
+
 type Listener = (speaking: boolean) => void;
 
 function cleanForSpeech(text: string) {
@@ -131,7 +133,8 @@ class Narrator {
             const usable = bytes.length - (bytes.length % 2);
             const view = new DataView(bytes.buffer);
             const samples = new Float32Array(usable / 2);
-            for (let k = 0; k < samples.length; k++) samples[k] = view.getInt16(k * 2, true) / 32768;
+            for (let k = 0; k < samples.length; k++)
+              samples[k] = view.getInt16(k * 2, true) / 32768;
             pending = bytes.slice(usable);
             if (!samples.length) return;
             const b = ctx.createBuffer(1, samples.length, 24000);
@@ -166,7 +169,7 @@ class Narrator {
       // A failed later chunk may leave earlier audio scheduled; stop it before the fallback starts.
       this.stopBuffers();
       if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-      await this.browserSpeak(chunks.join(" "), controller.signal);
+      await this.browserSpeak(chunks.join(" "), controller.signal, voice);
     } finally {
       if (this.abort === controller) {
         this.abort = null;
@@ -176,20 +179,52 @@ class Narrator {
     }
   }
 
-  private browserSpeak(text: string, signal: AbortSignal) {
-    return new Promise<void>((resolve) => {
-      if (typeof speechSynthesis === "undefined") return resolve();
+  private async browserSpeak(text: string, signal: AbortSignal, voice = "Charon") {
+    if (typeof speechSynthesis === "undefined" || signal.aborted) return;
+    const profile = getVoiceProfile(voice);
+    const english = !/[\u0600-\u06ff]/.test(text);
+    const voices = await loadVoices();
+    if (signal.aborted) return;
+    await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(text);
-      const english = !/[\u0600-\u06ff]/.test(text);
-      u.lang = english ? "en-US" : "ar-EG";
-      const v = speechSynthesis.getVoices().find((x) => x.lang.startsWith(english ? "en" : "ar"));
-      if (v) u.voice = v;
+      // Every persona gets its own device voice (when several are installed)
+      // plus its own pitch/rate, so the choices stay audibly different even
+      // when the machine only ships a single voice per language.
+      const picked = pickBrowserVoice(voices, english, profile);
+      if (picked) u.voice = picked;
+      u.lang = picked?.lang ?? (english ? "en-US" : "ar-EG");
+      u.pitch = profile.pitch;
+      u.rate = profile.rate;
       u.onend = () => resolve();
       u.onerror = () => resolve();
       signal.addEventListener("abort", () => resolve(), { once: true });
       speechSynthesis.speak(u);
     });
   }
+}
+
+// speechSynthesis.getVoices() is famously empty on first call in Chrome;
+// resolve on the voiceschanged event (with a short timeout fallback).
+let voicesPromise: Promise<SpeechSynthesisVoice[]> | null = null;
+function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  if (typeof speechSynthesis === "undefined") return Promise.resolve([]);
+  const existing = speechSynthesis.getVoices();
+  if (existing.length) return Promise.resolve(existing);
+  voicesPromise ??= new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(speechSynthesis.getVoices()), 1000);
+    speechSynthesis.addEventListener(
+      "voiceschanged",
+      () => {
+        const voices = speechSynthesis.getVoices();
+        if (voices.length) {
+          clearTimeout(timer);
+          resolve(voices);
+        }
+      },
+      { once: true },
+    );
+  });
+  return voicesPromise;
 }
 
 export const narrator = new Narrator();

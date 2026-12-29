@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import mark from "@/assets/hadarat-logo.png.asset.json";
+import { lovableAssetUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,7 +54,7 @@ function ResetPassword() {
   return (
     <main dir="rtl" className="grid min-h-dvh place-items-center bg-background p-4">
       <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-lg">
-        <img src={mark.url} alt="حضارات" className="mx-auto h-10 w-auto" />
+        <img src={lovableAssetUrl(mark.url)} alt="حضارات" className="mx-auto h-10 w-auto" />
         <h1 className="text-center font-display text-xl">تعيين كلمة مرور جديدة</h1>
         {!ready ? (
           <p className="text-center text-sm text-muted-foreground">

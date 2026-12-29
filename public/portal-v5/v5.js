@@ -10,8 +10,9 @@
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
   window.HADARAT = window.HADARAT || {};
   var H = window.HADARAT; H.q = q; H.qa = qa; H.esc = esc; H.bridge = bridge;
-  var LOGO = '/__l5e/assets-v1/9e1edfa4-dab6-4145-83d3-d0c74789837c/hadarat-logo.png';
-  var MARK = '/__l5e/assets-v1/d2a3c02e-95ee-43af-b183-85435582e36f/hadarat-mark.png';
+  var __fixL5e = window.__fixL5e || function (u) { return u; };
+  var LOGO = __fixL5e('/__l5e/assets-v1/9e1edfa4-dab6-4145-83d3-d0c74789837c/hadarat-logo.png');
+  var MARK = __fixL5e('/__l5e/assets-v1/d2a3c02e-95ee-43af-b183-85435582e36f/hadarat-mark.png');
   H.LOGO = LOGO; H.MARK = MARK;
 
   /* ---------- overlay (same markup as the existing feature windows) ---------- */
@@ -119,14 +120,15 @@
   H.guideContext = guideContext;
 
   /* ---------- chapter read-aloud ---------- */
-  var VOICES = [['Charon', 'قارئ هادئ'], ['Kore', 'قارئة دافئة'], ['Puck', 'قارئ مرح'], ['Fenrir', 'قارئ عميق'], ['Aoede', 'قارئة واضحة'], ['Leda', 'قارئة ناعمة']];
+  // Keep in sync with VOICE_PROFILES in src/lib/ai/voices.ts (ids feed /api/tts).
+  var VOICES = [['Charon', 'قارئ هادئ'], ['Kore', 'قارئة دافئة'], ['Puck', 'قارئ مرح'], ['Fenrir', 'قارئ عميق'], ['Aoede', 'قارئة واضحة'], ['Leda', 'قارئة ناعمة'], ['Zephyr', 'قارئة مشرقة'], ['Orus', 'قارئ حازم']];
   function selectedVoice() { try { return localStorage.getItem('hadaratVoice') || 'Charon'; } catch (e) { return 'Charon'; } }
   function readBar() {
     var view = q('#chapter-view'); if (!view) return;
     var bar = q('.v5-readbar', view);
     if (!bar) {
       bar = document.createElement('div'); bar.className = 'v5-readbar';
-      bar.innerHTML = '<button type="button" class="v5-read-btn"><span class="ic">🔊</span><span class="lbl">استمع إلى الفصل</span></button><label class="v5-voice">صوت القارئ <select aria-label="اختر صوت القارئ">' + VOICES.map(function (v) { return '<option value="' + v[0] + '">' + v[1] + '</option>'; }).join('') + '</select></label><small>ستة أصوات نقية؛ اضغط زر القراءة مرة أخرى للإيقاف.</small>';
+      bar.innerHTML = '<button type="button" class="v5-read-btn"><span class="ic">🔊</span><span class="lbl">استمع إلى الفصل</span></button><label class="v5-voice">صوت القارئ <select aria-label="اختر صوت القارئ">' + VOICES.map(function (v) { return '<option value="' + v[0] + '">' + v[1] + '</option>'; }).join('') + '</select></label><small>أصوات متعددة مختلفة؛ اضغط زر القراءة مرة أخرى للإيقاف.</small>';
       var header = q('.chapter-header', view); view.insertBefore(bar, header);
       var picker = q('select', bar); picker.value = selectedVoice();
       picker.onchange = function () { try { localStorage.setItem('hadaratVoice', picker.value); } catch (e) {} var br = bridge(); if (br && br.speakingOwner() === 'chapter') br.stopSpeaking(); };

@@ -4,6 +4,7 @@
   'use strict';
   var H = window.HADARAT; if (!H) return;
   var q = H.q, esc = H.esc;
+  var __fixL5eDeep = window.__fixL5eDeep || function (v) { return v; };
   var WIDTH = 1000, HEIGHT = 500;
   var INFO = {
     egypt: { icon: '𓂀', name: 'مصر الفرعونية', era: '3100–30 ق.م', capital: 'منف ثم طيبة', color: '#c9a227', label: [31, 26], desc: 'نشأت مصر حول نهر النيل ووُحدت نحو 3100 ق.م. اشتهرت بالأهرامات والكتابة الهيروغليفية والمعابد.' },
@@ -67,7 +68,7 @@
       fetch('/portal-lib/civ-eras.json').then(function (r) { if (!r.ok) throw Error('eras'); return r.json(); }),
       fetch('/portal-lib/map-galleries.json').then(function (r) { if (!r.ok) throw Error('galleries'); return r.json(); })
     ]).then(function (results) {
-      land = results[2]; eras = results[3]; mapGalleries = results[4]; dataReady = true;
+      land = results[2]; eras = results[3]; mapGalleries = __fixL5eDeep(results[4]); dataReady = true;
       if (mapEl && cardEl && btnEl && document.body.contains(mapEl)) initMap();
     }).catch(function () {
       dataPromise = null;

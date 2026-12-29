@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import mark from "@/assets/hadarat-mark.png.asset.json";
+import { lovableAssetUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AccountDialog, AuthDialog } from "./AuthDialog";
 import { RoomDialog } from "./RoomDialog";
@@ -118,7 +119,7 @@ export default function PortalOverlays() {
           aria-label={language === "en" ? "Ask Thoth, god of wisdom" : "اسأل تحوت، إله الحكمة"}
         >
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
-            <img src={mark.url} alt="" className="h-7 w-auto" />
+            <img src={lovableAssetUrl(mark.url)} alt="" className="h-7 w-auto" />
           </span>
           <span className="text-start leading-tight">
             <b className="block font-display text-sm">{language === "en" ? "Ask Thoth" : "اسأل تحوت"}</b>
