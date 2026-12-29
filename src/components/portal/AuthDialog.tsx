@@ -87,7 +87,21 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-w-sm text-right">
         <DialogHeader className="items-center text-center">
-          <img src={lovableAssetUrl(logo.url)} alt="حضارات" className="mb-1 h-10 w-auto" />
+          <img
+            src="/hadarat-logo.png"
+            alt="حضارات"
+            className="mb-1 h-10 w-auto"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.dataset["fallback"]) {
+                img.dataset["fallback"] = "1";
+                img.src = lovableAssetUrl(logo.url);
+              } else if (img.dataset["fallback"] === "1") {
+                img.dataset["fallback"] = "2";
+                img.src = "/apple-touch-icon.png";
+              }
+            }}
+          />
           <DialogTitle className="font-display">{title}</DialogTitle>
           <DialogDescription>
             {mode === "forgot" ? "اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة." : "احفظ اسمك والعب مع أصدقائك في الغرف الجماعية."}

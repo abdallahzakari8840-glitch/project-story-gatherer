@@ -67,6 +67,34 @@ class Narrator {
     return Math.min(1, Math.sqrt(sum / this.buf.length) * 4);
   }
 
+  /**
+   * Return a running AudioContext, or null when the browser won't start one
+   * (e.g. inside the sandboxed preview iframe, where resume() can stay
+   * pending forever). Raced against a timeout so narration can never hang —
+   * the caller falls back to the browser voice instead.
+   */
+  private async ensureAudioContext(): Promise<AudioContext | null> {
+    try {
+      if (!this.ctx) {
+        this.ctx = new AudioContext({ sampleRate: 24000 });
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 512;
+        this.analyser.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "running") return this.ctx;
+      const resumed = await Promise.race([
+        this.ctx
+          .resume()
+          .then(() => this.ctx?.state === "running")
+          .catch(() => false),
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 800)),
+      ]);
+      return resumed ? this.ctx : null;
+    } catch {
+      return null;
+    }
+  }
+
   private stopBuffers() {
     for (const s of this.sources) {
       try {
@@ -94,14 +122,23 @@ class Narrator {
     this.owner = owner;
     const controller = new AbortController();
     this.abort = controller;
-    if (!this.ctx) {
-      this.ctx = new AudioContext({ sampleRate: 24000 });
-      this.analyser = this.ctx.createAnalyser();
-      this.analyser.fftSize = 512;
-      this.analyser.connect(this.ctx.destination);
+    const ctx = await this.ensureAudioContext();
+    if (!ctx) {
+      // No usable AudioContext (preview iframe autoplay policy or browser
+      // limits): go straight to the browser voice instead of hanging.
+      console.warn("AudioContext unavailable; using the browser voice directly.");
+      this.set(true);
+      try {
+        await this.browserSpeak(chunks.join(" "), controller.signal, voice);
+      } finally {
+        if (this.abort === controller) {
+          this.abort = null;
+          this.owner = null;
+          this.set(false);
+        }
+      }
+      return;
     }
-    const ctx = this.ctx;
-    if (ctx.state === "suspended") await ctx.resume();
     this.set(true);
     let playhead = ctx.currentTime + 0.05;
     let last: Promise<void> = Promise.resolve();
@@ -112,7 +149,9 @@ class Narrator {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: chunks[i], voice }),
-          signal: controller.signal,
+          // Per-chunk timeout so a hung TTS request falls back to the
+          // browser voice instead of leaving narration silent forever.
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
         });
         if (!res.ok || !res.body) throw new Error(`tts ${res.status}`);
         let pending = new Uint8Array(0);
@@ -180,7 +219,13 @@ class Narrator {
   }
 
   private async browserSpeak(text: string, signal: AbortSignal, voice = "Charon") {
-    if (typeof speechSynthesis === "undefined" || signal.aborted) return;
+    if (typeof speechSynthesis === "undefined") {
+      console.warn(
+        "Browser voices are unavailable in this context (preview iframe policy?); narration will be silent.",
+      );
+      return;
+    }
+    if (signal.aborted) return;
     const profile = getVoiceProfile(voice);
     const english = !/[\u0600-\u06ff]/.test(text);
     const voices = await loadVoices();
