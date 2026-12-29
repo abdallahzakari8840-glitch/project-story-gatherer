@@ -8,7 +8,7 @@ import { RoomDialog } from "./RoomDialog";
 import type { CivQuestions } from "./room-logic";
 import { narrator } from "./speech";
 import type { GuideContext } from "./ThothGuide";
-import { useAuth } from "./useAuth";
+import { OAUTH_ERROR_KEY, useAuth } from "./useAuth";
 
 const ThothGuide = lazy(() => import("./ThothGuide"));
 
@@ -58,6 +58,22 @@ export default function PortalOverlays() {
   useEffect(() => {
     const stored = localStorage.getItem("hadaratLang");
     if (stored === "en") setLanguage("en");
+  }, []);
+
+  // Returning from Google with an error (cancelled sign-in, misconfigured
+  // provider, …): open the sign-in dialog so it can explain what happened.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(OAUTH_ERROR_KEY);
+      if (!raw) return;
+      const { at = 0 } = JSON.parse(raw) as { at?: number };
+      if (Date.now() - at < 10 * 60 * 1000) {
+        setAuthMode("signin");
+        setAuthOpen(true);
+      }
+    } catch {
+      /* ignore malformed storage */
+    }
   }, []);
 
   useEffect(() => {
