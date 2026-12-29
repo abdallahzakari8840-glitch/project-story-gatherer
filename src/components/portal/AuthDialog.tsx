@@ -30,11 +30,13 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState(false);
 
   useEffect(() => {
     if (open) {
       setMode(initialMode);
       setMsg(null);
+      setPendingConfirm(false);
     }
   }, [open, initialMode]);
 
@@ -42,6 +44,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
     e.preventDefault();
     setBusy(true);
     setMsg(null);
+    setPendingConfirm(false);
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -55,14 +58,19 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
         });
         if (error) throw error;
         if (data.session) onOpenChange(false);
-        else setMsg({ ok: true, text: "أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك ثم سجّل الدخول." });
+        else {
+          setPendingConfirm(true);
+          setMsg({ ok: true, text: "أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك ثم سجّل الدخول. إن لم تصل، راجع البريد غير المرغوب أو أعد إرسالها من الزر بالأسفل." });
+        }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
         if (error) throw error;
         setMsg({ ok: true, text: "إن كان البريد مسجلاً فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. راجع البريد غير المرغوب أيضاً." });
       }
     } catch (err) {
-      setMsg({ ok: false, text: errText(err instanceof Error ? err.message : String(err)) });
+      const message = err instanceof Error ? err.message : String(err);
+      if (/not confirmed/i.test(message)) setPendingConfirm(true);
+      setMsg({ ok: false, text: errText(message) });
     } finally {
       setBusy(false);
     }
@@ -71,25 +79,55 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
   async function google() {
     setBusy(true);
     setMsg(null);
+    const onLovableHost = /(^|\.)lovable\.app$|(^|\.)lovableproject\.com$/.test(window.location.hostname);
     try {
+      if (!onLovableHost) {
+        // Outside Lovable hosts the OAuth broker redirects away and never
+        // completes the return trip, so go straight to Supabase's provider.
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        return; // browser is redirecting to Google
+      }
       const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
       if (result.redirected) return;
       if (!result.error) {
         onOpenChange(false);
         return;
       }
-      // Lovable's OAuth broker only works on Lovable hosts; outside them
-      // (Vercel, local preview) fall back to Supabase's own Google provider.
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin },
       });
       if (error) throw error;
-    } catch {
-      setMsg({ ok: false, text: "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل." });
+    } catch (err) {
+      const m = err instanceof Error ? err.message : "";
+      setMsg({
+        ok: false,
+        text: /provider|unsupported/i.test(m)
+          ? "تسجيل جوجل غير مفعّل بعد في إعدادات Supabase. فعّله من Authentication ← Providers ← Google ثم أعد المحاولة، أو سجّل بالبريد الإلكتروني."
+          : "تعذّر تسجيل الدخول بجوجل. جرّب الدخول بالبريد الإلكتروني، أو أعد المحاولة بعد قليل.",
+      });
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resendConfirmation() {
+    setBusy(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    setBusy(false);
+    setMsg(
+      error
+        ? { ok: false, text: "تعذّرت إعادة الإرسال: " + errText(error.message) }
+        : { ok: true, text: "أعدنا إرسال رسالة التأكيد إلى بريدك. راجع البريد الوارد والبريد غير المرغوب (Spam) أيضاً." },
+    );
   }
 
   const title = mode === "signin" ? "تسجيل الدخول" : mode === "signup" ? "إنشاء حساب جديد" : "استعادة كلمة المرور";
@@ -153,6 +191,11 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
             </div>
           )}
           {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
+          {pendingConfirm && mode !== "forgot" && (
+            <Button type="button" variant="outline" className="w-full" onClick={resendConfirmation} disabled={busy || !email}>
+              إعادة إرسال رسالة التأكيد إلى بريدي
+            </Button>
+          )}
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "لحظة…" : mode === "signin" ? "دخول" : mode === "signup" ? "إنشاء الحساب" : "أرسل رابط الاستعادة"}
           </Button>

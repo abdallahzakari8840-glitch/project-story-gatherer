@@ -368,25 +368,56 @@
     else { document.body.classList.remove('has-civ-bg'); document.body.style.backgroundImage = ''; }
   }
   applyBg();
-  /* The portal defines its own settings screen (advanced sound + themes)
-     and its menu handler captured that global binding before this file
-     loaded, so merely assigning H.settingsScreen left the backgrounds
-     unreachable. Wrap the portal screen instead: render it, then inject
-     the backgrounds picker at the top and wire it up. */
-  var prevSettingsScreen = window.settingsScreen;
+  /* The portal's settings screen lives inside its expansion IIFE, so it is
+     unreachable from here (window.settingsScreen starts undefined) — and
+     this file's window-capture menu handler runs first and stops
+     propagation, so the portal screen never fires either. Render the full
+     settings screen here instead: backgrounds + the portal's advanced
+     sound controls (same localStorage keys, so its click sounds follow the
+     choices) + themes. */
+  function v5ClickSound() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = v5ClickSound._ctx || (v5ClickSound._ctx = new AC());
+      if (ctx.state === 'suspended') ctx.resume();
+      var type = localStorage.getItem('civSoundType') || 'soft';
+      var vol = Number(localStorage.getItem('civSoundVolume') || '.045');
+      var freq = { soft: 520, bell: 880, classic: 340, mechanical: 180, wood: 240 }[type] || 520;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type === 'bell' ? 'sine' : 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(Math.min(0.5, vol * 4), ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.2);
+    } catch (e) { /* audible feedback is best-effort */ }
+  }
   H.settingsScreen = function () {
-    if (typeof prevSettingsScreen === 'function') prevSettingsScreen();
+    var on = localStorage.getItem('civSound') !== 'off';
+    var type = localStorage.getItem('civSoundType') || 'soft';
+    var vol = Number(localStorage.getItem('civSoundVolume') || '.045');
     var cur = ''; try { cur = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
     if (window.__fixL5e) cur = window.__fixL5e(cur);
-    var body = q('#exp-body');
-    if (!body || q('[data-bg]', body)) return;
     var choices = bgChoices();
-    var html = '<article class="adventure-item"><h3>🖼️ خلفية الموقع</h3><p class="adventure-lead">اختر صورة من آثار الحضارات القديمة الموجودة في الموقع لتكون خلفية هادئة خلف المحتوى.</p><div class="v5-bg-grid"><button data-bg="" class="' + (cur ? '' : 'active') + '" style="display:grid;place-items:center;font-weight:700">بدون خلفية</button>' +
-      choices.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.civ) + '</span></button>'; }).join('') + '</div></article>';
-    body.insertAdjacentHTML('afterbegin', html);
+    var soundTypes = [['soft', 'ناعم'], ['bell', 'جرس'], ['classic', 'كلاسيكي'], ['mechanical', 'ميكانيكي'], ['wood', 'خشبي']];
+    var body = H.openOverlay('⚙️ الإعدادات',
+      '<article class="adventure-item"><h3>🖼️ خلفية الموقع</h3><p class="adventure-lead">اختر صورة من آثار الحضارات القديمة الموجودة في الموقع لتكون خلفية هادئة خلف المحتوى.</p><div class="v5-bg-grid"><button data-bg="" class="' + (cur ? '' : 'active') + '" style="display:grid;place-items:center;font-weight:700">بدون خلفية</button>' +
+      choices.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.civ) + '</span></button>'; }).join('') + '</div></article>' +
+      '<article class="adventure-item"><h3>🔊 صوت الضغط</h3><label><input type="checkbox" id="sound-toggle" ' + (on ? 'checked' : '') + '> تشغيل أصوات الأزرار</label><label>نوع الصوت<select id="sound-type" class="catalog-search">' +
+      soundTypes.map(function (t) { return '<option value="' + t[0] + '"' + (type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') +
+      '</select></label><label>مستوى الصوت <input id="sound-volume" type="range" min="0.01" max="0.12" step="0.005" value="' + vol + '"></label><button class="adventure-action" id="sound-test">تجربة الصوت</button></article>' +
+      '<article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button></div></article>');
+    body = body || q('#exp-body');
+    if (!body) return;
     qa('[data-bg]', body).forEach(function (b) {
       b.onclick = function () { try { localStorage.setItem('hadaratBg', b.dataset.bg); } catch (e) {} qa('[data-bg]', body).forEach(function (x) { x.classList.toggle('active', x === b); }); applyBg(); };
     });
+    qa('[data-theme]', body).forEach(function (x) { x.onclick = function () { if (window.setTheme) window.setTheme(x.dataset.theme); }; });
+    var st = q('#sound-toggle', body); if (st) st.onchange = function (e) { localStorage.setItem('civSound', e.target.checked ? 'on' : 'off'); };
+    var sty = q('#sound-type', body); if (sty) sty.onchange = function (e) { localStorage.setItem('civSoundType', e.target.value); };
+    var svol = q('#sound-volume', body); if (svol) svol.oninput = function (e) { localStorage.setItem('civSoundVolume', e.target.value); };
+    var stest = q('#sound-test', body); if (stest) stest.onclick = function () { v5ClickSound(); };
   };
   window.settingsScreen = H.settingsScreen;
 })();

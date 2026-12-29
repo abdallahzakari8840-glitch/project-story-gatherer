@@ -17,9 +17,14 @@ export function useAuth() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       setReady(true);
+      // Password-recovery links can land on the site root when their origin
+      // is not allowlisted in Supabase; send the user to the reset page either way.
+      if (event === "PASSWORD_RECOVERY" && window.location.pathname !== "/reset-password") {
+        window.location.assign("/reset-password");
+      }
     });
     void supabase.auth.getSession().then(({ data: d }) => {
       setUser(d.session?.user ?? null);
