@@ -347,7 +347,7 @@
   function bgChoices() {
     var list = [];
     civilizations.forEach(function (c) {
-      (civGalleries[c.id] || []).slice(0, 3).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('/__l5e/') !== -1 && u.indexOf('data:') !== 0) list.push({ url: u, label: it[1], civ: c.name }); });
+      (civGalleries[c.id] || []).slice(0, 3).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('data:') !== 0 && (u.indexOf('/__l5e/') !== -1 || u.indexOf('/images/') === 0 || u.indexOf('https://') === 0)) list.push({ url: u, label: it[1], civ: c.name }); });
     });
     return list;
   }
