@@ -22,6 +22,8 @@ const errText = (m: string, en = false) => {
   if (/Password should be|weak/i.test(m))
     return en ? "Weak password: use at least 8 characters with letters and numbers." : "كلمة المرور ضعيفة: استخدم 8 أحرف على الأقل مع أرقام وحروف.";
   if (/rate limit/i.test(m)) return en ? "Too many attempts. Wait a moment and try again." : "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.";
+  if (/token.*(expired|invalid)|invalid.*(otp|code)/i.test(m))
+    return en ? "This code is invalid or has expired. Check the code and try again." : "هذا الرمز غير صحيح أو انتهت صلاحيته. تأكد من الرمز وحاول مجدداً.";
   if (/could not be delivered|undeliverable|delivery failed|bounc/i.test(m))
     return en
       ? "An email could not be delivered to this address (it may be invalid or full). Try a different email, or continue with Google."
@@ -92,58 +94,101 @@ const readOAuthReturnError = (en: boolean): string | null => {
 export function AuthDialog({ open, onOpenChange, initialMode = "signin", language = "ar" }: { open: boolean; onOpenChange: (v: boolean) => void; initialMode?: Mode; language?: "ar" | "en" }) {
   const en = language === "en";
   const t = (ar: string, enText: string) => (en ? enText : ar);
-  const [mode, setMode] = useState<Mode>(initialMode);
+  // Email login is one-time-code based: step 1 collects the address (and an
+  // optional in-game name used when the account is first created), step 2
+  // verifies the code Supabase emailed. The legacy initialMode values
+  // ("signin" | "signup" | "forgot") sent by the portal bridge all map to
+  // this same flow.
+  const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pendingConfirm, setPendingConfirm] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
 
   useEffect(() => {
     if (open) {
-      setMode(initialMode);
+      setStep("email");
+      setCode("");
       setMsg(null);
-      setPendingConfirm(false);
+      setResendIn(0);
       const oauthError = readOAuthReturnError(en);
       if (oauthError) setMsg({ ok: false, text: oauthError });
     }
   }, [open, initialMode, en]);
 
-  async function submit(e: React.FormEvent) {
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = setTimeout(() => setResendIn((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
+
+  async function sendCode() {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        shouldCreateUser: true,
+        ...(name.trim() ? { data: { display_name: name.trim() } } : {}),
+      },
+    });
+    if (error) throw error;
+  }
+
+  async function submitEmail(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    setPendingConfirm(false);
     try {
-      if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        onOpenChange(false);
-      } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() || undefined } },
-        });
-        if (error) throw error;
-        if (data.session) onOpenChange(false);
-        else {
-          setPendingConfirm(true);
-          setMsg({ ok: true, text: t("أرسلنا رسالة تأكيد إلى بريدك. افتحها واضغط الرابط لتفعيل حسابك ثم سجّل الدخول. إن لم تصل، راجع البريد غير المرغوب أو أعد إرسالها من الزر بالأسفل.", "We sent a confirmation email. Open it and click the link to activate your account, then sign in. If it did not arrive, check Spam or resend it with the button below.") });
-        }
-      } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-        if (error) throw error;
-        setMsg({ ok: true, text: t("إن كان البريد مسجلاً فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. راجع البريد غير المرغوب أيضاً.", "If this email is registered, you will receive a message with a link to set a new password. Check Spam too.") });
-      }
+      await sendCode();
+      setCode("");
+      setStep("code");
+      setResendIn(30);
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      if (/not confirmed/i.test(message)) setPendingConfirm(true);
-      setMsg({ ok: false, text: errText(message, en) });
+      setMsg({ ok: false, text: errText(err instanceof Error ? err.message : String(err), en) });
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resendCode() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await sendCode();
+      setResendIn(30);
+      setMsg({ ok: true, text: t("أعدنا إرسال الرمز إلى بريدك. راجع البريد الوارد وغير المرغوب أيضاً.", "We resent the code to your email. Check your inbox and Spam folder too.") });
+    } catch (err) {
+      setMsg({ ok: false, text: errText(err instanceof Error ? err.message : String(err), en) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    const token = code.trim();
+    if (token.length < 4) {
+      setMsg({ ok: false, text: t("أدخل الرمز المُرسل إلى بريدك أولاً.", "Enter the code sent to your email first.") });
+      return;
+    }
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+      if (error) throw error;
+      onOpenChange(false);
+    } catch (err) {
+      setMsg({ ok: false, text: errText(err instanceof Error ? err.message : String(err), en) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function backToEmail() {
+    setStep("email");
+    setCode("");
+    setMsg(null);
   }
 
   async function google() {
@@ -178,22 +223,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
     }
   }
 
-  async function resendConfirmation() {
-    setBusy(true);
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: window.location.origin },
-    });
-    setBusy(false);
-    setMsg(
-      error
-        ? { ok: false, text: t("تعذّرت إعادة الإرسال: ", "Could not resend: ") + errText(error.message, en) }
-        : { ok: true, text: t("أعدنا إرسال رسالة التأكيد إلى بريدك. راجع البريد الوارد والبريد غير المرغوب (Spam) أيضاً.", "We resent the confirmation email. Check your inbox and Spam folder too.") },
-    );
-  }
-
-  const title = mode === "signin" ? t("تسجيل الدخول", "Sign in") : mode === "signup" ? t("إنشاء حساب جديد", "Create a new account") : t("استعادة كلمة المرور", "Reset your password");
+  const title = step === "email" ? t("تسجيل الدخول", "Sign in") : t("أدخل رمز التحقق", "Enter verification code");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -216,11 +246,13 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
           />
           <DialogTitle className="font-display">{title}</DialogTitle>
           <DialogDescription>
-            {mode === "forgot" ? t("اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.", "Enter your email and we will send you a link to set a new password.") : t("احفظ اسمك والعب مع أصدقائك في الغرف الجماعية.", "Save your name and play with friends in group rooms.")}
+            {step === "email"
+              ? t("سجّل بالبريد: نرسل لك رمزاً من ٦ أرقام تدخله هنا فيتم الدخول — بدون كلمة مرور وبدون روابط.", "Sign in with email: we send you a 6-digit code — enter it here to sign in. No password, no links.")
+              : t(`أرسلنا رمز التحقق إلى ${email || "بريدك"}. أدخل الرمز لإكمال تسجيل الدخول.`, `We sent a verification code to ${email}. Enter it to finish signing in.`)}
           </DialogDescription>
         </DialogHeader>
 
-        {mode !== "forgot" && (
+        {step === "email" && (
           <>
             <GoogleButton onClick={google} disabled={busy} label={t("المتابعة باستخدام Google", "Continue with Google")} />
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -229,48 +261,56 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
           </>
         )}
 
-        <form onSubmit={submit} className="space-y-3">
-          {mode === "signup" && (
+        {step === "email" ? (
+          <form onSubmit={submitEmail} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="auth-name">{t("اسمك في اللعبة", "Your in-game name")}</Label>
+              <Label htmlFor="auth-name">{t("اسمك في اللعبة (اختياري)", "Your in-game name (optional)")}</Label>
               <Input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t("مثلاً: نفرتاري", "e.g. Nefertari")} />
             </div>
-          )}
-          <div className="space-y-1.5">
-            <Label htmlFor="auth-email">{t("البريد الإلكتروني", "Email")}</Label>
-            <Input id="auth-email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          </div>
-          {mode !== "forgot" && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="auth-pass">{t("كلمة المرور", "Password")}</Label>
-                {mode === "signin" && (
-                  <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => { setMode("forgot"); setMsg(null); }}>
-                    {t("نسيت كلمة المرور؟", "Forgot password?")}
-                  </button>
-                )}
-              </div>
-              <Input id="auth-pass" type="password" dir="ltr" required minLength={mode === "signup" ? 8 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+              <Label htmlFor="auth-email">{t("البريد الإلكتروني", "Email")}</Label>
+              <Input id="auth-email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </div>
-          )}
-          {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
-          {pendingConfirm && mode !== "forgot" && (
-            <Button type="button" variant="outline" className="w-full" onClick={resendConfirmation} disabled={busy || !email}>
-              {t("إعادة إرسال رسالة التأكيد إلى بريدي", "Resend the confirmation email")}
+            {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
+            <Button type="submit" className="w-full" disabled={busy}>
+              {busy ? t("لحظة…", "Please wait…") : t("أرسل الرمز إلى بريدي", "Send code to my email")}
             </Button>
-          )}
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? t("لحظة…", "Please wait…") : mode === "signin" ? t("دخول", "Sign in") : mode === "signup" ? t("إنشاء الحساب", "Create account") : t("أرسل رابط الاستعادة", "Send reset link")}
-          </Button>
-        </form>
-
-        <div className="text-center text-sm text-muted-foreground">
-          {mode === "signin" ? (
-            <>{t("ليس لديك حساب؟", "No account yet?")} <button className="text-primary hover:underline" onClick={() => { setMode("signup"); setMsg(null); }}>{t("أنشئ حساباً", "Create one")}</button></>
-          ) : (
-            <button className="text-primary hover:underline" onClick={() => { setMode("signin"); setMsg(null); }}>{t("العودة لتسجيل الدخول", "Back to sign in")}</button>
-          )}
-        </div>
+            <p className="text-center text-xs text-muted-foreground">{t("ليس لديك حساب؟ لا مشكلة — أول رمز صحيح ينشئ لك حساباً تلقائياً.", "No account yet? No problem — your first correct code creates one automatically.")}</p>
+          </form>
+        ) : (
+          <form onSubmit={submitCode} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="auth-code">{t("رمز التحقق", "Verification code")}</Label>
+              <Input
+                id="auth-code"
+                type="text"
+                dir="ltr"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                maxLength={10}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                className="text-center font-mono text-lg tracking-[0.4em]"
+                placeholder="••••••"
+              />
+            </div>
+            {msg && <p className={`rounded-md p-2.5 text-sm ${msg.ok ? "bg-secondary text-secondary-foreground" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
+            <Button type="submit" className="w-full" disabled={busy}>
+              {busy ? t("لحظة…", "Please wait…") : t("تأكيد الرمز والدخول", "Verify code and sign in")}
+            </Button>
+            <div className="flex items-center justify-between text-sm">
+              <button type="button" className="text-primary underline-offset-2 hover:underline" onClick={backToEmail} disabled={busy}>
+                {t("استخدم بريداً آخر", "Use a different email")}
+              </button>
+              <button type="button" className="text-primary underline-offset-2 hover:underline disabled:no-underline disabled:opacity-50" onClick={resendCode} disabled={busy || resendIn > 0}>
+                {resendIn > 0 ? t(`إعادة الإرسال بعد ${resendIn} ث`, `Resend in ${resendIn}s`) : t("إعادة إرسال الرمز", "Resend code")}
+              </button>
+            </div>
+            <p className="text-center text-xs text-muted-foreground">{t("لم يصلك الرمز؟ راجع البريد غير المرغوب (Spam) أيضاً.", "Didn't get the code? Check your Spam folder too.")}</p>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );
