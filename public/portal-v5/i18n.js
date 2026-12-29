@@ -68,6 +68,50 @@
     textNodes().forEach(function (node) { if (originals.has(node)) setText(node, parts(originals.get(node))[1]); });
     translateAttributes();
   }
+  /* Fallback when /api/translate is unavailable (deployments without a
+     gateway key return 502): MyMemory's free anonymous API, asked directly
+     from the browser so it also works in previews. Results land in the same
+     cache, so a string is only ever machine-translated once. */
+  function decodeEntities(s) { var t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+  function myMemoryChunks(text, max) {
+    var sentences = String(text).match(/[^.!؟?؛;\n]+[.!؟?؛;\n]*/g) || [String(text)];
+    var chunks = [], cur = '';
+    sentences.forEach(function (s) {
+      if ((cur + s).length > max && cur) { chunks.push(cur); cur = ''; }
+      cur += s;
+      while (cur.length > max) { var cut = cur.lastIndexOf(' ', max), at = cut > 40 ? cut : max; chunks.push(cur.slice(0, at)); cur = cur.slice(at); }
+    });
+    if (cur) chunks.push(cur);
+    return chunks.filter(Boolean);
+  }
+  function myMemoryOne(text) {
+    var parts = myMemoryChunks(text, 450), out = '';
+    function next(i) {
+      if (i >= parts.length) return Promise.resolve(out);
+      return fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(parts[i]) + '&langpair=ar|en')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var t = d && d.responseData && d.responseData.translatedText;
+          if (!t || String(d.responseStatus) !== '200' || /MYMEMORY WARNING|YOU USED ALL/i.test(t)) throw Error('mymemory');
+          out += decodeEntities(t);
+          return next(i + 1);
+        });
+    }
+    return next(0);
+  }
+  function myMemoryBatch(batch) {
+    var results = new Array(batch.length), idx = 0;
+    function worker() {
+      if (idx >= batch.length) return Promise.resolve();
+      var i = idx++;
+      return myMemoryOne(batch[i]).then(function (t) { results[i] = t; }).then(worker);
+    }
+    return Promise.all([worker(), worker(), worker()]).then(function () { return results; });
+  }
+  function useTranslations(batch, translations) {
+    batch.forEach(function (s, i) { cache[s] = translations[i]; }); saveCache();
+    if (lang === 'en') apply();
+  }
   function flush() {
     timer = 0;
     if (lang !== 'en' || running) return;
@@ -82,9 +126,9 @@
       .then(function (r) { if (!r.ok) throw Error('translation'); return r.json(); })
       .then(function (data) {
         if (!data.translations || data.translations.length !== batch.length) throw Error('translation');
-        batch.forEach(function (s, i) { cache[s] = data.translations[i]; }); saveCache();
-        if (lang === 'en') apply();
+        useTranslations(batch, data.translations);
       })
+      .catch(function () { return myMemoryBatch(batch).then(function (translations) { useTranslations(batch, translations); }); })
       .catch(function () { batch.forEach(function (s) { delete queued[s]; }); updateButton(); })
       .finally(function () { running = false; updateButton(); if (Object.keys(queued).length) schedule(); });
   }

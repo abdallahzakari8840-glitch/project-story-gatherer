@@ -345,11 +345,17 @@
 
   /* ---------- settings: sounds, themes, ancient backgrounds ---------- */
   function bgChoices() {
-    var list = [];
-    civilizations.forEach(function (c) {
-      (civGalleries[c.id] || []).slice(0, 3).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('data:') !== 0 && (u.indexOf('/__l5e/') !== -1 || u.indexOf('/images/') === 0 || u.indexOf('https://') === 0)) list.push({ url: u, label: it[1], civ: c.name }); });
+    var civs = civilizations.slice();
+    var currentId = '';
+    try { if (typeof currentCiv !== 'undefined' && currentCiv && currentCiv.id) currentId = currentCiv.id; } catch (e) {}
+    if (currentId) civs.sort(function (a, b) { return a.id === currentId ? -1 : b.id === currentId ? 1 : 0; });
+    var groups = [];
+    civs.forEach(function (c) {
+      var items = [];
+      (civGalleries[c.id] || []).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('data:') !== 0 && (u.indexOf('/__l5e/') !== -1 || u.indexOf('/images/') === 0 || u.indexOf('https://') === 0)) items.push({ url: u, label: it[1] }); });
+      if (items.length) groups.push({ civ: c.name, items: items });
     });
-    return list;
+    return groups;
   }
   function applyBg() {
     var u = ''; try { u = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
@@ -403,7 +409,7 @@
     var soundTypes = [['soft', 'ناعم'], ['bell', 'جرس'], ['classic', 'كلاسيكي'], ['mechanical', 'ميكانيكي'], ['wood', 'خشبي']];
     var body = H.openOverlay('⚙️ الإعدادات',
       '<article class="adventure-item"><h3>🖼️ خلفية الموقع</h3><p class="adventure-lead">اختر صورة من آثار الحضارات القديمة الموجودة في الموقع لتكون خلفية هادئة خلف المحتوى.</p><div class="v5-bg-grid"><button data-bg="" class="' + (cur ? '' : 'active') + '" style="display:grid;place-items:center;font-weight:700">بدون خلفية</button>' +
-      choices.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.civ) + '</span></button>'; }).join('') + '</div></article>' +
+      '</div>' + choices.map(function (g) { return '<h4 style="margin:14px 0 6px;font-size:15px">' + esc(g.civ) + '</h4><div class="v5-bg-grid">' + g.items.map(function (c) { return '<button data-bg="' + esc(c.url) + '" class="' + (cur === c.url ? 'active' : '') + '" title="' + esc(c.label) + '"><img src="' + esc(c.url) + '" alt="' + esc(c.label) + '" loading="lazy"><span>' + esc(c.label) + '</span></button>'; }).join('') + '</div>'; }).join('') + '</article>' +
       '<article class="adventure-item"><h3>🔊 صوت الضغط</h3><label><input type="checkbox" id="sound-toggle" ' + (on ? 'checked' : '') + '> تشغيل أصوات الأزرار</label><label>نوع الصوت<select id="sound-type" class="catalog-search">' +
       soundTypes.map(function (t) { return '<option value="' + t[0] + '"' + (type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') +
       '</select></label><label>مستوى الصوت <input id="sound-volume" type="range" min="0.01" max="0.12" step="0.005" value="' + vol + '"></label><button class="adventure-action" id="sound-test">تجربة الصوت</button></article>' +
