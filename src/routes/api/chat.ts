@@ -2,5 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { handleChat } from "@/lib/ai/chat.server";
 
 export const Route = createFileRoute("/api/chat")({
-  server: { handlers: { POST: ({ request }) => handleChat(request) } },
+  server: {
+    handlers: {
+      POST: ({ request }) => handleChat(request),
+      GET: () => Response.json({ error: "Method not allowed" }, { status: 405 }),
+    },
+  },
 });

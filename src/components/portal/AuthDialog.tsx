@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/hadarat-logo.png.asset.json";
+import { lovableAssetUrl } from "@/lib/utils";
 import { GoogleButton } from "./GoogleButton";
 import type { Profile } from "./useAuth";
 import type { User } from "@supabase/supabase-js";
@@ -86,7 +87,7 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin" }: { ope
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-w-sm text-right">
         <DialogHeader className="items-center text-center">
-          <img src={logo.url} alt="حضارات" className="mb-1 h-10 w-auto" />
+          <img src={lovableAssetUrl(logo.url)} alt="حضارات" className="mb-1 h-10 w-auto" />
           <DialogTitle className="font-display">{title}</DialogTitle>
           <DialogDescription>
             {mode === "forgot" ? "اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة." : "احفظ اسمك والعب مع أصدقائك في الغرف الجماعية."}
