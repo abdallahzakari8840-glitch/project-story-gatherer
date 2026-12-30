@@ -1,7 +1,7 @@
 // Browser-side Wikipedia fallback for Thoth.
 //
-// The /api/chat route answers with the AI gateway when LOVABLE_API_KEY is
-// configured on the server, and from Wikipedia server-side when it is not.
+// The /api/chat route answers with the configured AI model when AI_API_KEY
+// is set on the server, and from Wikipedia server-side when it is not.
 // But in environments where the server itself cannot reach the gateway or
 // Wikipedia (e.g. sandboxed previews), the request fails outright. The
 // visitor's browser usually can reach Wikipedia, so ThothGuide retries the

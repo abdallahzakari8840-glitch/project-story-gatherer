@@ -1,7 +1,7 @@
 {
   "indus": [
     {
-      "url": "/__l5e/assets-v1/e215c03a-c014-4d12-8c53-9ed47ad56742/indus-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mohenjodaro_-_view_of_the_stupa_mound.JPG?width=1024",
       "caption": "أطلال موهينجو دارو؛ التل البوذي الظاهر أضيف بعد حضارة السند",
       "source": "https://commons.wikimedia.org/wiki/File:Mohenjodaro_-_view_of_the_stupa_mound.JPG",
       "author": "Saqib Qayyum",
@@ -10,7 +10,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/76ca1e15-7f8f-4cc5-9d23-b32848cd7753/indus-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_Granary_and_Great_Hall_on_Mound_F_-_Archaeological_site_of_Harappa.jpg?width=1024",
       "caption": "أطلال هارابا في باكستان",
       "source": "https://commons.wikimedia.org/wiki/File:View_of_Granary_and_Great_Hall_on_Mound_F_-_Archaeological_site_of_Harappa.jpg",
       "author": "Muhammad Bin Naveed",
@@ -21,7 +21,7 @@
   ],
   "maya": [
     {
-      "url": "/__l5e/assets-v1/e60c64b4-9258-4fbe-b6af-09d7f147546f/maya-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tikal_3.jpg?width=1024",
       "caption": "معبد المايا في تيكال، غواتيمالا",
       "source": "https://commons.wikimedia.org/wiki/File:Tikal_3.jpg",
       "author": "Mundo Maya",
@@ -30,7 +30,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/364f2fb6-ee0d-4f09-9665-d7a05bba50e9/maya-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chichen_Itza_3.jpg?width=1024",
       "caption": "هرم كوكولكان في شيتشن إيتزا، المكسيك",
       "source": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
       "author": "Daniel Schwen",
@@ -41,7 +41,7 @@
   ],
   "aztec": [
     {
-      "url": "/__l5e/assets-v1/ca311fee-b7b5-4bc5-8eb4-4778f4d22751/aztec-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monolito_de_la_Piedra_del_Sol.jpg?width=1024",
       "caption": "حجر الشمس الأزتكي في المتحف الوطني للأنثروبولوجيا",
       "source": "https://commons.wikimedia.org/wiki/File:Monolito_de_la_Piedra_del_Sol.jpg",
       "author": "El Comandante",
@@ -50,7 +50,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/403819b0-037e-4a6d-b20f-523242eee2a3/aztec-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Model_of_Tenochtitlan_Ceremonial_Center_Great_Temple_%25289755406755%2529.jpg?width=1024",
       "caption": "نموذج للمعبد الكبير في تينوختيتلان",
       "source": "https://commons.wikimedia.org/wiki/File:Model_of_Tenochtitlan_Ceremonial_Center_Great_Temple_%289755406755%29.jpg",
       "author": "Gary Todd from Xinzheng, China",
@@ -61,7 +61,7 @@
   ],
   "inca": [
     {
-      "url": "/__l5e/assets-v1/95e17ebb-c27b-4205-9de1-14b2117958f3/inca-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Machu_Picchu%252C_2023_%2528012%2529.jpg?width=1024",
       "caption": "مدينة ماتشو بيتشو في جبال الأنديز، بيرو",
       "source": "https://commons.wikimedia.org/wiki/File:Machu_Picchu%2C_2023_%28012%29.jpg",
       "author": "Draceane",
@@ -70,7 +70,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/1aaa0577-82a0-4290-bf0e-aa8aca65f074/inca-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sacsayhuam%25C3%25A1n%252C_Cusco%252C_Per%25C3%25BA%252C_2015-07-31%252C_DD_27.JPG?width=1024",
       "caption": "جدران ساكسايهوامان الحجرية قرب كوسكو",
       "source": "https://commons.wikimedia.org/wiki/File:Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_27.JPG",
       "author": "Diego Delso",
@@ -81,7 +81,7 @@
   ],
   "mali": [
     {
-      "url": "/__l5e/assets-v1/319b6d9a-d0a4-4e8b-822f-7ecc1f28c644/mali-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Djenne_great_mud_mosque.jpg?width=1024",
       "caption": "جامع جينيه الكبير؛ المبنى الحالي أُعيد بناؤه عام 1907",
       "source": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg",
       "author": "Ruud Zwart",
@@ -90,7 +90,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/09d9fa4d-d516-446b-8b80-5599e2b76e21/mali-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Djingareiber_cour.jpg?width=1024",
       "caption": "جامع جنقربر في تمبكتو، من معالم عصر مالي",
       "source": "https://commons.wikimedia.org/wiki/File:Djingareiber_cour.jpg",
       "author": "KaTeznik",
@@ -101,7 +101,7 @@
   ],
   "japan": [
     {
-      "url": "/__l5e/assets-v1/c1371bd5-28c7-4269-bead-c5bcb4563075/japan-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Horyu-ji11s3200.jpg?width=1024",
       "caption": "معبد هوريوجي البوذي في نارا",
       "source": "https://commons.wikimedia.org/wiki/File:Horyu-ji11s3200.jpg",
       "author": "663highland",
@@ -110,7 +110,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/0310e2e9-eefc-42d9-8998-80d68d1839ab/japan-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg?width=1024",
       "caption": "الجناح الذهبي كينكاكوجي في كيوتو",
       "source": "https://commons.wikimedia.org/wiki/File:Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg",
       "author": "Nacaru",
@@ -121,7 +121,7 @@
   ],
   "khmer": [
     {
-      "url": "/__l5e/assets-v1/ed89a669-413b-4ae2-99b0-ac8b86f355c9/khmer-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Angkor_Wat.jpg?width=1024",
       "caption": "معبد أنغكور وات في كمبوديا",
       "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
       "author": "Bjørn Christian Tørrissen",
@@ -130,7 +130,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/0fbc0224-9cb9-42bd-9ee3-2241160f3926/khmer-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bayon%252C_Angkor_Thom%252C_Camboya%252C_2013-08-17%252C_DD_37.JPG?width=1024",
       "caption": "معبد بايون في أنغكور توم",
       "source": "https://commons.wikimedia.org/wiki/File:Bayon%2C_Angkor_Thom%2C_Camboya%2C_2013-08-17%2C_DD_37.JPG",
       "author": "Diego Delso",
@@ -141,7 +141,7 @@
   ],
   "olmec": [
     {
-      "url": "/__l5e/assets-v1/3b5a21a5-5dd1-437e-beb0-cd9969d54c7d/olmec-0.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/San_Lorenzo_Monument_4_crop.jpg?width=1024",
       "caption": "رأس أولمكي ضخم من سان لورينسو",
       "source": "https://commons.wikimedia.org/wiki/File:San_Lorenzo_Monument_4_crop.jpg",
       "author": "Marshall Astor (Life on the Edge)",
@@ -150,7 +150,7 @@
       "changes": "Resized and converted to WebP"
     },
     {
-      "url": "/__l5e/assets-v1/249118f7-d809-4b2b-96a5-20eb7d25d7b4/olmec-1.webp",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/La_Venta_Pir%25C3%25A1mide_cara_norte.jpg?width=1024",
       "caption": "الهرم الترابي في موقع لا فينتا",
       "source": "https://commons.wikimedia.org/wiki/File:La_Venta_Pir%C3%A1mide_cara_norte.jpg",
       "author": "Alfonsobouchot",

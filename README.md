@@ -1,26 +1,38 @@
-# Project Story Gatherer
+# Project Story Gatherer — حضارات
 
 دول ملفين لنفس المشروع ادمج بينهم و حلل افكرهم و اخرج باحسن نتيجه ممكنه و صلح مشكلة الصور لانها مش ظاهرة
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://project-story-gatherer.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a2653351-80ce-4ccd-93c9-d2e2b3770289).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+An educational Arabic history/civilizations site for school students: a vanilla
+HTML/JS portal (`public/portal.html`) embedded full-screen in a TanStack Start
++ React app, with Supabase auth (email OTP code + Google), multiplayer
+classroom games over Supabase Realtime presence, and Arabic→English translation
+via MyMemory.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Bun (recommended) or Node.js.
 
 ```sh
 git clone <this-repository-url>
 cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+## Environment
+
+Set these in `.env` (see `.env.example` if present) or your host's env settings:
+
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (and their server-side
+  `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` counterparts)
+- Optional: `AI_API_KEY` (+ `AI_GATEWAY_URL`, `AI_MODEL`) to enable the Thoth
+  chat assistant on an OpenAI-compatible endpoint; without it, Thoth answers
+  from Wikipedia.
+- Optional: `MYMEMORY_EMAIL` to raise the MyMemory translation quota.
+
+## Images
+
+Portal photos load from Wikimedia Commons (`Special:FilePath` URLs in
+`window.IMG_MAP` / `window.IMG_FILES` in `public/portal.html`). To self-host
+them, download the files listed in `download-images.md` into `public/images/`
+and point the `IMG_MAP` values at the local paths.

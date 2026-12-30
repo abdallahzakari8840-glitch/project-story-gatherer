@@ -1,248 +1,174 @@
-# صور موقع حضارات — روابط التحميل
+# صور موقع حضارات — روابط التحميل من ويكيميديا كومنز
 
-حمّل كل صورة من الرابط، واحفظها بنفس الاسم الموجود في العمود الأول (داخل مجلد واحد)، وبعدين ارفع المجلد مضغوطاً (zip) هنا وأنا هركّبه في `public/images/` وأحوّل كل الروابط لمحلية.
-لو رابط Lovable مافتحش معاك، استخدم رابط ويكيميديا اللي جنبه (نفس الصورة).
+كل صور الموقع تُحمَّل حالياً من ويكيميديا كومنز (روابط `Special:FilePath` داخل `window.IMG_MAP` في `public/portal.html`)، فلا يوجد أي اعتماد على خدمة استضافة خارجية.
 
-| # | اسم الملف | تحميل من Lovable | تحميل من ويكيميديا |
-|---|---|---|---|
-| 1 | * | https://project-story-gatherer.lovable.app/__l5e/assets-v1/* | — |
-| 2 | civ-668a74c58b83.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/01af3b1f-923f-4202-a732-6d23ef2582ec/civ-668a74c58b83.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Terracotta_Army_Pit_1.jpg?width=1600 |
-| 3 | japan-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0310e2e9-eefc-42d9-8998-80d68d1839ab/japan-1.webp | — |
-| 4 | civ-2f629ed382c9.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0393912f-4914-46f2-9c19-db0832e64e32/civ-2f629ed382c9.webp | — |
-| 5 | civ-00e00bb9640c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/040976f4-219e-4bac-ab29-5ba11086c0b3/civ-00e00bb9640c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SenetGameboard2-ROM.png?width=1600 |
-| 6 | civ-39299770a9e8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0906f95d-eec1-4af7-b9a0-ab343bb73c0b/civ-39299770a9e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_(Edited).jpeg?width=1600 |
-| 7 | civ-cf95e08fa983.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/094a4cfd-961d-4f3a-8c5b-5bd016df4392/civ-cf95e08fa983.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Baghdad_historical_map.jpg?width=1600 |
-| 8 | mali-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/09d9fa4d-d516-446b-8b80-5599e2b76e21/mali-1.webp | — |
-| 9 | civ-0b57a04cf998.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0a0e3bf1-13ae-4cc5-afdb-45c868c2710b/civ-0b57a04cf998.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_road_Pompeii.jpg?width=1600 |
-| 10 | civ-e9165ee83ea9.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0a9eb2a4-a095-43f0-8720-8431eccdd2b8/civ-e9165ee83ea9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Hagia_Sophia_Mars_2013.jpg?width=1600 |
-| 11 | civ-e64c9b23eec9.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0cddf2b4-3cf6-4a82-8801-d52c16fbcf3a/civ-e64c9b23eec9.webp | — |
-| 12 | civ-05720b8026a4.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0da093f4-e7ce-4f14-88d3-08e62a82aa87/civ-05720b8026a4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Aristotle_Altemps_Inv8575.jpg?width=1600 |
-| 13 | civ-604c7c3c8397.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0eee259c-8331-4295-9843-0dd45984fa8e/civ-604c7c3c8397.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Terracotta_Warriors_Xian.jpg?width=1600 |
-| 14 | khmer-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/0fbc0224-9cb9-42bd-9ee3-2241160f3926/khmer-1.webp | — |
-| 15 | civ-3ce00e20a8a9.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1094fb80-1f61-4a67-9bae-8d185005db3d/civ-3ce00e20a8a9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_bamboo_book.jpg?width=1600 |
-| 16 | civ-b891abd1b010.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/11351392-d21c-4c79-b3dc-b15d202ffb3c/civ-b891abd1b010.webp | — |
-| 17 | civ-be394067b384.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/132fdfc7-188e-4d9c-9b97-0eaed332a883/civ-be394067b384.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lascar_The_Great_Wall_of_China_(4478059680).jpg?width=1600 |
-| 18 | civ-76a1e53e3b6a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/13374927-954e-4599-afae-720d73e38718/civ-76a1e53e3b6a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Nineveh_city_wall.jpg?width=1600 |
-| 19 | civ-327b3b25def2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1624e27d-290a-4e52-b32e-d177a218dbff/civ-327b3b25def2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_farming.jpg?width=1600 |
-| 20 | civ-b18dd028143b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/173cf8d5-3126-4d21-9196-06c0ef5e76ba/civ-b18dd028143b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_calligraphy_scroll.jpg?width=1600 |
-| 21 | civ-f16bbd9b4e07.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1755d507-1bfc-427b-9702-2d854c837dd7/civ-f16bbd9b4e07.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roma-colosseo01.jpg?width=1600 |
-| 22 | civ-e9ebee2cd4d4.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/17a53fcb-7b89-4145-a446-35079ee4a57a/civ-e9ebee2cd4d4.webp | — |
-| 23 | civ-a1c7db445801.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/17d75314-4c0f-4e69-8f02-930ab3b260cb/civ-a1c7db445801.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Ur_city_ruins.jpg?width=1600 |
-| 24 | civ-8e3e9932b5ff.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/18484ffe-5c09-4fc9-a8b6-33e5a890c757/civ-8e3e9932b5ff.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lamassu_Louvre.jpg?width=1600 |
-| 25 | civ-b0462c62ba66.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/186b8bcc-f557-4ea5-8242-e876c03af7c0/civ-b0462c62ba66.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_denarius_coin.jpg?width=1600 |
-| 26 | civ-50b58615c85e.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/18d7e2c3-e6a6-4c88-b319-8124a06de9fa/civ-50b58615c85e.webp | — |
-| 27 | civ-11b2c343c3bf.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/192bd6dc-8b94-46b7-892e-b1ebb5b73adb/civ-11b2c343c3bf.webp | — |
-| 28 | civ-bbc6fe6d3794.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/19bf39cb-54fb-4161-8674-faf6f1e7d09b/civ-bbc6fe6d3794.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Agora_Athens.jpg?width=1600 |
-| 29 | civ-c1bb2a3f0e81.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/19f103b7-0f0b-43ed-9598-af8c265b8c89/civ-c1bb2a3f0e81.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Kheops-Pyramid.jpg?width=1600 |
-| 30 | civ-94eead35f602.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/19f3bc1d-f543-4db1-aa63-be0f20af375d/civ-94eead35f602.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_hieroglyphics.jpg?width=1600 |
-| 31 | civ-5bd7c92d1c41.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1a1e49dc-8922-4241-b652-c7603269a0fa/civ-5bd7c92d1c41.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg?width=1600 |
-| 32 | inca-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1aaa0577-82a0-4290-bf0e-aa8aca65f074/inca-1.webp | — |
-| 33 | civ-5dc98f647b27.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1c2eb4e0-b4c2-47d1-9dac-8595df95f2de/civ-5dc98f647b27.webp | — |
-| 34 | civ-7dfb194b5bd1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/1f048e9d-fae7-4421-84ea-1219028a4bc6/civ-7dfb194b5bd1.webp | — |
-| 35 | civ-b440350873b3.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/203f5dae-c191-48b4-8566-81da95b808b0/civ-b440350873b3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_sestertius_coin.jpg?width=1600 |
-| 36 | civ-bd7a79935df8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/20ef9b2e-ccc4-46d2-877a-d472065223fa/civ-bd7a79935df8.webp | — |
-| 37 | civ-88d0dd83be34.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/21640bac-a93a-4ac9-89a9-5b586f96ed21/civ-88d0dd83be34.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyrus_Ani.jpg?width=1600 |
-| 38 | civ-b221482e6f42.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/23bcc65d-1b31-405d-bf57-a3ca4cc1cde1/civ-b221482e6f42.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Karnak_Temple_Hypostyle_Hall.jpg?width=1600 |
-| 39 | olmec-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/249118f7-d809-4b2b-96a5-20eb7d25d7b4/olmec-1.webp | — |
-| 40 | civ-52c14976733a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/249e5710-4877-41b5-b494-43cd00817709/civ-52c14976733a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Boulton_and_Watt_engine.jpg?width=1600 |
-| 41 | civ-b42fe523f893.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/24a77fa0-7493-4dce-998d-a000837b310c/civ-b42fe523f893.webp | — |
-| 42 | civ-7cf7255363b7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/250a2638-6e2e-46b8-b14a-7ae0ffddbef2/civ-7cf7255363b7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ostrakon_Themistocles.jpg?width=1600 |
-| 43 | civ-740a0db2983f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/27fc5c06-7b27-41ef-9b8b-a4befad069a4/civ-740a0db2983f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ur-Ziggurat_Stairs.JPG?width=1600 |
-| 44 | civ-059cc5f72cd7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/282096b2-c039-4b84-8090-161fbea80d92/civ-059cc5f72cd7.webp | — |
-| 45 | civ-4dd89351f539.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/28c97cc3-5c72-4cb6-a32a-0cf9a7424ad5/civ-4dd89351f539.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_from_Palatine_(5727946936).jpg?width=1600 |
-| 46 | civ-bd62d95e422c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/29052f9e-6f90-41f7-980a-0fd6bc207bec/civ-bd62d95e422c.webp | — |
-| 47 | civ-20579a2abeb8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/29b9986a-caa3-4297-8c87-e5105e60e86a/civ-20579a2abeb8.webp | — |
-| 48 | civ-ba650c51912f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2b0daf6d-e0ed-415f-b064-04cb643187a3/civ-ba650c51912f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Cylinder_seal_Mesopotamia.jpg?width=1600 |
-| 49 | civ-1a24560d90b7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2be2564e-8df0-4f66-9c1f-02fa5bf1046a/civ-1a24560d90b7.webp | — |
-| 50 | civ-31f62dfc2ceb.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2c13827b-c83e-4ced-a73a-2ab015cced40/civ-31f62dfc2ceb.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_silk_fabric_antique.jpg?width=1600 |
-| 51 | civ-761029ab5404.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2c99bfaa-185f-4116-9808-34eeba3a8061/civ-761029ab5404.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyros_Ebers_(1875)%2C_Georg_Ebers_Wellcome_L0016579.jpg?width=1600 |
-| 52 | civ-907e588f22be.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2d77fe5f-3c01-4776-a839-979b5d6877c8/civ-907e588f22be.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_night_view.jpg?width=1600 |
-| 53 | civ-fcd0c9435168.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/2ec6b20c-3b02-4764-a450-d733c34c4c9d/civ-fcd0c9435168.webp | https://commons.wikimedia.org/wiki/Special:FilePath/20090624_Acropolis_Parthenon_Athens_Koukaki_panoramic_view.jpg?width=1600 |
-| 54 | mali-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/319b6d9a-d0a4-4e8b-822f-7ecc1f28c644/mali-0.webp | — |
-| 55 | civ-9af1b4264c48.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/33b4110a-e85d-4b36-b8f2-fb726551456c/civ-9af1b4264c48.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_gladius_sword.jpg?width=1600 |
-| 56 | civ-5ec32f688cee.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/33eb25af-ce61-4819-94ec-8e2ee7971100/civ-5ec32f688cee.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Coalbrookdale_by_Night.jpg?width=1600 |
-| 57 | civ-518ef7ef8db1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/347dace8-f3ec-4d23-afaa-6d0944e8c519/civ-518ef7ef8db1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_hoplite.jpg?width=1600 |
-| 58 | maya-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/364f2fb6-ee0d-4f09-9665-d7a05bba50e9/maya-1.webp | — |
-| 59 | civ-4c7b4d97f175.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/37257cca-1cbf-497a-a91b-5d06db81faec/civ-4c7b4d97f175.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mesopotamian_cylinder_seal.jpg?width=1600 |
-| 60 | civ-77bef850df0a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/39cc2d51-dd38-43b7-ac87-584db0fd2879/civ-77bef850df0a.webp | — |
-| 61 | civ-a4e204564017.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3a917f74-5d99-4c55-9397-22a86084017c/civ-a4e204564017.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_jewelry.jpg?width=1600 |
-| 62 | civ-6d1b3f9ab790.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3b2402ec-ecdd-46e2-aa73-a3bc2ba225ab/civ-6d1b3f9ab790.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Cotton_mill_interior.jpg?width=1600 |
-| 63 | civ-610bff7f755f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3b40aa99-2769-463a-a05f-9be30af83c31/civ-610bff7f755f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/All_Gizah_Pyramids.jpg?width=1600 |
-| 64 | olmec-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3b5a21a5-5dd1-437e-beb0-cd9969d54c7d/olmec-0.webp | — |
-| 65 | civ-3fb7ab3016e7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3c3751e1-d2a3-43c9-8466-7b2aa33b7428/civ-3fb7ab3016e7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_tools.jpg?width=1600 |
-| 66 | civ-6c24a995ef41.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3cb4c6f5-1bb2-492e-bf3c-6bfc2353bf94/civ-6c24a995ef41.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Iron_Bridge_(12646025895).jpg?width=1600 |
-| 67 | civ-6e13c6b3a28b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3d1f6fa0-f7df-47cb-b79d-85ae54e8b80d/civ-6e13c6b3a28b.webp | — |
-| 68 | civ-743fc93167cf.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3dcef358-e5c0-4a62-8a23-405a44fbd8f8/civ-743fc93167cf.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chemin_de_ronde_muraille_long.JPG?width=1600 |
-| 69 | civ-985caccbd2e0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3ebfa700-a044-4387-8f5c-2e430688855f/civ-985caccbd2e0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Industrial_Revolution_factory_workers.jpg?width=1600 |
-| 70 | civ-ee8048ed05d4.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/3fea202e-fc86-4e87-a2c4-12707977fddd/civ-ee8048ed05d4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egypt-12B-055_(2217509598).jpg?width=1600 |
-| 71 | aztec-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/403819b0-037e-4a6d-b20f-523242eee2a3/aztec-1.webp | — |
-| 72 | civ-5168dd15465f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/40ecb8a9-b11c-4e02-8848-392b3580101b/civ-5168dd15465f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_lorica_segmentata.jpg?width=1600 |
-| 73 | civ-e957300fe7d8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/43e1638c-7a6b-466a-899f-648753ec01ec/civ-e957300fe7d8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_crossbow_ancient.jpg?width=1600 |
-| 74 | civ-4b4ff9e75ebd.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/45c15a24-776c-4656-9c08-a074ac39dff9/civ-4b4ff9e75ebd.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Mosque_of_Cordoba.jpg?width=1600 |
-| 75 | civ-4d7de72e3510.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/46c6e4a8-cd6f-411f-950d-5a133741e19c/civ-4d7de72e3510.webp | — |
-| 76 | civ-1081f1876476.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/472868ea-2f65-4500-b5de-c2a20b411688/civ-1081f1876476.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_paper_making.jpg?width=1600 |
-| 77 | civ-ce9f30025f66.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/47551640-e985-4f92-a9e4-5e5a2bb5fa3b/civ-ce9f30025f66.webp | — |
-| 78 | civ-36e56ca25a99.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/47a5021d-47a1-4b6f-b393-37c41fddcb85/civ-36e56ca25a99.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Edfu.jpg?width=1600 |
-| 79 | civ-04460e81e277.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/484f31fa-7a69-449a-a029-c0ce3142ae81/civ-04460e81e277.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sphinx_of_Giza_15.jpg?width=1600 |
-| 80 | civ-15e355d188c7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/48ad6d42-f5fc-4bbf-9ba9-77ff58fec86a/civ-15e355d188c7.webp | — |
-| 81 | civ-75165b0299b3.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/493cae4e-3572-405c-b34c-837654a40155/civ-75165b0299b3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Steam_locomotive_19th_century.jpg?width=1600 |
-| 82 | civ-9930d6bf670a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/4ae99223-2681-4a8a-ad5f-d243a3db0923/civ-9930d6bf670a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem_Dome_of_the_rock_BW_3.JPG?width=1600 |
-| 83 | civ-b5f88ff3fb45.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/4b87808e-7c71-4b42-811b-55bb7fb8c18f/civ-b5f88ff3fb45.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_front_right_side.JPG?width=1600 |
-| 84 | civ-181d469c5824.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/4bd0f1d0-23a4-4f74-9ff5-c69540e1d05a/civ-181d469c5824.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_theatre_Epidaurus.jpg?width=1600 |
-| 85 | civ-19e549386a83.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/4dd11ec3-ab86-487d-bef2-8ebaf925e44a/civ-19e549386a83.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_medical_instruments.jpg?width=1600 |
-| 86 | civ-b4438bf8faec.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/4f129a1e-d03a-42d1-a4f6-40177d08d187/civ-b4438bf8faec.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ishtar_Gate_Pergamon_Museum.jpg?width=1600 |
-| 87 | civ-0fadfd619e81.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/52a0e371-0b08-4dc6-9aa0-cceb0647b346/civ-0fadfd619e81.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sumerian_plow.jpg?width=1600 |
-| 88 | civ-1127446d8a72.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/53f13ee0-45ac-4595-a90d-4056d5a50e24/civ-1127446d8a72.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pyramid_of_Khafre%2C_south-west_corner.jpg?width=1600 |
-| 89 | civ-e4bf2ba6fe9d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/553a086a-6ddc-4338-bceb-fe69af2ee385/civ-e4bf2ba6fe9d.webp | — |
-| 90 | civ-4bffbea01edc.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/553a497d-60e3-4523-82bc-ec8a04afb733/civ-4bffbea01edc.webp | — |
-| 91 | civ-dddd1afde2a3.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/57711c85-a79c-4e48-8f53-991fbf11d239/civ-dddd1afde2a3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome%2C_Italy_-_April_2007.jpg?width=1600 |
-| 92 | civ-98e7eaec4684.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5bca2571-8bd3-45fa-9fbc-946815bf9b79/civ-98e7eaec4684.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ziggarut_of_Ur_-_M.Lubinski.jpg?width=1600 |
-| 93 | civ-9013d250e528.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5c745f57-cbef-406b-a316-e520dc7c5195/civ-9013d250e528.webp | — |
-| 94 | civ-ff06f1247fc5.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5c826816-1848-4454-a799-61e99a85a75b/civ-ff06f1247fc5.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Epic_of_Gilgamesh_tablet.jpg?width=1600 |
-| 95 | civ-94c05f55e91d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5c974ef3-0ba8-4616-8d77-4378a61d4c10/civ-94c05f55e91d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_coin_collection.jpg?width=1600 |
-| 96 | civ-b9b3c4a77c42.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5d3d63a2-4c29-47c6-94c0-262670491b47/civ-b9b3c4a77c42.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Trajan_column_detail.jpg?width=1600 |
-| 97 | civ-d0605b4eb393.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5dd8b768-915c-4bec-b1c8-21bf20423258/civ-d0605b4eb393.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Al-Khwarizmi_stamp.jpg?width=1600 |
-| 98 | civ-95d5ca16770d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5e114943-6206-461a-8e54-6d406f4642fc/civ-95d5ca16770d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_compass_ancient.jpg?width=1600 |
-| 99 | civ-98a1318ae00b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5f53eb8b-cf66-4bf5-a59f-a94606833c3f/civ-98a1318ae00b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_bridge_Alcantara.jpg?width=1600 |
-| 100 | civ-8c93e790c6c2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/5f5e6ad5-492d-4e28-a2ae-2232c605dacb/civ-8c93e790c6c2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lascar_Parthenon_-_Acropolis_(4517745356).jpg?width=1600 |
-| 101 | civ-d573f392f135.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/603bdc1f-c40a-49d6-a222-f1167f4f5a10/civ-d573f392f135.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Socrates_Louvre.jpg?width=1600 |
-| 102 | civ-2b6d5cdead0c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/61012528-e964-421b-ae86-64f1e72bf1e0/civ-2b6d5cdead0c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ibn_al-Haytham.jpg?width=1600 |
-| 103 | civ-132858fe29fa.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/611b9033-5a8a-42ef-8dfa-d6bda4bdc193/civ-132858fe29fa.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Canopic_jars.jpg?width=1600 |
-| 104 | civ-a9ef92a7dc66.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/61346f69-c00a-4a89-b76f-d6a824365606/civ-a9ef92a7dc66.webp | — |
-| 105 | civ-184e4dc4ccaf.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6196e5c6-33bb-4596-b2f1-e09680ed28b1/civ-184e4dc4ccaf.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Power_loom.jpg?width=1600 |
-| 106 | civ-a582bf66fac8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6316490f-7ab8-41b9-896a-cff8ce6ed948/civ-a582bf66fac8.webp | — |
-| 107 | civ-2a91f2f09456.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/633e4a0d-28ba-45c6-9650-accb21375be9/civ-2a91f2f09456.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lion_of_Babylon.jpg?width=1600 |
-| 108 | civ-2482f6080e4f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/63713125-b58d-4f13-a37d-921e8f186bee/civ-2482f6080e4f.webp | — |
-| 109 | civ-642e60dac705.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/639eeb20-72d6-472a-92a8-3ab77888ee08/civ-642e60dac705.webp | — |
-| 110 | civ-36e091f27d2a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6811f576-8281-453e-bc38-528fed1485ca/civ-36e091f27d2a.webp | — |
-| 111 | civ-b06e2a330f97.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/692fcf55-8690-4dbd-858d-94c325af75ba/civ-b06e2a330f97.webp | https://commons.wikimedia.org/wiki/Special:FilePath/IronBridge2.JPG?width=1600 |
-| 112 | civ-cff506d6e429.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6a2f0d9f-a1c1-49f2-93ac-0841505d8240/civ-cff506d6e429.webp | — |
-| 113 | civ-bc44a5ca5c29.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6a3942f5-0c9e-48b3-af7d-7de570911214/civ-bc44a5ca5c29.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_printing_woodblock.jpg?width=1600 |
-| 114 | civ-8ebaa302ef1b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6b8d6d66-dbe8-480a-ad2a-0b6f81f9aa0f/civ-8ebaa302ef1b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum-exterior-2007.JPG?width=1600 |
-| 115 | civ-b4acca4c37d5.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/6cf38995-f1fc-4340-a1c8-c2cfebf51070/civ-b4acca4c37d5.webp | — |
-| 116 | civ-d2fb1cb7f80c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/721d95b2-eba8-4690-a13b-2e5ca3f16711/civ-d2fb1cb7f80c.webp | — |
-| 117 | civ-18e950fe25fb.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/72e89a31-9e63-4ce3-92af-10c0ed11facc/civ-18e950fe25fb.webp | — |
-| 118 | civ-9b21758d725c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7352416c-5168-4c48-a001-458d92fbc77b/civ-9b21758d725c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/ShanhaiguanGreatWall.jpg?width=1600 |
-| 119 | civ-bdcd4f0f1993.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7542c989-5f96-46d7-a0e1-44c128d33767/civ-bdcd4f0f1993.webp | — |
-| 120 | civ-9cd57bb45a5a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/75f2db09-5635-49ab-873e-cedd0d6c9157/civ-9cd57bb45a5a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Nebuchadnezzar_Babylon_brick.jpg?width=1600 |
-| 121 | civ-1e7c3b0c4275.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/766b1e6e-e3c0-45a8-992c-6afa76d9d0c9/civ-1e7c3b0c4275.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_porcelain.jpg?width=1600 |
-| 122 | civ-11216c7d7995.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/76a372a9-18bf-402f-9f43-e6bdc498547c/civ-11216c7d7995.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_aqueduct_Segovia.jpg?width=1600 |
-| 123 | indus-1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/76ca1e15-7f8f-4cc5-9d23-b32848cd7753/indus-1.webp | — |
-| 124 | civ-5638b0a70a9c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7728b153-ee9b-42a9-aca6-d6253254171d/civ-5638b0a70a9c.webp | — |
-| 125 | civ-b4431ad0fa6d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/773759c1-5d51-47ca-9d87-f043763fd75c/civ-b4431ad0fa6d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Old_Cairo_Khan_el_Khalili.jpg?width=1600 |
-| 126 | civ-451633d1ae33.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/787f8435-7a7d-4c6d-b5fc-2131f02d395c/civ-451633d1ae33.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pont_du_Gard.jpg?width=1600 |
-| 127 | civ-9951eb6f3d0e.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7c39aa9d-8a08-4fe1-a00e-d39fa15bf801/civ-9951eb6f3d0e.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Battle_of_Issus_mosaic.jpg?width=1600 |
-| 128 | civ-ad6571a727bb.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7d4928c5-9984-462e-aafc-5f327224ab96/civ-ad6571a727bb.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_Interior%2C_Rome%2C_Italy_(Ank_Kumar%2C_Infosys)_01.jpg?width=1600 |
-| 129 | civ-3329ad43ce7c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7d4d166d-e22f-4bd9-8f9d-bb47febfa99d/civ-3329ad43ce7c.webp | — |
-| 130 | civ-feb984b67400.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/7f908700-2558-4723-b974-8a71b9561257/civ-feb984b67400.webp | — |
-| 131 | civ-6b367eab6fe7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8001fe8c-2fed-4a31-9863-56a222c3a525/civ-6b367eab6fe7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Upper_Furnace_Pool_-_geograph.org.uk_-_571108.jpg?width=1600 |
-| 132 | civ-33d89119694a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/80069b42-59b0-42bd-be57-40969b1dbfe7/civ-33d89119694a.webp | — |
-| 133 | civ-515bb8cb71c0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/80632a8c-a4e0-4d2b-9c5e-0fd57181a2c4/civ-515bb8cb71c0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_Rock%2C_Temple_Mount%2C_Jerusalem.jpg?width=1600 |
-| 134 | civ-4dd5960e9698.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/807adbe6-0ddd-41bd-b032-0f8e497448c6/civ-4dd5960e9698.webp | — |
-| 135 | civ-b07878789180.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/810cec45-1614-4406-9fe1-08536688529e/civ-b07878789180.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_wall_-_by_Hao_Wei.jpg?width=1600 |
-| 136 | civ-aad4b7f17cc6.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/81159789-0c3d-4258-90f5-da8d9617e11b/civ-aad4b7f17cc6.webp | — |
-| 137 | civ-d0c2aba4445b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/815bb2a4-8124-42b5-ab31-20afdeb6ab38/civ-d0c2aba4445b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Plato_Silanion_Musei_Capitolini.jpg?width=1600 |
-| 138 | civ-a72129a65fa1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/81999aea-ab8e-4873-ab7f-01f58f800d05/civ-a72129a65fa1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Twelve_Tables_Roman_law.jpg?width=1600 |
-| 139 | civ-37be85a0781b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/82ec2dca-a2c5-4e9a-bf17-2cfd3a7a8e44/civ-37be85a0781b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Simbel_temple.jpg?width=1600 |
-| 140 | civ-e1842ff0108c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/83e854b7-def4-4d69-ba66-85afa974bd96/civ-e1842ff0108c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sumerian_cuneiform_tablet.jpg?width=1600 |
-| 141 | civ-e5a99f5bddbe.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/84375cd6-e7f4-49a1-ae75-5192fadca048/civ-e5a99f5bddbe.webp | — |
-| 142 | civ-3dc2c8fe841f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/846431d8-1dd6-47c1-b6e0-5560b6b71f61/civ-3dc2c8fe841f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_aureus_coin.jpg?width=1600 |
-| 143 | civ-cb875707f220.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/86f31efa-5a4b-49f8-ba88-76ce3d6f673f/civ-cb875707f220.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_gold_dinar.jpg?width=1600 |
-| 144 | civ-6a2c3be50373.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/875f9c17-af93-496f-8602-cef2e3b3ab6f/civ-6a2c3be50373.webp | — |
-| 145 | civ-c94d18e90a26.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8770a272-ccda-432d-96cc-e603c716fc0d/civ-c94d18e90a26.webp | — |
-| 146 | civ-d89bd7788c54.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8a063b90-de4e-4177-851c-76337c6c36a1/civ-d89bd7788c54.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Venus_de_Milo_Louvre.jpg?width=1600 |
-| 147 | civ-3302eaed7116.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8a8b2c2a-293c-4d6c-be63-8854558f14fc/civ-3302eaed7116.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Spinning_jenny.jpg?width=1600 |
-| 148 | civ-e29a33da94ac.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8abbde54-97d0-4f64-93ff-7b482457cdf8/civ-e29a33da94ac.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Newcomen_steam_engine_diagram.png?width=1600 |
-| 149 | civ-fcb1758990fb.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8bbe56fc-98c3-4a8d-9ad5-8accbae37e14/civ-fcb1758990fb.webp | — |
-| 150 | civ-369ea9c0a724.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8cccbbdc-8ce5-4e90-a8c9-f7aff5936d31/civ-369ea9c0a724.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greatwall_large.jpg?width=1600 |
-| 151 | civ-382488b99305.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8dd905e7-a212-4d81-9d60-38e6b9c14233/civ-382488b99305.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Liverpool_and_Manchester_Railway_opening.jpg?width=1600 |
-| 152 | civ-2ba5a0fec359.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/8ee25bc0-2924-47b3-bbd5-27a3ad704844/civ-2ba5a0fec359.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Senet_(board_game).jpg?width=1600 |
-| 153 | civ-e28c6b2dd191.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9035e5fc-e7ae-46ce-8910-0478bbceb449/civ-e28c6b2dd191.webp | — |
-| 154 | civ-9f25775c5578.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/90ecc25b-00e5-46d2-8f61-470d8349eeed/civ-9f25775c5578.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Code_of_Hammurabi_Louvre.jpg?width=1600 |
-| 155 | civ-decb513484c2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/939092e3-dc68-4a91-a001-c27065e33c1a/civ-decb513484c2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Iron_Bridge.JPG?width=1600 |
-| 156 | civ-6ea1cedea0e2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/93c20ad8-0817-48f3-ad09-1aba410aefe6/civ-6ea1cedea0e2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_-_facade_ouest.jpg?width=1600 |
-| 157 | civ-9735b6123345.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/94bd6445-2e7e-4377-8795-e4d585efa48c/civ-9735b6123345.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_silver_dirham.jpg?width=1600 |
-| 158 | inca-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/95e17ebb-c27b-4205-9de1-14b2117958f3/inca-0.webp | — |
-| 159 | civ-7f6e258178e2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/98f1f72f-5846-4f55-82c8-7b33bbf77aeb/civ-7f6e258178e2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_close.JPG?width=1600 |
-| 160 | civ-b8ab72111547.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/99135f65-73ab-455c-bcd3-e2172863e743/civ-b8ab72111547.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ironbridge003.JPG?width=1600 |
-| 161 | civ-c37f973773bd.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9963378d-fd64-43f7-a127-04045da23e18/civ-c37f973773bd.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ur-Nassiriyah.jpg?width=1600 |
-| 162 | civ-a1245d296946.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9af89eee-314a-42df-8d8c-a70b3fb16f5e/civ-a1245d296946.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Assyrian_relief_lion_hunt.jpg?width=1600 |
-| 163 | civ-02f76f2d6307.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9c43c4cb-f6c0-4b47-8cb6-a1ebabf02d82/civ-02f76f2d6307.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mogao_caves_murals.jpg?width=1600 |
-| 164 | civ-40ddca84ba34.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9d92cd74-78f2-42b4-8388-ba2b8997d691/civ-40ddca84ba34.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_astrolabe.jpg?width=1600 |
-| 165 | civ-23266fe49692.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/9f8d508d-cb83-43f0-8dae-e3ff35f28fcc/civ-23266fe49692.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg?width=1600 |
-| 166 | civ-96f73647f0dc.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a1f1206e-e2f7-4530-922a-dc60682228b8/civ-96f73647f0dc.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Richard_Arkwright_Cromford_Mill.jpg?width=1600 |
-| 167 | civ-b5d63f775ef7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a4d07904-1ee3-4612-8292-83d6e48be3d4/civ-b5d63f775ef7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pnyx_Athens.jpg?width=1600 |
-| 168 | civ-ebb843b18c11.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a6773bce-522d-4d1e-9593-321a36880c4b/civ-ebb843b18c11.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Athens_-_Acropolis_from_Theseion.jpg?width=1600 |
-| 169 | civ-93a0afc616fe.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a83c1405-3cdf-40ff-b3f1-34d60fed2e84/civ-93a0afc616fe.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Rosetta_Stone.JPG?width=1600 |
-| 170 | civ-121c03a78e20.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a9dd4b0d-3156-410d-bd7b-d76bda89c338/civ-121c03a78e20.webp | — |
-| 171 | civ-3dc457bfad5c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/a9e5f9f0-8c75-47c0-9965-88306cd20b49/civ-3dc457bfad5c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Wall_of_China_may_2007.JPG?width=1600 |
-| 172 | civ-107fbe30471b.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ab89dca2-e0d5-445d-bef2-a65d5c90ae15/civ-107fbe30471b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_pottery.jpg?width=1600 |
-| 173 | civ-10ea98ec5a7d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/aef66694-9f8c-434d-9458-fb346ff64996/civ-10ea98ec5a7d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SenetGameboard1-ROM.png?width=1600 |
-| 174 | civ-4ce0df9be365.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/afee4a7a-98d7-4ebc-8245-1f1233a38123/civ-4ce0df9be365.webp | — |
-| 175 | civ-a868733cb0a3.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b0454ed7-4306-4d60-bdd0-da63ecd09533/civ-a868733cb0a3.webp | — |
-| 176 | civ-a4b14f1e0577.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b04cdbd5-6c8a-461b-8c66-db9f857e4e80/civ-a4b14f1e0577.webp | — |
-| 177 | civ-94b871769af4.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b3e1e15c-cef2-4b1e-b900-2a8bf54e98dc/civ-94b871769af4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Stephenson_Rocket.jpg?width=1600 |
-| 178 | civ-0999afb5db1c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b528c879-f42d-4ae2-840d-c2bf73cd9ece/civ-0999afb5db1c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_legion_reenactment.jpg?width=1600 |
-| 179 | civ-31ee8210f4a0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b5744598-f0db-4ada-a838-a803d5e22ba2/civ-31ee8210f4a0.webp | — |
-| 180 | civ-450e25d510a8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b74b647f-8641-46ea-9a25-2685e46a3e32/civ-450e25d510a8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_Damascus.jpg?width=1600 |
-| 181 | civ-bcb6df5ebb37.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b7795a6b-46e1-40d5-b3ae-da3dc3ccd968/civ-bcb6df5ebb37.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramids_Giza_07.jpg?width=1600 |
-| 182 | civ-8a7407e2faac.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/b842fe62-68a9-4797-a9b8-87c5c491a557/civ-8a7407e2faac.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_oracle_bone_script.jpg?width=1600 |
-| 183 | civ-661a019b20f7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ba2b4770-100a-43b5-b952-910c5e1d7c39/civ-661a019b20f7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem_Dome_of_the_rock_BW_14.JPG?width=1600 |
-| 184 | civ-3809c1422658.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ba575b6e-11fb-46d8-8a9e-51eac6e40791/civ-3809c1422658.webp | — |
-| 185 | civ-643582ea92da.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ba9293b1-f913-4dfc-b122-fc7d6c5b431c/civ-643582ea92da.webp | — |
-| 186 | civ-8cb6bb12d75a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/bb346afd-4748-4ad2-931c-24238275a028/civ-8cb6bb12d75a.webp | — |
-| 187 | civ-b210cc041b92.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/bbe2c78d-42d1-416b-b25e-ea701edf60f6/civ-b210cc041b92.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Victorian_factory_interior.jpg?width=1600 |
-| 188 | civ-e6cd504e97be.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/bd5f837b-6722-4173-846d-c36fc64a00ee/civ-e6cd504e97be.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_the_Rock%2C_Facade_(2008)_04.jpg?width=1600 |
-| 189 | civ-9ed1292d959d.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/beb42951-17aa-43ae-beb5-67f205e00d3b/civ-9ed1292d959d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Rome_Colosseum_interior.jpg?width=1600 |
-| 190 | japan-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c1371bd5-28c7-4269-bead-c5bcb4563075/japan-0.webp | — |
-| 191 | civ-62f5e5d059c9.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c238f5c7-48a9-4394-84cb-0a2d4ba850bf/civ-62f5e5d059c9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg?width=1600 |
-| 192 | civ-daee6ed3ba0a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c2a65516-f09e-40f9-84d5-072e4291543f/civ-daee6ed3ba0a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_exterior%2C_July_2011.jpg?width=1600 |
-| 193 | civ-e4452517366a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c47c60b9-be15-4de4-9e13-81e7e1970a26/civ-e4452517366a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/A_long_stretch_of_the_Great_Wall.jpg?width=1600 |
-| 194 | civ-2af7854eb59a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c8ac8a41-7481-4267-bbb3-a8569f99accf/civ-2af7854eb59a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_Senate_Curia_Julia.jpg?width=1600 |
-| 195 | civ-7c5630be86f2.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/c99b5e5e-ded3-414a-b6f2-d82cea803d0b/civ-7c5630be86f2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Babylon_reconstruction.jpg?width=1600 |
-| 196 | civ-d7a155ddd071.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ca173084-820f-444f-981d-885340dae679/civ-d7a155ddd071.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Industrial_steam_engine_museum.jpg?width=1600 |
-| 197 | aztec-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ca311fee-b7b5-4bc5-8eb4-4778f4d22751/aztec-0.webp | — |
-| 198 | civ-0c1e5403a88f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ca96aee0-c4b7-438a-918d-8f78f7340a24/civ-0c1e5403a88f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SPQR_Roman_inscription.jpg?width=1600 |
-| 199 | civ-ee3090c47af1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/cde86605-127f-4c09-91eb-b352e72bfb81/civ-ee3090c47af1.webp | — |
-| 200 | civ-4297319a6306.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/cfbac4ca-5b01-4c45-844f-c5c4dea45ec0/civ-4297319a6306.webp | — |
-| 201 | civ-f80dac36a593.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/cff6af41-ca9a-4ace-98d7-4f3a6000b8f6/civ-f80dac36a593.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Giza_pyramids_and_Khufu_boat_pit.jpg?width=1600 |
-| 202 | civ-5972ee4034e8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d0b68f85-879c-4102-985d-c4fdcf7e1ec3/civ-5972ee4034e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Watt_steam_engine.jpg?width=1600 |
-| 203 | civ-e3340728c536.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d0e0461d-66d2-4ce4-8d0c-680d5e4588c4/civ-e3340728c536.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_XL.jpg?width=1600 |
-| 204 | civ-e2a9b1a11e5a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d12c8682-0b0b-4cee-9e3c-ef5b29098dea/civ-e2a9b1a11e5a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_Forum_panorama.jpg?width=1600 |
-| 205 | civ-e311f59a2368.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d1ecc5ab-539d-4828-964a-fe0ac4a4621a/civ-e311f59a2368.webp | — |
-| 206 | civ-7937293cbff1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d240edfd-c9e9-4748-b993-1a7cb1f2e365/civ-7937293cbff1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_helmet_Corinthian.jpg?width=1600 |
-| 207 | civ-555a72d4b77a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d4ee6372-14cf-4174-b16c-14e1ad53d72e/civ-555a72d4b77a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_black_figure_pottery.jpg?width=1600 |
-| 208 | civ-1388f739d8d7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/d6e409c9-31ea-43d3-9f90-937ad2fb5bc1/civ-1388f739d8d7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/South_West_Prospect_of_Coalbrook_Dale.jpg?width=1600 |
-| 209 | civ-c2d00116aa2c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/dac67e3d-1f01-4744-a995-41d89a04a176/civ-c2d00116aa2c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Edwin_Smith_Papyrus.jpg?width=1600 |
-| 210 | civ-25ee6360a47f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/dc243d48-b72b-4175-b37d-242ba0899dcd/civ-25ee6360a47f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Iron_Bridge._-_geograph.org.uk_-_424235.jpg?width=1600 |
-| 211 | civ-d0c3c71ee7d8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/dcffd2cf-594e-435b-ac4f-22e79d6d42ce/civ-d0c3c71ee7d8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Islamic_bazaar.jpg?width=1600 |
-| 212 | civ-0481664cbc8c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/dde7c0a8-ad99-4bcb-ab76-1643cf66c064/civ-0481664cbc8c.webp | — |
-| 213 | civ-2030acdf5766.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/de73acf9-adb1-41ef-83b3-0bca1e81b0b9/civ-2030acdf5766.webp | — |
-| 214 | civ-402336a6b90c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/defc6c82-cf6b-45de-b651-93d158c5bb1d/civ-402336a6b90c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_philosopher_mosaic.jpg?width=1600 |
-| 215 | civ-f9a3fb31af02.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e164f532-b5da-4e57-8c4e-c25193bec9a6/civ-f9a3fb31af02.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_courtyard_house.jpg?width=1600 |
-| 216 | indus-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e215c03a-c014-4d12-8c53-9ed47ad56742/indus-0.webp | — |
-| 217 | civ-04ea0184abb1.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e50cb863-995a-41e5-8c98-979e13662222/civ-04ea0184abb1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Wall_of_China_July_2006.JPG?width=1600 |
-| 218 | civ-3b78218c9d25.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e5c71144-acf2-4f49-8952-d116a513fabe/civ-3b78218c9d25.webp | — |
-| 219 | maya-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e60c64b4-9258-4fbe-b6af-09d7f147546f/maya-0.webp | — |
-| 220 | civ-7e2fee89a275.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/e77fe139-2d2c-479b-a850-406d8b279513/civ-7e2fee89a275.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Luxor_Temple_Ramesseum.jpg?width=1600 |
-| 221 | civ-0ad20e100d86.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/eaca0613-6559-4889-a766-d0a3c0499b18/civ-0ad20e100d86.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_from_side.JPG?width=1600 |
-| 222 | civ-c765204de419.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ead68141-d508-483f-80ff-d18ca3e65561/civ-c765204de419.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Silk_Road_map.png?width=1600 |
-| 223 | civ-23b2356e2509.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/eaf7e65c-070f-4f4e-bb31-b1767b633dd8/civ-23b2356e2509.webp | — |
-| 224 | khmer-0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ed89a669-413b-4ae2-99b0-ac8b86f355c9/khmer-0.webp | — |
-| 225 | civ-0447343a6279.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ef81b819-1e1d-4019-a50c-7ba30a839035/civ-0447343a6279.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_trireme_reconstruction.jpg?width=1600 |
-| 226 | civ-dda02015910a.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/ef9b7f41-372c-4496-b03b-367a260c2e47/civ-dda02015910a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyrus_Ebers.png?width=1600 |
-| 227 | civ-8c11424a65b5.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f08ec8b7-5284-452f-8b00-9836bde3e6f4/civ-8c11424a65b5.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_gunpowder_historical.jpg?width=1600 |
-| 228 | civ-1d72d66053e8.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f0d05532-3b68-457e-acfa-635c5e1e5405/civ-1d72d66053e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Gizeh_Cheops_BW_1.jpg?width=1600 |
-| 229 | civ-8172af9bc46c.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f1bf384f-8dfc-4ae9-a731-3fbbf933e709/civ-8172af9bc46c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_mummy.jpg?width=1600 |
-| 230 | civ-eab3f6609c02.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f29b5af7-751b-471d-ac07-ec2d327c3db2/civ-eab3f6609c02.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Tutankhamun_Mask.jpg?width=1600 |
-| 231 | civ-8a6a0a92da52.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f635abf3-e1bb-4f15-91c1-cfa6c8a45ec1/civ-8a6a0a92da52.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ashurbanipal_lion_hunt_relief.jpg?width=1600 |
-| 232 | civ-3dbf0befd729.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f6ab8f1b-f61e-4090-8706-27ca85c84696/civ-3dbf0befd729.webp | https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Wisdom_Baghdad.jpg?width=1600 |
-| 233 | civ-2506df74f047.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/f753a3ea-1734-4eab-85d3-a2713cfce74f/civ-2506df74f047.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Damascus_old_souk.jpg?width=1600 |
-| 234 | civ-a2eb8632e527.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fbc59bb9-df7a-4da1-a879-1a99855bb563/civ-a2eb8632e527.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Acropolis_Athens_in_2004.jpg?width=1600 |
-| 235 | civ-157d2f432df0.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fc4c120c-3221-4948-bdef-197ca50a81f1/civ-157d2f432df0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Senet_game_board.jpg?width=1600 |
-| 236 | civ-1185bb82a7aa.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fcc05133-d8be-4970-8139-532c80122064/civ-1185bb82a7aa.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mesopotamian_irrigation_canal.jpg?width=1600 |
-| 237 | civ-5c3f0b4af5d7.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fcd3d558-fb11-4471-b073-710f9cd94c32/civ-5c3f0b4af5d7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_paper_money_Song_dynasty.jpg?width=1600 |
-| 238 | civ-50a07a1af414.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fdf3b654-2dcb-45ac-9989-a78e28d6cf27/civ-50a07a1af414.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Book_of_the_Dead_of_Hunefer.jpg?width=1600 |
-| 239 | civ-36188641444f.webp | https://project-story-gatherer.lovable.app/__l5e/assets-v1/fe9c4d9e-80c2-430c-ab54-b87a79fd3186/civ-36188641444f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Ziggurat_of_Ur.JPG?width=1600 |
+## استضافة ذاتية (اختياري)
 
-المجموع: 239 صورة.
+لو حابب تستضيف الصور بنفسك بدل كومنز: حمّل كل صورة من رابط ويكيميديا اللي في الجدول، واحفظها بنفس الاسم الموجود في العمود الأول داخل `public/images/`، وبعدين بدّل قيم `IMG_MAP` في `portal.html` لمسارات محلية (مثلاً `/images/<اسم الملف>`).
+
+| # | اسم الملف | ويكيميديا |
+|---|---|---|
+| 1 | civ-668a74c58b83.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Terracotta_Army_Pit_1.jpg?width=1024 |
+| 2 | civ-00e00bb9640c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SenetGameboard2-ROM.png?width=1024 |
+| 3 | civ-39299770a9e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal_(Edited).jpeg?width=1024 |
+| 4 | civ-cf95e08fa983.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Baghdad_historical_map.jpg?width=1024 |
+| 5 | civ-0b57a04cf998.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_road_Pompeii.jpg?width=1024 |
+| 6 | civ-e9165ee83ea9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Hagia_Sophia_Mars_2013.jpg?width=1024 |
+| 7 | civ-05720b8026a4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Aristotle_Altemps_Inv8575.jpg?width=1024 |
+| 8 | civ-604c7c3c8397.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Terracotta_Warriors_Xian.jpg?width=1024 |
+| 9 | civ-3ce00e20a8a9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_bamboo_book.jpg?width=1024 |
+| 10 | civ-be394067b384.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lascar_The_Great_Wall_of_China_(4478059680).jpg?width=1024 |
+| 11 | civ-76a1e53e3b6a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Nineveh_city_wall.jpg?width=1024 |
+| 12 | civ-327b3b25def2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_farming.jpg?width=1024 |
+| 13 | civ-b18dd028143b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_calligraphy_scroll.jpg?width=1024 |
+| 14 | civ-f16bbd9b4e07.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roma-colosseo01.jpg?width=1024 |
+| 15 | civ-a1c7db445801.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Ur_city_ruins.jpg?width=1024 |
+| 16 | civ-8e3e9932b5ff.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lamassu_Louvre.jpg?width=1024 |
+| 17 | civ-b0462c62ba66.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_denarius_coin.jpg?width=1024 |
+| 18 | civ-bbc6fe6d3794.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Agora_Athens.jpg?width=1024 |
+| 19 | civ-c1bb2a3f0e81.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Kheops-Pyramid.jpg?width=1024 |
+| 20 | civ-94eead35f602.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_hieroglyphics.jpg?width=1024 |
+| 21 | civ-5bd7c92d1c41.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg?width=1024 |
+| 22 | civ-b440350873b3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_sestertius_coin.jpg?width=1024 |
+| 23 | civ-88d0dd83be34.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyrus_Ani.jpg?width=1024 |
+| 24 | civ-b221482e6f42.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Karnak_Temple_Hypostyle_Hall.jpg?width=1024 |
+| 25 | civ-52c14976733a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Boulton_and_Watt_engine.jpg?width=1024 |
+| 26 | civ-7cf7255363b7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ostrakon_Themistocles.jpg?width=1024 |
+| 27 | civ-740a0db2983f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ur-Ziggurat_Stairs.JPG?width=1024 |
+| 28 | civ-4dd89351f539.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_from_Palatine_(5727946936).jpg?width=1024 |
+| 29 | civ-ba650c51912f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Cylinder_seal_Mesopotamia.jpg?width=1024 |
+| 30 | civ-31f62dfc2ceb.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_silk_fabric_antique.jpg?width=1024 |
+| 31 | civ-761029ab5404.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyros_Ebers_(1875)%2C_Georg_Ebers_Wellcome_L0016579.jpg?width=1024 |
+| 32 | civ-907e588f22be.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_night_view.jpg?width=1024 |
+| 33 | civ-fcd0c9435168.webp | https://commons.wikimedia.org/wiki/Special:FilePath/20090624_Acropolis_Parthenon_Athens_Koukaki_panoramic_view.jpg?width=1024 |
+| 34 | civ-9af1b4264c48.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_gladius_sword.jpg?width=1024 |
+| 35 | civ-5ec32f688cee.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Coalbrookdale_by_Night.jpg?width=1024 |
+| 36 | civ-518ef7ef8db1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_hoplite.jpg?width=1024 |
+| 37 | civ-4c7b4d97f175.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mesopotamian_cylinder_seal.jpg?width=1024 |
+| 38 | civ-a4e204564017.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_jewelry.jpg?width=1024 |
+| 39 | civ-6d1b3f9ab790.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Cotton_mill_interior.jpg?width=1024 |
+| 40 | civ-610bff7f755f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/All_Gizah_Pyramids.jpg?width=1024 |
+| 41 | civ-3fb7ab3016e7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_tools.jpg?width=1024 |
+| 42 | civ-6c24a995ef41.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Iron_Bridge_(12646025895).jpg?width=1024 |
+| 43 | civ-743fc93167cf.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chemin_de_ronde_muraille_long.JPG?width=1024 |
+| 44 | civ-985caccbd2e0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Industrial_Revolution_factory_workers.jpg?width=1024 |
+| 45 | civ-ee8048ed05d4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egypt-12B-055_(2217509598).jpg?width=1024 |
+| 46 | civ-5168dd15465f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_lorica_segmentata.jpg?width=1024 |
+| 47 | civ-e957300fe7d8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_crossbow_ancient.jpg?width=1024 |
+| 48 | civ-4b4ff9e75ebd.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Mosque_of_Cordoba.jpg?width=1024 |
+| 49 | civ-1081f1876476.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_paper_making.jpg?width=1024 |
+| 50 | civ-36e56ca25a99.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Edfu.jpg?width=1024 |
+| 51 | civ-04460e81e277.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sphinx_of_Giza_15.jpg?width=1024 |
+| 52 | civ-75165b0299b3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Steam_locomotive_19th_century.jpg?width=1024 |
+| 53 | civ-9930d6bf670a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem_Dome_of_the_rock_BW_3.JPG?width=1024 |
+| 54 | civ-b5f88ff3fb45.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_front_right_side.JPG?width=1024 |
+| 55 | civ-181d469c5824.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_theatre_Epidaurus.jpg?width=1024 |
+| 56 | civ-19e549386a83.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Egyptian_medical_instruments.jpg?width=1024 |
+| 57 | civ-b4438bf8faec.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ishtar_Gate_Pergamon_Museum.jpg?width=1024 |
+| 58 | civ-0fadfd619e81.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sumerian_plow.jpg?width=1024 |
+| 59 | civ-1127446d8a72.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pyramid_of_Khafre%2C_south-west_corner.jpg?width=1024 |
+| 60 | civ-dddd1afde2a3.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome%2C_Italy_-_April_2007.jpg?width=1024 |
+| 61 | civ-98e7eaec4684.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ziggarut_of_Ur_-_M.Lubinski.jpg?width=1024 |
+| 62 | civ-ff06f1247fc5.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Epic_of_Gilgamesh_tablet.jpg?width=1024 |
+| 63 | civ-94c05f55e91d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_coin_collection.jpg?width=1024 |
+| 64 | civ-b9b3c4a77c42.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Trajan_column_detail.jpg?width=1024 |
+| 65 | civ-d0605b4eb393.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Al-Khwarizmi_stamp.jpg?width=1024 |
+| 66 | civ-95d5ca16770d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_compass_ancient.jpg?width=1024 |
+| 67 | civ-98a1318ae00b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_bridge_Alcantara.jpg?width=1024 |
+| 68 | civ-8c93e790c6c2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lascar_Parthenon_-_Acropolis_(4517745356).jpg?width=1024 |
+| 69 | civ-d573f392f135.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Socrates_Louvre.jpg?width=1024 |
+| 70 | civ-2b6d5cdead0c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ibn_al-Haytham.jpg?width=1024 |
+| 71 | civ-132858fe29fa.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Canopic_jars.jpg?width=1024 |
+| 72 | civ-184e4dc4ccaf.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Power_loom.jpg?width=1024 |
+| 73 | civ-2a91f2f09456.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Lion_of_Babylon.jpg?width=1024 |
+| 74 | civ-b06e2a330f97.webp | https://commons.wikimedia.org/wiki/Special:FilePath/IronBridge2.JPG?width=1024 |
+| 75 | civ-bc44a5ca5c29.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_printing_woodblock.jpg?width=1024 |
+| 76 | civ-8ebaa302ef1b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum-exterior-2007.JPG?width=1024 |
+| 77 | civ-9b21758d725c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/ShanhaiguanGreatWall.jpg?width=1024 |
+| 78 | civ-9cd57bb45a5a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Nebuchadnezzar_Babylon_brick.jpg?width=1024 |
+| 79 | civ-1e7c3b0c4275.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Chinese_porcelain.jpg?width=1024 |
+| 80 | civ-11216c7d7995.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_aqueduct_Segovia.jpg?width=1024 |
+| 81 | civ-b4431ad0fa6d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Old_Cairo_Khan_el_Khalili.jpg?width=1024 |
+| 82 | civ-451633d1ae33.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pont_du_Gard.jpg?width=1024 |
+| 83 | civ-9951eb6f3d0e.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Battle_of_Issus_mosaic.jpg?width=1024 |
+| 84 | civ-ad6571a727bb.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_Interior%2C_Rome%2C_Italy_(Ank_Kumar%2C_Infosys)_01.jpg?width=1024 |
+| 85 | civ-6b367eab6fe7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Upper_Furnace_Pool_-_geograph.org.uk_-_571108.jpg?width=1024 |
+| 86 | civ-515bb8cb71c0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_Rock%2C_Temple_Mount%2C_Jerusalem.jpg?width=1024 |
+| 87 | civ-b07878789180.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_wall_-_by_Hao_Wei.jpg?width=1024 |
+| 88 | civ-d0c2aba4445b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Plato_Silanion_Musei_Capitolini.jpg?width=1024 |
+| 89 | civ-a72129a65fa1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Twelve_Tables_Roman_law.jpg?width=1024 |
+| 90 | civ-37be85a0781b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Simbel_temple.jpg?width=1024 |
+| 91 | civ-e1842ff0108c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Sumerian_cuneiform_tablet.jpg?width=1024 |
+| 92 | civ-3dc2c8fe841f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_aureus_coin.jpg?width=1024 |
+| 93 | civ-cb875707f220.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_gold_dinar.jpg?width=1024 |
+| 94 | civ-d89bd7788c54.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Venus_de_Milo_Louvre.jpg?width=1024 |
+| 95 | civ-3302eaed7116.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Spinning_jenny.jpg?width=1024 |
+| 96 | civ-e29a33da94ac.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Newcomen_steam_engine_diagram.png?width=1024 |
+| 97 | civ-369ea9c0a724.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greatwall_large.jpg?width=1024 |
+| 98 | civ-382488b99305.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Liverpool_and_Manchester_Railway_opening.jpg?width=1024 |
+| 99 | civ-2ba5a0fec359.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Senet_(board_game).jpg?width=1024 |
+| 100 | civ-9f25775c5578.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Code_of_Hammurabi_Louvre.jpg?width=1024 |
+| 101 | civ-decb513484c2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Iron_Bridge.JPG?width=1024 |
+| 102 | civ-6ea1cedea0e2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_-_facade_ouest.jpg?width=1024 |
+| 103 | civ-9735b6123345.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_silver_dirham.jpg?width=1024 |
+| 104 | civ-7f6e258178e2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_close.JPG?width=1024 |
+| 105 | civ-b8ab72111547.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ironbridge003.JPG?width=1024 |
+| 106 | civ-c37f973773bd.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ur-Nassiriyah.jpg?width=1024 |
+| 107 | civ-a1245d296946.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Assyrian_relief_lion_hunt.jpg?width=1024 |
+| 108 | civ-02f76f2d6307.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mogao_caves_murals.jpg?width=1024 |
+| 109 | civ-40ddca84ba34.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_astrolabe.jpg?width=1024 |
+| 110 | civ-23266fe49692.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg?width=1024 |
+| 111 | civ-96f73647f0dc.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Richard_Arkwright_Cromford_Mill.jpg?width=1024 |
+| 112 | civ-b5d63f775ef7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Pnyx_Athens.jpg?width=1024 |
+| 113 | civ-ebb843b18c11.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Athens_-_Acropolis_from_Theseion.jpg?width=1024 |
+| 114 | civ-93a0afc616fe.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Rosetta_Stone.JPG?width=1024 |
+| 115 | civ-3dc457bfad5c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Wall_of_China_may_2007.JPG?width=1024 |
+| 116 | civ-107fbe30471b.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_pottery.jpg?width=1024 |
+| 117 | civ-10ea98ec5a7d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SenetGameboard1-ROM.png?width=1024 |
+| 118 | civ-94b871769af4.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Stephenson_Rocket.jpg?width=1024 |
+| 119 | civ-0999afb5db1c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_legion_reenactment.jpg?width=1024 |
+| 120 | civ-450e25d510a8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque_Damascus.jpg?width=1024 |
+| 121 | civ-bcb6df5ebb37.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramids_Giza_07.jpg?width=1024 |
+| 122 | civ-8a7407e2faac.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_oracle_bone_script.jpg?width=1024 |
+| 123 | civ-661a019b20f7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem_Dome_of_the_rock_BW_14.JPG?width=1024 |
+| 124 | civ-b210cc041b92.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Victorian_factory_interior.jpg?width=1024 |
+| 125 | civ-e6cd504e97be.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_the_Rock%2C_Facade_(2008)_04.jpg?width=1024 |
+| 126 | civ-9ed1292d959d.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Rome_Colosseum_interior.jpg?width=1024 |
+| 127 | civ-62f5e5d059c9.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg?width=1024 |
+| 128 | civ-daee6ed3ba0a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_exterior%2C_July_2011.jpg?width=1024 |
+| 129 | civ-e4452517366a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/A_long_stretch_of_the_Great_Wall.jpg?width=1024 |
+| 130 | civ-2af7854eb59a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_Senate_Curia_Julia.jpg?width=1024 |
+| 131 | civ-7c5630be86f2.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Babylon_reconstruction.jpg?width=1024 |
+| 132 | civ-d7a155ddd071.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Industrial_steam_engine_museum.jpg?width=1024 |
+| 133 | civ-0c1e5403a88f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/SPQR_Roman_inscription.jpg?width=1024 |
+| 134 | civ-f80dac36a593.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Giza_pyramids_and_Khufu_boat_pit.jpg?width=1024 |
+| 135 | civ-5972ee4034e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Watt_steam_engine.jpg?width=1024 |
+| 136 | civ-e3340728c536.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Parthenon_XL.jpg?width=1024 |
+| 137 | civ-e2a9b1a11e5a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Roman_Forum_panorama.jpg?width=1024 |
+| 138 | civ-7937293cbff1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_helmet_Corinthian.jpg?width=1024 |
+| 139 | civ-555a72d4b77a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_black_figure_pottery.jpg?width=1024 |
+| 140 | civ-1388f739d8d7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/South_West_Prospect_of_Coalbrook_Dale.jpg?width=1024 |
+| 141 | civ-c2d00116aa2c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Edwin_Smith_Papyrus.jpg?width=1024 |
+| 142 | civ-25ee6360a47f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/The_Iron_Bridge._-_geograph.org.uk_-_424235.jpg?width=1024 |
+| 143 | civ-d0c3c71ee7d8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Islamic_bazaar.jpg?width=1024 |
+| 144 | civ-402336a6b90c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Greek_philosopher_mosaic.jpg?width=1024 |
+| 145 | civ-f9a3fb31af02.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Islamic_courtyard_house.jpg?width=1024 |
+| 146 | civ-04ea0184abb1.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Wall_of_China_July_2006.JPG?width=1024 |
+| 147 | civ-7e2fee89a275.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Luxor_Temple_Ramesseum.jpg?width=1024 |
+| 148 | civ-0ad20e100d86.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Zig_from_side.JPG?width=1024 |
+| 149 | civ-c765204de419.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Silk_Road_map.png?width=1024 |
+| 150 | civ-0447343a6279.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Greek_trireme_reconstruction.jpg?width=1024 |
+| 151 | civ-dda02015910a.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Papyrus_Ebers.png?width=1024 |
+| 152 | civ-8c11424a65b5.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_gunpowder_historical.jpg?width=1024 |
+| 153 | civ-1d72d66053e8.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Gizeh_Cheops_BW_1.jpg?width=1024 |
+| 154 | civ-8172af9bc46c.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Egyptian_mummy.jpg?width=1024 |
+| 155 | civ-eab3f6609c02.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Tutankhamun_Mask.jpg?width=1024 |
+| 156 | civ-8a6a0a92da52.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Ashurbanipal_lion_hunt_relief.jpg?width=1024 |
+| 157 | civ-3dbf0befd729.webp | https://commons.wikimedia.org/wiki/Special:FilePath/House_of_Wisdom_Baghdad.jpg?width=1024 |
+| 158 | civ-2506df74f047.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Damascus_old_souk.jpg?width=1024 |
+| 159 | civ-a2eb8632e527.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Acropolis_Athens_in_2004.jpg?width=1024 |
+| 160 | civ-157d2f432df0.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Senet_game_board.jpg?width=1024 |
+| 161 | civ-1185bb82a7aa.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Mesopotamian_irrigation_canal.jpg?width=1024 |
+| 162 | civ-5c3f0b4af5d7.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Chinese_paper_money_Song_dynasty.jpg?width=1024 |
+| 163 | civ-50a07a1af414.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Book_of_the_Dead_of_Hunefer.jpg?width=1024 |
+| 164 | civ-36188641444f.webp | https://commons.wikimedia.org/wiki/Special:FilePath/Great_Ziggurat_of_Ur.JPG?width=1024 |

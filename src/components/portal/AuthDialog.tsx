@@ -5,8 +5,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/hadarat-logo.png.asset.json";
-import { lovableAssetUrl } from "@/lib/utils";
 import { GoogleButton } from "./GoogleButton";
 import { OAUTH_ERROR_KEY, type Profile } from "./useAuth";
 import type { User } from "@supabase/supabase-js";
@@ -195,10 +193,8 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
     setBusy(true);
     setMsg(null);
     try {
-      // Always go straight to Supabase's Google provider. The Lovable OAuth
-      // broker redirects away and does not reliably complete the return
-      // trip, and Google sign-in needs Supabase's own client configured
-      // anyway — one code path on every host (Vercel, Lovable, preview).
+      // Always go straight to Supabase's Google provider (PKCE flow) so the
+      // return trip completes reliably on every host.
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -237,9 +233,6 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
               const img = e.currentTarget;
               if (!img.dataset["fallback"]) {
                 img.dataset["fallback"] = "1";
-                img.src = lovableAssetUrl(logo.url);
-              } else if (img.dataset["fallback"] === "1") {
-                img.dataset["fallback"] = "2";
                 img.src = "/apple-touch-icon.png";
               }
             }}

@@ -1,7 +1,7 @@
 // Wikipedia lookups used by the Thoth guide's tools. Runs on the server only.
 import { cleanQuery, composeWikiAnswer, type WikiLang } from "./wiki-answer";
 
-const UA = "Hadarat-Educational/1.0 (https://project-story-gatherer.lovable.app)";
+const UA = "Hadarat-Educational/1.0";
 
 type Lang = "ar" | "en";
 
