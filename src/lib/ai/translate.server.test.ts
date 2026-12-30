@@ -134,4 +134,45 @@ describe("handleTranslate", () => {
     const res = await handleTranslate(translateRequest({ texts: [] }));
     expect(res.status).toBe(400);
   });
+
+  it("falls back to Google Translate when MyMemory reports quota", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        if (url.includes("mymemory")) {
+          return new Response(
+            JSON.stringify({
+              responseStatus: 403,
+              responseData: { translatedText: "YOU USED ALL YOUR AVAILABLE FREE TRANSLATIONS" },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        const q = new URL(url).searchParams.get("q") ?? "";
+        return new Response(JSON.stringify([[[`GT:${q}`]]]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }),
+    );
+
+    const res = await handleTranslate(translateRequest({ texts: ["مرحبا"] }));
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ translations: ["GT:مرحبا"] });
+  });
+
+  it("returns 502 when both MyMemory and Google fail", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("network down");
+      }),
+    );
+
+    const res = await handleTranslate(translateRequest({ texts: ["مرحبا"] }));
+
+    expect(res.status).toBe(502);
+  });
 });
