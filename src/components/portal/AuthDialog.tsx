@@ -238,7 +238,9 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
       <DialogContent dir={en ? "ltr" : "rtl"} className={`max-w-sm ${en ? "text-left" : "text-right"}`}>
         <DialogHeader className="items-center text-center">
           <img
-            src="/hadarat-logo.png"
+            width={720}
+            height={181}
+            src="/hadarat-logo.webp"
             alt={t("حضارات", "Hadarat")}
             className="mb-1 h-10 w-auto"
             onError={(e) => {
