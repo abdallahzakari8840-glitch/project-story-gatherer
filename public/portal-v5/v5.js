@@ -423,7 +423,7 @@
       '<article class="adventure-item"><h3>🔊 صوت الضغط</h3><label><input type="checkbox" id="sound-toggle" ' + (on ? 'checked' : '') + '> تشغيل أصوات الأزرار</label><label>نوع الصوت<select id="sound-type" class="catalog-search">' +
       soundTypes.map(function (t) { return '<option value="' + t[0] + '"' + (type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') +
       '</select></label><label>مستوى الصوت <input id="sound-volume" type="range" min="0.01" max="0.12" step="0.005" value="' + vol + '"></label><button class="adventure-action" id="sound-test">تجربة الصوت</button></article>' +
-      '<article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button></div></article>');
+      '<article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button><button data-theme="violet">بنفسجي</button><button data-theme="ocean">محيطي</button><button data-theme="rose">وردي</button></div></article>');
     body = body || q('#exp-body');
     if (!body) return;
     qa('[data-bg]', body).forEach(function (b) {

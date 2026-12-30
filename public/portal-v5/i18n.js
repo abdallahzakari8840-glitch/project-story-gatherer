@@ -8,7 +8,7 @@
   var originals = new WeakMap(), attrs = new WeakMap(), cache = {}, queued = {}, retryAt = {}, attempts = {}, timer = 0, running = false, applying = false, retryTimer = 0;
   try { cache = JSON.parse(localStorage.getItem('hadaratEnCacheV1') || '{}') || {}; } catch (e) {}
   var COMMON = {
-    'الرئيسية': 'Home', 'العودة للرئيسية': 'Back to home', 'استكشف الحضارات': 'Explore Civilizations',
+    'الرئيسية': 'Home', 'بنفسجي': 'Purple', 'محيطي': 'Ocean', 'وردي': 'Rose', 'العودة للرئيسية': 'Back to home', 'استكشف الحضارات': 'Explore Civilizations',
     'حضارات': 'Civilizations', 'اسأل تحوت': 'Ask Thoth', 'مرشد الحكمة: تاريخ وحضارات وجغرافيا': 'Guide to history and civilizations',
     'مرشد الحكمة: تاريخ وحضارات': 'Guide to history and civilizations', 'تاريخ • حضارات': 'History • Civilizations',
     'تاريخ • حضارات • جغرافيا': 'History • Civilizations', 'تسجيل الدخول': 'Sign in', 'حسابي': 'My account',

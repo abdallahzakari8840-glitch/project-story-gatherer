@@ -74,6 +74,48 @@
   --border: #9ae6b4;
 }
 
+/* Violet theme */
+[data-theme="violet"] {
+  --primary: #5b21b6;
+  --primary-light: #8b5cf6;
+  --secondary: #a21caf;
+  --accent: #d69e2e;
+  --bg: #f6f1ff;
+  --bg2: #ede9fe;
+  --card-bg: #ffffff;
+  --text: #2e1065;
+  --text-muted: #6d5ba8;
+  --border: #ddd6fe;
+}
+
+/* Ocean theme */
+[data-theme="ocean"] {
+  --primary: #155e75;
+  --primary-light: #0891b2;
+  --secondary: #0f766e;
+  --accent: #d69e2e;
+  --bg: #f0f9ff;
+  --bg2: #e0f2fe;
+  --card-bg: #ffffff;
+  --text: #082f3f;
+  --text-muted: #43738c;
+  --border: #bae6fd;
+}
+
+/* Rose theme */
+[data-theme="rose"] {
+  --primary: #9f1239;
+  --primary-light: #e11d48;
+  --secondary: #be185d;
+  --accent: #d69e2e;
+  --bg: #fff1f2;
+  --bg2: #ffe4e6;
+  --card-bg: #ffffff;
+  --text: #500724;
+  --text-muted: #9d4460;
+  --border: #fecdd3;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -140,6 +182,7 @@ nav a:hover, .theme-btn:hover {
 
 .theme-switcher {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   background: rgba(0,0,0,0.15);
   padding: 0.25rem;
@@ -536,6 +579,9 @@ nav a:hover, .theme-btn:hover {
 /* ===== المزايا الجديدة ===== */
 :root { --gloss: #c05621; --gloss-bg: rgba(214,158,46,0.16); }
 [data-theme="dark"] { --gloss: #f6ad55; --gloss-bg: rgba(246,173,85,0.16); }
+[data-theme="violet"] { --gloss: #7c3aed; --gloss-bg: rgba(139,92,246,0.14); }
+[data-theme="ocean"] { --gloss: #0284c7; --gloss-bg: rgba(2,132,199,0.12); }
+[data-theme="rose"] { --gloss: #db2777; --gloss-bg: rgba(219,39,119,0.12); }
 
 /* الكلمات الصعبة */
 .glossary-word {
@@ -675,6 +721,7 @@ nav a:hover, .theme-btn:hover {
 .choice-row { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
 .choice-row button { flex:1 1 190px; text-align:right; border:1px solid var(--border); border-radius:14px; padding:13px; color:var(--text); background:var(--card-bg); cursor:pointer; font:inherit; }
 .choice-row button:hover { border-color:var(--accent); }
+.choice-row button.active { border-color:var(--primary); background:var(--bg2); font-weight:700; }
 .choice-result { padding:16px; margin-top:15px; border-radius:15px; background:var(--success-bg); line-height:1.8; border:1px solid var(--border); }
 .profile-strip { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 0; }
 .profile-strip button { border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12); color:#fff; border-radius:999px; padding:8px 13px; cursor:pointer; font:inherit; }
@@ -695,7 +742,7 @@ nav a:hover, .theme-btn:hover {
 .menu-section-label{color:#f4ce83;font-size:.82rem;font-weight:800;margin:16px 5px 8px}
 .menu-link{width:100%;display:flex;align-items:center;gap:12px;text-align:right;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.075);color:#fff;border-radius:14px;padding:12px 13px;margin:7px 0;font:inherit;cursor:pointer;transition:.18s}
 .menu-link:hover{background:rgba(255,255,255,.16);transform:translateX(3px)}.menu-link .mi{font-size:1.35rem;width:28px;text-align:center}.menu-link small{display:block;color:#c5d4df;font-size:.77rem}
-.menu-themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.menu-themes button{border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 3px;background:rgba(255,255,255,.1);color:white;font:inherit;font-size:.8rem;cursor:pointer}
+.menu-themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}.menu-themes button{border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 3px;background:rgba(255,255,255,.1);color:white;font:inherit;font-size:.8rem;cursor:pointer}.menu-themes button.active{background:rgba(255,255,255,.32);border-color:#fff}
 nav,#home-btn,#ai-fab,.adventure-hub,.landmark-btn,.card-landmark{display:none!important}
 header .container{justify-content:center;padding-left:60px}
 .adventure-map{min-height:0;height:auto;aspect-ratio:1.72/1;border:8px solid #e6d5ad;background:#d7e5e8;box-shadow:inset 0 0 0 2px rgba(92,65,36,.3),0 16px 38px rgba(37,45,42,.22);}
@@ -733,6 +780,9 @@ header .container{justify-content:center;padding-left:60px}
           <button class="theme-btn" data-theme-btn="dark">داكن</button>
           <button class="theme-btn" data-theme-btn="warm">دافئ</button>
           <button class="theme-btn" data-theme-btn="forest">أخضر</button>
+          <button class="theme-btn" data-theme-btn="violet">بنفسجي</button>
+          <button class="theme-btn" data-theme-btn="ocean">محيطي</button>
+          <button class="theme-btn" data-theme-btn="rose">وردي</button>
         </div>
       </nav>
     </div>
@@ -2445,6 +2495,8 @@ function setTheme(theme) {
   document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
   const btn = document.querySelector('[data-theme-btn="' + theme + '"]');
   if (btn) btn.classList.add('active');
+  document.querySelectorAll('[data-menu-theme]').forEach(b => b.classList.toggle('active', b.getAttribute('data-menu-theme') === theme));
+  document.querySelectorAll('.choice-row [data-theme]').forEach(b => b.classList.toggle('active', b.getAttribute('data-theme') === theme));
   if (storageAvailable) {
     try { window['localStorage'].setItem('civTheme', theme); } catch(e) {}
   }
@@ -3723,7 +3775,7 @@ var CIV_LANDMARKS = {
     var trigger=document.createElement('button');trigger.id='site-menu-trigger';trigger.setAttribute('aria-label','فتح القائمة الرئيسية');trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     var shade=document.createElement('div');shade.id='site-menu-shade';
     var menu=document.createElement('aside');menu.id='site-menu';menu.setAttribute('aria-label','القائمة الرئيسية');
-    menu.innerHTML='<div class="menu-head"><div><strong>🏛️ بوابة الحضارات</strong><small>قائمة الرحلة والاستكشاف</small></div><button id="site-menu-close" aria-label="إغلاق القائمة">×</button></div><div class="menu-section-label">التنقل</div><button class="menu-link" data-menu="home"><span class="mi">🏠</span><span>الرئيسية<small>العودة لاختيار الحضارة</small></span></button><button class="menu-link" data-menu="catalog"><span class="mi">📚</span><span>كتالوج الحضارات<small>آثار واكتشافات مع صور ومعلومات</small></span></button><button class="menu-link" data-menu="map"><span class="mi">🌍</span><span>خريطة العالم<small>استكشف مواقع الحضارات</small></span></button><button class="menu-link" data-menu="museum"><span class="mi">🏺</span><span>متحفي ومقتنياتي<small>القطع التي فتحتها خلال الرحلة</small></span></button><button class="menu-link" data-menu="quests"><span class="mi">🗝️</span><span>مهام البحث عن الكنز</span></button><button class="menu-link" data-menu="day"><span class="mi">⌛</span><span>يوم من الماضي</span></button><button class="menu-link" data-menu="builder"><span class="mi">🏙️</span><span>ابنِ حضارتك</span></button><button class="menu-link" data-menu="role"><span class="mi">🎭</span><span>اختار شخصيتك<small>شخصيات بقدرات مختلفة</small></span></button><button class="menu-link" data-menu="ai"><span class="mi">🤖</span><span>رفيق الرحلة الذكي</span></button><div class="menu-section-label">مظهر الموقع</div><div class="menu-themes"><button data-menu-theme="default">فاتح</button><button data-menu-theme="dark">داكن</button><button data-menu-theme="warm">دافئ</button><button data-menu-theme="forest">أخضر</button></div>';
+    menu.innerHTML='<div class="menu-head"><div><strong>🏛️ بوابة الحضارات</strong><small>قائمة الرحلة والاستكشاف</small></div><button id="site-menu-close" aria-label="إغلاق القائمة">×</button></div><div class="menu-section-label">التنقل</div><button class="menu-link" data-menu="home"><span class="mi">🏠</span><span>الرئيسية<small>العودة لاختيار الحضارة</small></span></button><button class="menu-link" data-menu="catalog"><span class="mi">📚</span><span>كتالوج الحضارات<small>آثار واكتشافات مع صور ومعلومات</small></span></button><button class="menu-link" data-menu="map"><span class="mi">🌍</span><span>خريطة العالم<small>استكشف مواقع الحضارات</small></span></button><button class="menu-link" data-menu="museum"><span class="mi">🏺</span><span>متحفي ومقتنياتي<small>القطع التي فتحتها خلال الرحلة</small></span></button><button class="menu-link" data-menu="quests"><span class="mi">🗝️</span><span>مهام البحث عن الكنز</span></button><button class="menu-link" data-menu="day"><span class="mi">⌛</span><span>يوم من الماضي</span></button><button class="menu-link" data-menu="builder"><span class="mi">🏙️</span><span>ابنِ حضارتك</span></button><button class="menu-link" data-menu="role"><span class="mi">🎭</span><span>اختار شخصيتك<small>شخصيات بقدرات مختلفة</small></span></button><button class="menu-link" data-menu="ai"><span class="mi">🤖</span><span>رفيق الرحلة الذكي</span></button><div class="menu-section-label">مظهر الموقع</div><div class="menu-themes"><button data-menu-theme="default">فاتح</button><button data-menu-theme="dark">داكن</button><button data-menu-theme="warm">دافئ</button><button data-menu-theme="forest">أخضر</button><button data-menu-theme="violet">بنفسجي</button><button data-menu-theme="ocean">محيطي</button><button data-menu-theme="rose">وردي</button></div>';
     document.body.appendChild(shade);document.body.appendChild(menu);document.body.appendChild(trigger);
     function open(){menu.classList.add('open');shade.classList.add('open');trigger.setAttribute('aria-expanded','true');}
     function close(){menu.classList.remove('open');shade.classList.remove('open');trigger.setAttribute('aria-expanded','false');}
@@ -3791,7 +3843,7 @@ const specialties={egypt:['مخازن الحبوب','ورش النحت','معب�
 function builderScreen(){openOverlay('🏰 ابنِ حضارتك — إصدار موسّع',`<p class="adventure-lead">اختر حضارتك، ثم طوّر مدينتك عبر مبانٍ تناسب بيئتها التاريخية. هذه نسخة لعب محلية تحفظ تقدمها على نفس الجهاز.</p><label>الحضارة</label><select id="build-civ" class="catalog-search">${civs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><label>اسم مدينتك</label><input id="build-name" class="catalog-search" maxlength="24" placeholder="اكتب اسم مدينتك"><div id="build-stats" class="builder-dashboard"></div><div class="adventure-list" id="buildings"></div><div id="build-log" class="choice-result">ابدأ ببناء منشأتك الأولى.</div>`);let body=$('#exp-body'),sel=$('#build-civ',body),state={food:30,wood:30,stone:20,gold:25,level:1,built:[]};try{let old=JSON.parse(localStorage.getItem('civBuilderV2')||'null');if(old)state=old}catch(e){}function render(){let c=sel.value,items=specialties[c]||specialties.egypt;$('#build-stats',body).innerHTML=[['🌾 الغذاء','food'],['🪵 الخشب','wood'],['🪨 الحجر','stone'],['🪙 الذهب','gold'],['⭐ المستوى','level']].map(x=>`<div class="builder-stat"><strong>${x[0]}</strong><b>${state[x[1]]}</b></div>`).join('');$('#buildings',body).innerHTML=items.map((n,i)=>`<article class="adventure-item"><div class="artifact-icon">${['🏛️','🏪','📚','🧱','⚒️'][i]}</div><h3>${n}</h3><p>منشأة متخصصة لهذه الحضارة تمنح مدينتك موارد وخبرة.</p><small>التكلفة: ٨ غذاء • ٦ خشب • ٥ حجر</small><button class="adventure-action" data-build="${i}" ${state.built.includes(c+':'+i)?'disabled':''}>${state.built.includes(c+':'+i)?'تم البناء ✓':'ابنِ الآن'}</button></article>`).join('');body.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{if(state.food<8||state.wood<6||state.stone<5){$('#build-log',body).textContent='مواردك لا تكفي. اجمع موارد من خلال تطوير الإنتاج.';return}state.food-=8;state.wood-=6;state.stone-=5;state.gold+=4;state.level++;state.built.push(c+':'+b.dataset.build);localStorage.setItem('civBuilderV2',JSON.stringify(state));$('#build-log',body).textContent='تم تشييد '+items[+b.dataset.build]+'! ارتفع مستوى مدينتك.';render()});}sel.onchange=render;render();let log=$('#build-log',body);let harvest=document.createElement('button');harvest.className='adventure-action';harvest.textContent='اجمع موارد المدينة';harvest.onclick=()=>{state.food+=8;state.wood+=6;state.stone+=4;state.gold+=3;localStorage.setItem('civBuilderV2',JSON.stringify(state));log.textContent='وصلت موارد جديدة إلى المدينة.';render()};log.after(harvest);}
 function profileScreen(){let user={name:'',bio:'',friends:[],messages:[]};try{user=Object.assign(user,JSON.parse(localStorage.getItem('civProfile')||'{}'))}catch(e){}openOverlay('👤 الحساب والملف الشخصي',`<p class="adventure-lead">حساب محلي تجريبي: بياناتك محفوظة على هذا الجهاز فقط. لا يوجد حتى الآن خادم لتسجيل الدخول الحقيقي أو مزامنة الأصدقاء بين الأجهزة.</p><label>اسم العرض</label><input id="profile-name" class="catalog-search" value="${esc(user.name)}" placeholder="اسمك داخل اللعبة"><label>نبذة قصيرة</label><textarea id="profile-bio" class="catalog-search">${esc(user.bio)}</textarea><button class="adventure-action" id="profile-save">حفظ الملف</button><h3 style="margin-top:20px">👥 الأصدقاء</h3><div style="display:flex;gap:8px"><input id="friend-name" class="catalog-search" placeholder="اسم الصديق"><button class="adventure-action" id="friend-add">إضافة</button></div><div id="friend-list"></div><h3 style="margin-top:20px">💬 محادثة تجريبية</h3><div id="chat-log" class="chat-log"></div><div style="display:flex;gap:8px"><input id="chat-input" class="catalog-search" placeholder="اكتب رسالة"><button class="adventure-action" id="chat-send">إرسال</button></div><h3 style="margin-top:20px">🎮 غرفة الأصدقاء</h3><p>إنشاء غرفة محلية للتجربة. اللعب الجماعي عبر الإنترنت يحتاج خادمًا واتصالًا لحظيًا.</p><button class="adventure-action" id="room-create">إنشاء غرفة</button><span id="room-code"></span>`);let b=$('#exp-body');function save(){localStorage.setItem('civProfile',JSON.stringify(user))}function draw(){ $('#friend-list',b).innerHTML=user.friends.map(n=>`<span class="friend-chip">🟢 ${esc(n)}</span>`).join('')||'لا يوجد أصدقاء مضافون بعد.';$('#chat-log',b).innerHTML=user.messages.map(m=>`<div class="chat-bubble ${m.me?'mine':''}">${esc(m.text)}</div>`).join('');}$('#profile-save',b).onclick=()=>{user.name=$('#profile-name',b).value;user.bio=$('#profile-bio',b).value;save();toast('تم حفظ الملف على هذا الجهاز.')};$('#friend-add',b).onclick=()=>{let n=$('#friend-name',b).value.trim();if(n&&!user.friends.includes(n)){user.friends.push(n);save();draw();$('#friend-name',b).value=''}};$('#chat-send',b).onclick=()=>{let t=$('#chat-input',b).value.trim();if(t){user.messages.push({text:t,me:true});save();draw();$('#chat-input',b).value=''}};$('#room-create',b).onclick=()=>{$('#room-code',b).textContent=' رمز الغرفة: HIST-'+Math.random().toString(36).slice(2,7).toUpperCase()};draw();}
 function guideScreen(){openOverlay('📘 كتالوج الموقع ودليل الاستخدام',`<div class="adventure-list">${[['🏛️ الحضارات والفصول','اختر بطاقة حضارة من الرئيسية، اقرأ الفصول بالترتيب، ثم أجب عن سؤال نهاية الفصل لفتح الفصل التالي.'],['🌍 أطلس الحضارات','استكشف مواقع الحضارات وحدودها التقريبية. اضغط على العلامة لعرض الشعب والفترة الزمنية وأهم أثر.'],['🏺 المتحف والكتالوج','تعرّف على الآثار والاكتشافات واجمع المقتنيات بعد التقدم في الفصول.'],['⌛ يوم من الماضي','اختر حضارة وموقفًا تاريخيًا ثم جرّب قرارين مختلفين واقرأ النتيجة.'],['🏰 ابنِ حضارتك','اختر حضارة وشيّد مبانيها المتخصصة، واجمع الموارد وطوّر مدينتك.'],['🎭 الشخصيات','اختر دور المستكشف أو التاجر أو الحرفي أو الباحث للحصول على ميزة داخل التجربة.'],['🤖 المؤرخ','اسأل عن الفصل الحالي، وسيحاول توضيح المعلومات اعتمادًا على محتوى الدرس.'],['👤 الحساب والأصدقاء','احفظ اسمك وأصدقاءك ورسائلك محليًا. المزامنة والدردشة الحقيقية تحتاج خادمًا خارجيًا.'],['⚙️ الإعدادات','غيّر المظهر أو فعّل/أوقف أصوات الأزرار.']].map(x=>`<article class="adventure-item"><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join('')}</div>`);}
-function settingsScreen(){let on=localStorage.getItem('civSound')!=='off';openOverlay('⚙️ الإعدادات',`<article class="adventure-item"><h3>أصوات الأزرار</h3><label><input type="checkbox" id="sound-toggle" ${on?'checked':''}> تشغيل صوت بسيط عند الضغط</label></article><article class="adventure-item"><h3>المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button></div></article>`);let b=$('#exp-body');$('#sound-toggle',b).onchange=e=>{soundOn=e.target.checked;localStorage.setItem('civSound',soundOn?'on':'off')};b.querySelectorAll('[data-theme]').forEach(x=>x.onclick=()=>window.setTheme&&window.setTheme(x.dataset.theme));}
+function settingsScreen(){let on=localStorage.getItem('civSound')!=='off';openOverlay('⚙️ الإعدادات',`<article class="adventure-item"><h3>أصوات الأزرار</h3><label><input type="checkbox" id="sound-toggle" ${on?'checked':''}> تشغيل صوت بسيط عند الضغط</label></article><article class="adventure-item"><h3>المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button><button data-theme="violet">بنفسجي</button><button data-theme="ocean">محيطي</button><button data-theme="rose">وردي</button></div></article>`);let b=$('#exp-body');$('#sound-toggle',b).onchange=e=>{soundOn=e.target.checked;localStorage.setItem('civSound',soundOn?'on':'off')};b.querySelectorAll('[data-theme]').forEach(x=>x.onclick=()=>window.setTheme&&window.setTheme(x.dataset.theme));}
 // Replace the old feature buttons with richer screens, without disturbing the learning flow.
 document.addEventListener('click',e=>{let f=e.target.closest('[data-feature]');if(f){let t=f.dataset.feature;if(['map','day','builder'].includes(t)){e.preventDefault();e.stopImmediatePropagation();({map:mapScreen,day:dayScreen,builder:builderScreen})[t]();return;} }let m=e.target.closest('[data-menu]');if(m){let t=m.dataset.menu;if(['map','day','builder','profile','settings','guide'].includes(t)){e.preventDefault();e.stopImmediatePropagation();let mn=$('#site-menu'),sh=$('#site-menu-shade');if(mn)mn.classList.remove('open');if(sh)sh.classList.remove('open');({map:mapScreen,day:dayScreen,builder:builderScreen,profile:profileScreen,settings:settingsScreen,guide:guideScreen})[t]();return;}}},true);
 // Rename the assistant and add the wisdom-figure visual.
@@ -3923,7 +3975,7 @@ document.addEventListener('error',function(ev){const img=ev.target;if(!img||img.
 
 // إعدادات صوت مرنة: نوع النغمة ومستوى الصوت مع حفظ الاختيار.
 clickSound=function(){let on=true,type='soft',volume=.045;try{on=localStorage.getItem('civSound')!=='off';type=localStorage.getItem('civSoundType')||'soft';volume=Number(localStorage.getItem('civSoundVolume')||'.045')}catch(e){}if(!on)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain(),freq={soft:520,bell:880,classic:660,mechanical:240,wood:360}[type]||520;o.type=type==='mechanical'?'square':type==='wood'?'triangle':'sine';o.frequency.setValueAtTime(freq,c.currentTime);if(type==='bell')o.frequency.exponentialRampToValueAtTime(1320,c.currentTime+.09);g.gain.setValueAtTime(Math.max(.005,Math.min(.12,volume)),c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(type==='bell'?.22:.11));o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(type==='bell'?.23:.12));o.onended=()=>c.close()}catch(e){}};
-settingsScreen=function(){let on=localStorage.getItem('civSound')!=='off',type=localStorage.getItem('civSoundType')||'soft',vol=Number(localStorage.getItem('civSoundVolume')||'.045');openOverlay('⚙️ إعدادات الصوت والمظهر',`<article class="adventure-item"><h3>🔊 صوت الضغط</h3><label><input type="checkbox" id="sound-toggle" ${on?'checked':''}> تشغيل أصوات الأزرار</label><label>نوع الصوت<select id="sound-type" class="catalog-search"><option value="soft" ${type==='soft'?'selected':''}>ناعم</option><option value="bell" ${type==='bell'?'selected':''}>جرس</option><option value="classic" ${type==='classic'?'selected':''}>كلاسيكي</option><option value="mechanical" ${type==='mechanical'?'selected':''}>ميكانيكي</option><option value="wood" ${type==='wood'?'selected':''}>خشبي</option></select></label><label>مستوى الصوت <input id="sound-volume" type="range" min="0.01" max="0.12" step="0.005" value="${vol}"></label><button class="adventure-action" id="sound-test">تجربة الصوت</button></article><article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button></div></article>`);let b=$('#exp-body');$('#sound-toggle',b).onchange=e=>localStorage.setItem('civSound',e.target.checked?'on':'off');$('#sound-type',b).onchange=e=>localStorage.setItem('civSoundType',e.target.value);$('#sound-volume',b).oninput=e=>localStorage.setItem('civSoundVolume',e.target.value);$('#sound-test',b).onclick=()=>clickSound();b.querySelectorAll('[data-theme]').forEach(x=>x.onclick=()=>window.setTheme&&window.setTheme(x.dataset.theme));};
+settingsScreen=function(){let on=localStorage.getItem('civSound')!=='off',type=localStorage.getItem('civSoundType')||'soft',vol=Number(localStorage.getItem('civSoundVolume')||'.045');openOverlay('⚙️ إعدادات الصوت والمظهر',`<article class="adventure-item"><h3>🔊 صوت الضغط</h3><label><input type="checkbox" id="sound-toggle" ${on?'checked':''}> تشغيل أصوات الأزرار</label><label>نوع الصوت<select id="sound-type" class="catalog-search"><option value="soft" ${type==='soft'?'selected':''}>ناعم</option><option value="bell" ${type==='bell'?'selected':''}>جرس</option><option value="classic" ${type==='classic'?'selected':''}>كلاسيكي</option><option value="mechanical" ${type==='mechanical'?'selected':''}>ميكانيكي</option><option value="wood" ${type==='wood'?'selected':''}>خشبي</option></select></label><label>مستوى الصوت <input id="sound-volume" type="range" min="0.01" max="0.12" step="0.005" value="${vol}"></label><button class="adventure-action" id="sound-test">تجربة الصوت</button></article><article class="adventure-item"><h3>🎨 المظهر</h3><div class="choice-row"><button data-theme="default">فاتح</button><button data-theme="dark">داكن</button><button data-theme="warm">دافئ</button><button data-theme="forest">أخضر</button><button data-theme="violet">بنفسجي</button><button data-theme="ocean">محيطي</button><button data-theme="rose">وردي</button></div></article>`);let b=$('#exp-body');$('#sound-toggle',b).onchange=e=>localStorage.setItem('civSound',e.target.checked?'on':'off');$('#sound-type',b).onchange=e=>localStorage.setItem('civSoundType',e.target.value);$('#sound-volume',b).oninput=e=>localStorage.setItem('civSoundVolume',e.target.value);$('#sound-test',b).onclick=()=>clickSound();b.querySelectorAll('[data-theme]').forEach(x=>x.onclick=()=>window.setTheme&&window.setTheme(x.dataset.theme));};
 
 // CSS for parchment atlas, artifact cards, profile and chat.
 let style=document.createElement('style');style.textContent=`.antique-map{position:relative;aspect-ratio:1.82/1;min-height:320px;border:12px solid #9b7545;border-radius:8px;background:repeating-linear-gradient(4deg,rgba(92,62,28,.05) 0 2px,transparent 2px 7px),radial-gradient(ellipse at 50% 45%,#ead8ad,#c7a875);box-shadow:inset 0 0 30px #80603b,0 12px 32px #0003;overflow:hidden}.antique-map:after{content:'ATLAS HISTORICUS • أطلس العالم القديم';position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#694b2b;background:#ead8adcc;padding:4px 12px;border:1px solid #98764b;font: bold 12px Georgia,serif;white-space:nowrap}.antique-map svg{width:100%;height:100%;min-height:0}.antique-map .map-pin circle{fill:#7f2f1c;stroke:#f7e7c4;stroke-width:3;filter:drop-shadow(1px 2px 2px #4b2b18)}.antique-map .map-pin text{font: bold 15px Georgia,serif;fill:#4e321d;stroke:#f0dfb9;stroke-width:4px;paint-order:stroke}.exp-img{width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:3px solid #b99b69}.exp-info{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}.exp-info p{margin:8px 0}.friend-chip{display:inline-block;background:var(--bg2);padding:7px 12px;border-radius:99px;margin:4px}.chat-log{height:180px;overflow:auto;background:#e7e4d9;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px}.chat-bubble{align-self:flex-start;background:white;color:#233;padding:8px 12px;border-radius:12px;max-width:85%}.chat-bubble.mine{align-self:flex-end;background:#d5f5d0}.catalog-search{box-sizing:border-box}.antique-map .map-pin{cursor:pointer}@media(max-width:650px){.exp-info{grid-template-columns:1fr}.antique-map{aspect-ratio:1.2/1;min-height:280px}.antique-map .map-pin text{font-size:19px}}`;document.head.append(style);
@@ -4037,12 +4089,12 @@ guideScreen=function(){openOverlay('📘 كتالوج الموقع ودليل ا
 })();
 
 </script>
-<script src="/portal-v5/v5.js?v=20261231"></script>
-<script src="/portal-v5/map.js?v=20261231"></script>
-<script src="/portal-v5/games.js?v=20261231"></script>
-<script src="/portal-v5/day.js?v=20261231"></script>
-<script src="/portal-v5/builder.js?v=20261231"></script>
-<script src="/portal-v5/civ.js?v=20261231"></script>
-<script src="/portal-v5/i18n.js?v=20261231"></script>
+<script src="/portal-v5/v5.js?v=20261231b"></script>
+<script src="/portal-v5/map.js?v=20261231b"></script>
+<script src="/portal-v5/games.js?v=20261231b"></script>
+<script src="/portal-v5/day.js?v=20261231b"></script>
+<script src="/portal-v5/builder.js?v=20261231b"></script>
+<script src="/portal-v5/civ.js?v=20261231b"></script>
+<script src="/portal-v5/i18n.js?v=20261231b"></script>
 </body>
 </html>
