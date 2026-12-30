@@ -20,6 +20,13 @@ export default defineConfig({
   ],
   // Resolve "@/*" path aliases from tsconfig.json natively (Vite 8).
   resolve: { tsconfigPaths: true },
+  build: {
+    // The Thoth chat (streamdown/shiki) and 3D model (three.js) chunks are
+    // ~900 kB but lazy-loaded via React.lazy, so they never block first
+    // paint. Raise the warning limit to match that architecture instead of
+    // splitting vendor code unnaturally.
+    chunkSizeWarningLimit: 1000,
+  },
   server: {
     // Accept the sandbox preview host (*.e2b.app); without this Vite
     // rejects the preview request with a 403 and the app never loads.
