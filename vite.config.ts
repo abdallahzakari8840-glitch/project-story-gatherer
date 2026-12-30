@@ -69,6 +69,27 @@ export default defineConfig({
         "/portal-lib/**": {
           headers: { "cache-control": "public, max-age=3600, stale-while-revalidate=86400" },
         },
+        // Brand artwork is displayed at only 22–48px and ships as optimized
+        // WebP (720px logo / 160px mark); week-long cache with background
+        // revalidation. The PNG originals stay for crawlers/JSON-LD.
+        "/hadarat-logo.webp": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
+        "/hadarat-mark.webp": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
+        "/hadarat-logo.png": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
+        "/hadarat-mark.png": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
+        "/favicon.png": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
+        "/apple-touch-icon.png": {
+          headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=2592000" },
+        },
       },
     }),
   ],

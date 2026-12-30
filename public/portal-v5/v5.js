@@ -22,8 +22,8 @@
   H.localAsset = localAsset;
   // Local logo files shipped in public/ (trimmed from the uploaded brand artwork),
   // so branding never depends on an external asset service.
-  var LOGO = '/hadarat-logo.png';
-  var MARK = '/hadarat-mark.png';
+  var LOGO = '/hadarat-logo.webp';
+  var MARK = '/hadarat-mark.webp';
   H.LOGO = LOGO; H.MARK = MARK;
 
   /* ---------- overlay (same markup as the existing feature windows) ---------- */

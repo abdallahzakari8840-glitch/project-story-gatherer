@@ -136,7 +136,7 @@ export default function PortalOverlays() {
             <img
               width={256}
               height={256}
-              src="/hadarat-mark.png"
+              src="/hadarat-mark.webp"
               alt=""
               className="h-7 w-auto"
               onError={(e) => {

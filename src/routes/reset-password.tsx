@@ -69,7 +69,7 @@ function ResetPassword() {
         <img
           width={980}
           height={247}
-          src="/hadarat-logo.png"
+          src="/hadarat-logo.webp"
           alt={t("حضارات", "Hadarat")}
           className="mx-auto h-10 w-auto"
           onError={(e) => {
