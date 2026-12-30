@@ -134,6 +134,8 @@ export default function PortalOverlays() {
         >
           <span className="grid size-10 place-items-center rounded-full bg-secondary">
             <img
+              width={256}
+              height={256}
               src="/hadarat-mark.png"
               alt=""
               className="h-7 w-auto"

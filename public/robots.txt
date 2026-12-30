@@ -12,3 +12,4 @@ Allow: /
 
 User-agent: *
 Allow: /
+Sitemap: https://project-story-gatherer.vercel.app/sitemap.xml

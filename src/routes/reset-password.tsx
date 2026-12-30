@@ -67,6 +67,8 @@ function ResetPassword() {
     <main dir={en ? "ltr" : "rtl"} className={`grid min-h-dvh place-items-center bg-background p-4 ${en ? "text-left" : "text-right"}`}>
       <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-card p-6 shadow-lg">
         <img
+          width={980}
+          height={247}
           src="/hadarat-logo.png"
           alt={t("حضارات", "Hadarat")}
           className="mx-auto h-10 w-auto"

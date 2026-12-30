@@ -43,7 +43,7 @@
   H.VIDEOS = VIDEOS;
   function videos(id) {
     return (VIDEOS[id] || []).map(function (v) {
-      return '<a class="v6-video" href="https://www.youtube.com/watch?v=' + v[0] + '" target="_blank" rel="noopener noreferrer"><span class="v6-thumb"><img src="/portal-v5/video/' + v[0] + '.jpg" alt="صورة فيديو: ' + esc(v[1]) + '" loading="lazy"><i aria-hidden="true">▶</i></span><span><b>' + esc(v[1]) + '</b><small>' + esc(v[2]) + ' • يوتيوب</small></span></a>';
+      return '<a class="v6-video" href="https://www.youtube.com/watch?v=' + v[0] + '" target="_blank" rel="noopener noreferrer"><span class="v6-thumb"><img src="/portal-v5/video/' + v[0] + '.webp" alt="صورة فيديو: ' + esc(v[1]) + '" loading="lazy"><i aria-hidden="true">▶</i></span><span><b>' + esc(v[1]) + '</b><small>' + esc(v[2]) + ' • يوتيوب</small></span></a>';
     }).join('');
   }
   H.videoCards = videos;
@@ -64,7 +64,7 @@
     }
     var progress = getCivProgress(civ.id), facts = (H.FACTS && H.FACTS[civ.id]) || [];
     view.innerHTML = '<button class="btn btn-secondary v6-back">→ العودة إلى كل الحضارات</button>' +
-      '<header class="v6-civ-hero"><img src="' + esc(civ.image) + '" alt="' + esc(civ.name) + '"><div><span class="v6-eyebrow">رحلة حضارة</span><h1>' + esc(civ.name) + '</h1><p>' + esc(INTRO[civ.id] || civ.short) + '</p><small>' + progress.completedChapters.length + ' من ' + civ.chapters.length + ' فصول مكتملة</small></div></header>' +
+      '<header class="v6-civ-hero"><img src="' + esc(civ.image) + '" alt="' + esc(civ.name) + '" decoding="async" fetchpriority="high"><div><span class="v6-eyebrow">رحلة حضارة</span><h1>' + esc(civ.name) + '</h1><p>' + esc(INTRO[civ.id] || civ.short) + '</p><small>' + progress.completedChapters.length + ' من ' + civ.chapters.length + ' فصول مكتملة</small></div></header>' +
       '<section class="v6-civ-section v6-chapters"><div class="v6-section-title"><span>01</span><div><h2>فصول الحضارة</h2><p>اختر فصلاً من القائمة لتبدأ القراءة والألعاب والاختبار.</p></div></div><ol>' + civ.chapters.map(function (ch, i) {
         var done = progress.completedChapters.indexOf(i) >= 0;
         return '<li><button data-chapter="' + i + '"><span class="v6-ch-num">' + (i + 1) + '</span><span><b>' + esc(ch.title) + '</b><small>' + (done ? '✓ فصل مكتمل' : 'اقرأ الفصل وابدأ التحدي') + '</small></span><i>←</i></button></li>';
