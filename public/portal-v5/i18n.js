@@ -134,13 +134,28 @@
     }
     return next(0);
   }
+  /* Second browser fallback when both server and MyMemory quotas are spent:
+     Google Translate's lightweight endpoint (no key, generous browser quota).
+     Same per-string isolation: failures become null and are retried later. */
+  function googleOne(text) {
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(text);
+    var init = {};
+    try { init.signal = AbortSignal.timeout(12000); } catch (e) { /* older browser: no timeout */ }
+    return fetch(url, init).then(function (r) { if (!r.ok) throw Error('gtx'); return r.json(); }).then(function (d) {
+      if (!d || !d[0]) throw Error('gtx');
+      var t = d[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('');
+      if (!t) throw Error('gtx');
+      return t;
+    });
+  }
   function myMemoryBatch(batch) {
     var results = new Array(batch.length), idx = 0;
     function worker() {
       if (idx >= batch.length) return Promise.resolve();
       var i = idx++;
-      /* One failing string must not discard the strings that succeeded. */
-      return myMemoryOne(batch[i]).then(function (t) { results[i] = t; }, function () { results[i] = null; }).then(worker);
+      /* One failing string must not discard the strings that succeeded:
+         MyMemory first, then the Google endpoint, then give up (retried later). */
+      return myMemoryOne(batch[i]).catch(function () { return googleOne(batch[i]); }).then(function (t) { results[i] = t; }, function () { results[i] = null; }).then(worker);
     }
     return Promise.all([worker(), worker(), worker()]).then(function () { return results; });
   }

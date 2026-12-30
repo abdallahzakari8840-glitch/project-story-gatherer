@@ -15,11 +15,11 @@
     var fn = window.IMG_FILES && window.IMG_FILES[base];
     return fn ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fn) + '?width=1024' : u;
   }
-  H.localAsset = localAsset;
   function bridge() { try { return window.parent && window.parent !== window ? window.parent.civBridge : null; } catch (e) { return null; } }
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
   window.HADARAT = window.HADARAT || {};
   var H = window.HADARAT; H.q = q; H.qa = qa; H.esc = esc; H.bridge = bridge;
+  H.localAsset = localAsset;
   // Local logo files shipped in public/ (trimmed from the uploaded brand artwork),
   // so branding never depends on an external asset service.
   var LOGO = '/hadarat-logo.png';
