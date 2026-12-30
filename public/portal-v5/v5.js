@@ -6,12 +6,22 @@
   var q = function (s, r) { return (r || document).querySelector(s); };
   var qa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /* Old stored backgrounds may carry CDN asset URLs; serve the local copy. */
+  function localAsset(u) {
+    if (typeof u !== 'string') return u;
+    var i = u.indexOf('/assets-v1/');
+    if (i === -1) return u;
+    var base = u.slice(i + 11).split('/').pop();
+    var fn = window.IMG_FILES && window.IMG_FILES[base];
+    return fn ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fn) + '?width=1024' : u;
+  }
+  H.localAsset = localAsset;
   function bridge() { try { return window.parent && window.parent !== window ? window.parent.civBridge : null; } catch (e) { return null; } }
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
   window.HADARAT = window.HADARAT || {};
   var H = window.HADARAT; H.q = q; H.qa = qa; H.esc = esc; H.bridge = bridge;
   // Local logo files shipped in public/ (trimmed from the uploaded brand artwork),
-  // so branding never depends on Lovable's /__l5e asset service.
+  // so branding never depends on an external asset service.
   var LOGO = '/hadarat-logo.png';
   var MARK = '/hadarat-mark.png';
   H.LOGO = LOGO; H.MARK = MARK;
@@ -352,14 +362,14 @@
     var groups = [];
     civs.forEach(function (c) {
       var items = [];
-      (civGalleries[c.id] || []).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('data:') !== 0 && (u.indexOf('/__l5e/') !== -1 || u.indexOf('/images/') === 0 || u.indexOf('https://') === 0)) items.push({ url: u, label: it[1] }); });
+      (civGalleries[c.id] || []).forEach(function (it) { var u = wmDirect(it[0]); if (u && u.indexOf('data:') !== 0 && (u.indexOf('/images/') === 0 || u.indexOf('https://') === 0)) items.push({ url: u, label: it[1] }); });
       if (items.length) groups.push({ civ: c.name, items: items });
     });
     return groups;
   }
   function applyBg() {
     var u = ''; try { u = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
-    if (window.__fixL5e) u = window.__fixL5e(u);
+    u = localAsset(u);
     if (u) {
       document.body.classList.add('has-civ-bg');
       document.body.style.backgroundImage = 'url("' + u + '")';
@@ -404,7 +414,7 @@
     var type = localStorage.getItem('civSoundType') || 'soft';
     var vol = Number(localStorage.getItem('civSoundVolume') || '.045');
     var cur = ''; try { cur = localStorage.getItem('hadaratBg') || ''; } catch (e) {}
-    if (window.__fixL5e) cur = window.__fixL5e(cur);
+    cur = localAsset(cur);
     var choices = bgChoices();
     var soundTypes = [['soft', 'ناعم'], ['bell', 'جرس'], ['classic', 'كلاسيكي'], ['mechanical', 'ميكانيكي'], ['wood', 'خشبي']];
     var body = H.openOverlay('⚙️ الإعدادات',

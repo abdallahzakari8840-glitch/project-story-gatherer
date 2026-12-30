@@ -10,15 +10,13 @@ import {
 } from "ai";
 import { z } from "zod";
 
-import {
-  createLovableAiGatewayRunIdFetch,
-  getLovableAiGatewayRunId,
-  withLovableAiGatewayRunIdHeader,
-} from "./run-id.server";
 import { answerFromWikipedia, readWikipedia, searchWikipedia } from "./wikipedia.server";
 
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
-const MODEL = "openai/gpt-6-astra";
+// Any OpenAI-compatible chat endpoint can back Thoth: set AI_API_KEY (and
+// optionally AI_GATEWAY_URL / AI_MODEL) in the deployment environment.
+// Without a key the handler answers from Wikipedia instead of failing.
+const GATEWAY_URL = (process.env["AI_GATEWAY_URL"] ?? "https://api.openai.com/v1").replace(/\/+$/, "");
+const MODEL = process.env["AI_MODEL"] ?? "gpt-4o-mini";
 
 const INSTRUCTIONS = `أنت «تحوت»، إله الحكمة والمعرفة والكتابة عند المصريين القدماء، وتعمل مرشداً في موقع «حضارات» التعليمي.
 - تجيب عن أي سؤال في التاريخ والحضارات والآثار والجغرافيا (الدول، العواصم، الأنهار، الجبال، المناخ، الخرائط).
@@ -42,10 +40,10 @@ const bodySchema = z.object({
 });
 
 function getApiKey(): string | undefined {
-  const fromEnv = process.env["LOVABLE_API_KEY"]?.trim();
+  const fromEnv = process.env["AI_API_KEY"]?.trim();
   if (fromEnv) return fromEnv;
   // Some runtimes (Workers) expose bindings on globalThis instead of process.env.
-  const globalEnv = (globalThis as { LOVABLE_API_KEY?: unknown }).LOVABLE_API_KEY;
+  const globalEnv = (globalThis as { AI_API_KEY?: unknown }).AI_API_KEY;
   return typeof globalEnv === "string" && globalEnv.trim() ? globalEnv.trim() : undefined;
 }
 
@@ -108,10 +106,9 @@ export async function handleChat(request: Request) {
 
   const apiKey = getApiKey();
   if (!apiKey) {
-    // The gateway key is injected by the Lovable host; everywhere else
-    // (local dev, exported deployments, previews) it is absent. Answering
-    // from Wikipedia keeps Thoth useful instead of returning a dead 500.
-    console.warn("[chat] LOVABLE_API_KEY is not configured; answering from Wikipedia.");
+    // No AI key configured on this deployment. Answering from Wikipedia
+    // keeps Thoth useful instead of returning a dead 500.
+    console.warn("[chat] AI_API_KEY is not configured; answering from Wikipedia.");
     const answer = question
       ? await fallbackAnswer(question, language, parsed.context?.excerpt)
       : null;
@@ -134,16 +131,13 @@ export async function handleChat(request: Request) {
         }\nإن كان السؤال عن هذا الفصل فاستفد من المقتطف مع التحقق من ويكيبيديا.`
       : "";
 
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
   const provider = createOpenAI({
     baseURL: GATEWAY_URL,
     apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    fetch: runIdFetch.fetch,
   });
 
   const result = streamText({
-    model: provider.responses(MODEL),
+    model: provider.chat(MODEL),
     instructions: INSTRUCTIONS + languageNote + contextNote,
     messages: await convertToModelMessages(messages),
     abortSignal: request.signal,
@@ -179,20 +173,10 @@ export async function handleChat(request: Request) {
         },
       }),
     },
-    providerOptions: {
-      openai: {
-        store: false,
-        reasoningEffort: "low",
-        reasoningSummary: "auto",
-      },
-    },
     onError: ({ error }) => {
-      console.error("[chat] AI gateway stream failed; client will fall back to Wikipedia:", error);
+      console.error("[chat] AI stream failed; client will fall back to Wikipedia:", error);
     },
   });
 
-  return withLovableAiGatewayRunIdHeader(
-    result.toUIMessageStreamResponse({ originalMessages: messages, sendReasoning: false }),
-    runIdFetch,
-  );
+  return result.toUIMessageStreamResponse({ originalMessages: messages, sendReasoning: false });
 }

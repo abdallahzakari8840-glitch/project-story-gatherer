@@ -1,4 +1,4 @@
-// Browser-side narrator: streams Lovable AI speech chunk by chunk and exposes a live
+// Browser-side narrator: streams server speech chunk by chunk and exposes a live
 // loudness level so the Thoth model can move its beak while it talks.
 import { createParser } from "eventsource-parser";
 
@@ -265,7 +265,7 @@ class Narrator {
       await last;
     } catch (e) {
       if (controller.signal.aborted) return;
-      console.warn("Lovable AI speech unavailable, using the browser voice", e);
+      console.warn("Server speech unavailable, using the browser voice", e);
       // A failed later chunk may leave earlier audio scheduled; stop it before the fallback starts.
       this.stopBuffers();
       if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
@@ -415,8 +415,8 @@ function loadVoicesFor(synth: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> 
 }
 
 /**
- * Whether this deployment has cloud TTS configured (LOVABLE_API_KEY on the
- * server). Probed once at startup via GET /api/tts so narration in previews
+ * Whether this deployment has server TTS configured. Probed once at
+ * startup via GET /api/tts so narration everywhere else
  * and local dev skips the doomed POST and goes straight to browser voices.
  * null = not probed yet.
  */

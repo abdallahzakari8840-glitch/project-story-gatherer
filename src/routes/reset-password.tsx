@@ -1,8 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import mark from "@/assets/hadarat-logo.png.asset.json";
-import { lovableAssetUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,9 +74,6 @@ function ResetPassword() {
             const img = e.currentTarget;
             if (!img.dataset["fallback"]) {
               img.dataset["fallback"] = "1";
-              img.src = lovableAssetUrl(mark.url);
-            } else if (img.dataset["fallback"] === "1") {
-              img.dataset["fallback"] = "2";
               img.src = "/apple-touch-icon.png";
             }
           }}

@@ -1,18 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { streamResponseMock, GatewayErrorMock } = vi.hoisted(() => {
-  class GatewayErrorMock extends Error {
-    code = "configuration_error";
-    ids = { requestId: "test" };
-  }
-  return { streamResponseMock: vi.fn(), GatewayErrorMock };
-});
-
-vi.mock("@lovable.dev/ai-gateway", () => ({
-  streamResponse: streamResponseMock,
-  GatewayError: GatewayErrorMock,
-}));
-
 import { handleTranslate } from "./translate.server";
 
 function translateRequest(body: unknown) {
@@ -21,15 +8,6 @@ function translateRequest(body: unknown) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-}
-
-function gatewayStream(translations: string[]) {
-  return (async function* () {
-    yield {
-      type: "response.output_text.delta",
-      delta: JSON.stringify({ translations }),
-    };
-  })();
 }
 
 function stubMyMemory(translate: (q: string) => string) {
@@ -45,57 +23,27 @@ function stubMyMemory(translate: (q: string) => string) {
   return fetchMock;
 }
 
-const ORIGINAL_KEY = process.env["LOVABLE_API_KEY"];
 const ORIGINAL_EMAIL = process.env["MYMEMORY_EMAIL"];
 
 beforeEach(() => {
-  streamResponseMock.mockReset();
-  delete process.env["LOVABLE_API_KEY"];
   delete process.env["MYMEMORY_EMAIL"];
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  if (ORIGINAL_KEY === undefined) delete process.env["LOVABLE_API_KEY"];
-  else process.env["LOVABLE_API_KEY"] = ORIGINAL_KEY;
   if (ORIGINAL_EMAIL === undefined) delete process.env["MYMEMORY_EMAIL"];
   else process.env["MYMEMORY_EMAIL"] = ORIGINAL_EMAIL;
 });
 
 describe("handleTranslate", () => {
-  it("uses MyMemory when no gateway key is configured", async () => {
+  it("translates a batch through MyMemory preserving order", async () => {
     const fetchMock = stubMyMemory((q) => `EN:${q}`);
 
     const res = await handleTranslate(translateRequest({ texts: ["مرحبا", "حضارات"] }));
 
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toEqual({ translations: ["EN:مرحبا", "EN:حضارات"] });
-    expect(streamResponseMock).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("uses the gateway when a key is configured", async () => {
-    process.env["LOVABLE_API_KEY"] = "test-key";
-    streamResponseMock.mockResolvedValue(gatewayStream(["Hello", "Civilizations"]));
-    const fetchMock = stubMyMemory((q) => `EN:${q}`);
-
-    const res = await handleTranslate(translateRequest({ texts: ["مرحبا", "حضارات"] }));
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ translations: ["Hello", "Civilizations"] });
-    expect(streamResponseMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("falls back to MyMemory when the gateway fails", async () => {
-    process.env["LOVABLE_API_KEY"] = "test-key";
-    streamResponseMock.mockRejectedValue(new Error("gateway down"));
-    stubMyMemory((q) => `EN:${q}`);
-
-    const res = await handleTranslate(translateRequest({ texts: ["مرحبا"] }));
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ translations: ["EN:مرحبا"] });
   });
 
   it("splits long texts for MyMemory and rejoins them", async () => {

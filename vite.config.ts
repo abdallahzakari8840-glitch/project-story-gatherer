@@ -1,25 +1,28 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+// Standard TanStack Start + React + Tailwind build setup (no platform preset).
+// The nitro plugin produces the server output (.output); TanStack Start drives
+// SSR from src/server.ts via its `server.entry` option below.
+import { defineConfig } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { nitro } from "nitro/vite";
 
 export default defineConfig({
-  vite: {
-    server: {
-      // Accept the sandbox preview host (*.e2b.app); without this Vite
-      // rejects the preview request with a 403 and the app never loads.
-      allowedHosts: true,
-    },
-  },
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      // Build the server from src/server.ts (our SSR error wrapper) instead
+      // of the default generated entry.
+      server: { entry: "server" },
+    }),
+    viteReact(),
+    nitro(),
+  ],
+  // Resolve "@/*" path aliases from tsconfig.json natively (Vite 8).
+  resolve: { tsconfigPaths: true },
+  server: {
+    // Accept the sandbox preview host (*.e2b.app); without this Vite
+    // rejects the preview request with a 403 and the app never loads.
+    allowedHosts: true,
   },
 });
