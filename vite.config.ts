@@ -1,5 +1,5 @@
-// Standard TanStack Start + React + Tailwind build setup (no platform preset).
-// The nitro plugin produces the server output (.output); TanStack Start drives
+// Standard TanStack Start + React + Tailwind build setup.
+// The nitro plugin produces the server output; TanStack Start drives
 // SSR from src/server.ts via its `server.entry` option below.
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -16,7 +16,12 @@ export default defineConfig({
       server: { entry: "server" },
     }),
     viteReact(),
-    nitro(),
+    // Explicit Vercel preset so `bun run build` emits .vercel/output
+    // (serverless functions + static assets) that Vercel can serve.
+    // Without it the build falls back to a plain node-server bundle
+    // (.output/server/index.mjs) which Vercel does not run, leaving
+    // the deployed site blank. Dev/preview (vite dev) is unaffected.
+    nitro({ preset: "vercel" }),
   ],
   // Resolve "@/*" path aliases from tsconfig.json natively (Vite 8).
   resolve: { tsconfigPaths: true },
