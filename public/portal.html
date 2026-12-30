@@ -1987,7 +1987,11 @@ window.IMG_FILES = {"civ-c1bb2a3f0e81.webp": "Kheops-Pyramid.jpg", "civ-610bff7f
     }
     if (stage) return;
     var fb = wmFallbackFor(t.getAttribute('src') || t.src);
-    if (!fb) return;
+    if (!fb) {
+      t.setAttribute('data-img-fallback', 'svg');
+      try { if (typeof imgFallbackSrc === 'function') t.src = imgFallbackSrc(t.getAttribute('alt') || 'صورة'); } catch (err) { /* ignore */ }
+      return;
+    }
     t.setAttribute('data-img-fallback', 'wm');
     t.onerror = null;
     t.src = fb;
@@ -3747,25 +3751,25 @@ if(window.__civilizationExpansionV2)return;window.__civilizationExpansionV2=true
 const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const civs=(typeof civilizations!=='undefined'?civilizations:[]);
 const extra=[
-{id:'indus-map',name:'حضارة وادي السند',people:'شعوب مدن هارابا وموهينجو دارو',start:'نحو 2600 ق.م',end:'نحو 1900 ق.م',x:925,y:310,region:'آسيا',artifact:'أختام وادي السند',image:(window.IMG_MAP.r['indus-map']||'')},
-{id:'maya-map',name:'حضارة المايا',people:'شعوب المايا',start:'نحو 2000 ق.م',end:'استمرت مدنها حتى العصر الحديث',x:300,y:340,region:'أمريكا الشمالية',artifact:'معابد تيكال',image:(window.IMG_MAP.r['maya-map']||'')},
-{id:'aztec-map',name:'الحضارة الأزتكية',people:'المكسيكا (الأزتك)',start:'نحو 1325م',end:'1521م',x:330,y:390,region:'أمريكا الشمالية',artifact:'معبد تيمبلو مايور',image:(window.IMG_MAP.r['aztec-map']||'')},
-{id:'inca-map',name:'حضارة الإنكا',people:'شعب الإنكا',start:'نحو 1438م',end:'1533م',x:390,y:540,region:'أمريكا الجنوبية',artifact:'ماتشو بيتشو',image:(window.IMG_MAP.r['inca-map']||'')},
-{id:'mali-map',name:'إمبراطورية مالي',people:'شعوب الماندينغ',start:'نحو 1235م',end:'نحو 1600م',x:610,y:390,region:'أفريقيا',artifact:'مسجد جيني الكبير',image:(window.IMG_MAP.r['mali-map']||'')},
-{id:'japan-map',name:'اليابان الإمبراطورية القديمة',people:'الشعب الياباني',start:'نحو 300م (دولة ياماتو)',end:'استمرت وتحوّلت عبر العصور',x:1110,y:290,region:'آسيا',artifact:'معبد هوريو-جي',image:(window.IMG_MAP.r['japan-map']||'')},
-{id:'khmer-map',name:'إمبراطورية الخمير',people:'شعب الخمير',start:'802م',end:'1431م (نهاية مركزية أنغكور)',x:1030,y:405,region:'آسيا',artifact:'أنغكور وات',image:(window.IMG_MAP.r['khmer-map']||'')},
-{id:'olmec-map',name:'حضارة الأولمك',people:'شعوب الأولمك',start:'نحو 1500 ق.م',end:'نحو 400 ق.م',x:270,y:375,region:'أمريكا الشمالية',artifact:'الرؤوس الحجرية الضخمة',image:(window.IMG_MAP.r['olmec-map']||'')}
+{id:'indus-map',name:'حضارة وادي السند',people:'شعوب مدن هارابا وموهينجو دارو',start:'نحو 2600 ق.م',end:'نحو 1900 ق.م',x:925,y:310,region:'آسيا',artifact:'أختام وادي السند',image:(window.IMG_MAP.r['indus-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Mohenjodaro_-_view_of_the_stupa_mound.JPG?width=1024')},
+{id:'maya-map',name:'حضارة المايا',people:'شعوب المايا',start:'نحو 2000 ق.م',end:'استمرت مدنها حتى العصر الحديث',x:300,y:340,region:'أمريكا الشمالية',artifact:'معابد تيكال',image:(window.IMG_MAP.r['maya-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Tikal_3.jpg?width=1024')},
+{id:'aztec-map',name:'الحضارة الأزتكية',people:'المكسيكا (الأزتك)',start:'نحو 1325م',end:'1521م',x:330,y:390,region:'أمريكا الشمالية',artifact:'معبد تيمبلو مايور',image:(window.IMG_MAP.r['aztec-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Monolito_de_la_Piedra_del_Sol.jpg?width=1024')},
+{id:'inca-map',name:'حضارة الإنكا',people:'شعب الإنكا',start:'نحو 1438م',end:'1533م',x:390,y:540,region:'أمريكا الجنوبية',artifact:'ماتشو بيتشو',image:(window.IMG_MAP.r['inca-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Machu_Picchu%2C_2023_%28012%29.jpg?width=1024')},
+{id:'mali-map',name:'إمبراطورية مالي',people:'شعوب الماندينغ',start:'نحو 1235م',end:'نحو 1600م',x:610,y:390,region:'أفريقيا',artifact:'مسجد جيني الكبير',image:(window.IMG_MAP.r['mali-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Djenne_great_mud_mosque.jpg?width=1024')},
+{id:'japan-map',name:'اليابان الإمبراطورية القديمة',people:'الشعب الياباني',start:'نحو 300م (دولة ياماتو)',end:'استمرت وتحوّلت عبر العصور',x:1110,y:290,region:'آسيا',artifact:'معبد هوريو-جي',image:(window.IMG_MAP.r['japan-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Horyu-ji11s3200.jpg?width=1024')},
+{id:'khmer-map',name:'إمبراطورية الخمير',people:'شعب الخمير',start:'802م',end:'1431م (نهاية مركزية أنغكور)',x:1030,y:405,region:'آسيا',artifact:'أنغكور وات',image:(window.IMG_MAP.r['khmer-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/Angkor_Wat.jpg?width=1024')},
+{id:'olmec-map',name:'حضارة الأولمك',people:'شعوب الأولمك',start:'نحو 1500 ق.م',end:'نحو 400 ق.م',x:270,y:375,region:'أمريكا الشمالية',artifact:'الرؤوس الحجرية الضخمة',image:(window.IMG_MAP.r['olmec-map']||'https://commons.wikimedia.org/wiki/Special:FilePath/San_Lorenzo_Monument_4_crop.jpg?width=1024')}
 ];
 const base=[
-['egypt','المصريون القدماء','نحو 3100 ق.م','30 ق.م','تمثال أبو الهول','https://commons.wikimedia.org/wiki/Special:FilePath/Great_Sphinx_of_Giza_May_2015.JPG',770,340,'أفريقيا'],
-['mesopotamia','السومريون والأكديون والبابليون والآشوريون','نحو 3500 ق.م','539 ق.م (سقوط بابل)','بوابة عشتار','https://commons.wikimedia.org/wiki/Special:FilePath/Ishtar_Gate_at_Pergamon_Museum.jpg',835,305,'آسيا'],
-['islamic','شعوب العالم العربي والإسلامي','القرن 7م','مستمرة بأشكال متعددة','قبة الصخرة','https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_the_Rock%2C_Jerusalem.jpg',800,330,'آسيا وأفريقيا'],
-['greece','اليونانيون القدماء','نحو 800 ق.م','146 ق.م (خضوع اليونان لروما)','البارثينون','https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg',725,255,'أوروبا'],
-['rome','الرومان','753 ق.م (تقليديًا)','476م (سقوط الإمبراطورية الغربية)','الكولوسيوم','https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome,_Italy_-_April_2007.jpg',700,280,'أوروبا'],
-['china','الشعوب الصينية','نحو 1600 ق.م (شانغ)','1912م (نهاية الحكم الإمبراطوري)','سور الصين العظيم','https://commons.wikimedia.org/wiki/Special:FilePath/GreatWall_ Badaling.jpg',1010,270,'آسيا'],
-['industrial','شعوب أوروبا الصناعية','القرن 18م','مستمرة حتى العصر الحديث','محطة قطار/مصنع تاريخي','https://commons.wikimedia.org/wiki/Special:FilePath/Quarry_Bank_Mill.jpg',680,190,'أوروبا']
+['egypt','المصريون القدماء','نحو 3100 ق.م','30 ق.م','تمثال أبو الهول','https://commons.wikimedia.org/wiki/Special:FilePath/Great_Sphinx_of_Giza_May_2015.JPG?width=1024',770,340,'أفريقيا'],
+['mesopotamia','السومريون والأكديون والبابليون والآشوريون','نحو 3500 ق.م','539 ق.م (سقوط بابل)','بوابة عشتار','https://commons.wikimedia.org/wiki/Special:FilePath/Pergamonmuseum_Babylon_Ischtar-Tor.jpg?width=1024',835,305,'آسيا'],
+['islamic','شعوب العالم العربي والإسلامي','القرن 7م','مستمرة بأشكال متعددة','قبة الصخرة','https://commons.wikimedia.org/wiki/Special:FilePath/Dome_of_the_Rock,_Jerusalem.jpg?width=1024',800,330,'آسيا وأفريقيا'],
+['greece','اليونانيون القدماء','نحو 800 ق.م','146 ق.م (خضوع اليونان لروما)','البارثينون','https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg?width=1024',725,255,'أوروبا'],
+['rome','الرومان','753 ق.م (تقليديًا)','476م (سقوط الإمبراطورية الغربية)','الكولوسيوم','https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_in_Rome,_Italy_-_April_2007.jpg?width=1024',700,280,'أوروبا'],
+['china','الشعوب الصينية','نحو 1600 ق.م (شانغ)','1912م (نهاية الحكم الإمبراطوري)','سور الصين العظيم','https://commons.wikimedia.org/wiki/Special:FilePath/GreatWall_Badaling.jpg?width=1024',1010,270,'آسيا'],
+['industrial','شعوب أوروبا الصناعية','القرن 18م','مستمرة حتى العصر الحديث','محطة قطار/مصنع تاريخي','https://commons.wikimedia.org/wiki/Special:FilePath/Quarry_Bank_Mill.jpg?width=1024',680,190,'أوروبا']
 ];
-/*records*/const records=base.map(a=>({id:a[0],name:civs.find(c=>c.id===a[0])?.name||a[1],people:a[1],start:a[2],end:a[3],artifact:a[4],image:(window.IMG_MAP.r[a[0]]||imgFallbackSrc(a[4])),x:a[6],y:a[7],region:a[8],course:true})).concat(extra);
+/*records*/const records=base.map(a=>({id:a[0],name:civs.find(c=>c.id===a[0])?.name||a[1],people:a[1],start:a[2],end:a[3],artifact:a[4],image:(window.IMG_MAP.r[a[0]]||a[5]||imgFallbackSrc(a[4])),x:a[6],y:a[7],region:a[8],course:true})).concat(extra);
 // Add two additional question-bank entries to every chapter, so each chapter has at least five options.
 civs.forEach(c=>(c.chapters||[]).forEach((ch,i)=>{ch.quiz=ch.quiz||[];while(ch.quiz.length<5){let n=ch.quiz.length+1;ch.quiz.push({q:n===4?'أي عبارة تصف موضوع هذا الفصل بشكل أدق؟':'ما الذي يساعدنا على فهم حياة الناس في هذا العصر؟',options:n===4?[ch.title,'تاريخ حضارة أخرى','موضوع جغرافي حديث','قصة خيالية لا صلة لها بالفصل']:[ 'دراسة الآثار والنصوص والعادات','الاعتماد على التخمين فقط','إهمال الأدلة التاريخية','استخدام معلومات من عصر مختلف'],answer:0});}}));
 // Sound feedback for all interactive buttons (toggle in settings).
