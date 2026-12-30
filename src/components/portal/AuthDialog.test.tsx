@@ -62,7 +62,7 @@ describe("AuthDialog (email code login)", () => {
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
     expect(screen.getByText("Continue with Google")).toBeTruthy();
     expect(screen.getByText("Email")).toBeTruthy();
-    expect(screen.getByText("or continue with email")).toBeTruthy();
+    expect(screen.getByText("or continue with")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send code to my email" })).toBeTruthy();
     expect(screen.queryByLabelText("Password")).toBeNull();
   });
@@ -109,8 +109,8 @@ describe("AuthDialog (email code login)", () => {
       options: { shouldCreateUser: true },
     });
 
+    // Six digits auto-submit (the button shows "Please wait…" while verifying).
     fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify code and sign in" }));
 
     await vi.waitFor(() => {
       expect(supabaseAuthMock.verifyOtp).toHaveBeenCalledWith({ email: "a@b.com", token: "123456", type: "email" });
@@ -128,8 +128,8 @@ describe("AuthDialog (email code login)", () => {
     fireEvent.click(screen.getByRole("button", { name: "أرسل الرمز إلى بريدي" }));
     expect(await screen.findByRole("heading", { name: "أدخل رمز التحقق" })).toBeTruthy();
 
+    // Six digits auto-submit.
     fireEvent.change(screen.getByLabelText("رمز التحقق"), { target: { value: "000000" } });
-    fireEvent.click(screen.getByRole("button", { name: "تأكيد الرمز والدخول" }));
 
     expect(await screen.findByText(/غير صحيح أو انتهت صلاحيته/)).toBeTruthy();
   });
@@ -155,5 +155,28 @@ describe("AuthDialog (email code login)", () => {
 
     expect(await screen.findByText(/تم إلغاء تسجيل الدخول بجوجل/)).toBeTruthy();
     expect(localStorage.getItem("hadaratAuthError")).toBeNull();
+  });
+
+  it("accepts Arabic-Indic digits and auto-submits at six digits", async () => {
+    const onOpenChange = vi.fn();
+    render(<AuthDialog open onOpenChange={onOpenChange} language="en" />);
+
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send code to my email" }));
+    expect(await screen.findByRole("heading", { name: "Enter verification code" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Verification code"), { target: { value: "١٢٣٤٥٦" } });
+
+    await vi.waitFor(() => {
+      expect(supabaseAuthMock.verifyOtp).toHaveBeenCalledWith({ email: "a@b.com", token: "123456", type: "email" });
+    });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("puts the email-code form before the Google alternative", () => {
+    render(<AuthDialog open onOpenChange={() => {}} language="en" />);
+    const sendBtn = screen.getByRole("button", { name: "Send code to my email" });
+    const googleBtn = screen.getByText("Continue with Google");
+    expect(sendBtn.compareDocumentPosition(googleBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

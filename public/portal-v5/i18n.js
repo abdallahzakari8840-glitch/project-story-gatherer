@@ -18,13 +18,95 @@
     'الفصل التالي ←': 'Next chapter →', 'العودة للفصل': 'Back to chapter',
     'استمع إلى الفصل': 'Listen to the chapter', 'إيقاف القراءة': 'Stop reading', 'جارٍ تجهيز الصوت…': 'Preparing audio…',
     'جمع كل الموارد': 'Collect all resources', 'ابنِ حضارتك': 'Build Your Civilization', 'يوم من حياتك': 'A Day in Your Life',
-    'إخفاء الحدود': 'Hide borders', 'لم تُحدَّد أي حضارة بعد.': 'No civilization selected yet.'
+    'إخفاء الحدود': 'Hide borders', 'لم تُحدَّد أي حضارة بعد.': 'No civilization selected yet.',
+    '🗺️ خريطة الحضارات عبر الزمن': 'Civilizations Map Through Time',
+    'لا تظهر أي حدود عند فتح الخريطة. اختر حضارة من الأزرار، ثم حرّك شريط الزمن لترى توسعها وانكماشها، واضغط أيقونتها لعرض صورها ووصفها.': 'No borders are shown when the map opens. Pick a civilization from the buttons, move the time slider to watch it expand and shrink, and click its icon for photos and its story.',
+    '✕ من دون حدود': '✕ No borders',
+    'العاصمة أو المركز:': 'Capital / center:',
+    'الحدود التاريخية تقريبية وتتغير مع الأزمنة؛ الحدود الحالية لا تُظهرها هذه الخريطة.': 'Historical borders are approximate and change over time; this map does not show current borders.',
+    'ادخل حضارة': 'Enter civilization',
+    'معلم من': 'Landmark of',
+    '· نسخة مصغرة': '· Resized copy',
+    'جارٍ تجهيز الخريطة والعصور التاريخية…': 'Preparing the map and historical eras…',
+    'تعذر تحميل بيانات الحدود التاريخية. أعد فتح الخريطة للمحاولة.': 'Could not load the historical border data. Reopen the map to try again.',
+    'خريطة تاريخية تفاعلية': 'Interactive historical map',
+    'العصر السابق': 'Previous era',
+    'اختر العصر': 'Choose era',
+    'العصر التالي': 'Next era',
+    'مصر الفرعونية': 'Pharaonic Egypt',
+    '3100–30 ق.م': '3100–30 BC',
+    'منف ثم طيبة': 'Memphis, then Thebes',
+    'نشأت مصر حول نهر النيل ووُحدت نحو 3100 ق.م. اشتهرت بالأهرامات والكتابة الهيروغليفية والمعابد.': 'Egypt arose around the Nile and was united around 3100 BC. Famous for the pyramids, hieroglyphic writing, and temples.',
+    'بلاد الرافدين': 'Mesopotamia',
+    '3500–539 ق.م': '3500–539 BC',
+    'بين دجلة والفرات قامت مدن سومر وأكد وبابل وآشور، وفيها ازدهرت الكتابة المسمارية والقوانين.': 'Between the Tigris and Euphrates stood the cities of Sumer, Akkad, Babylon, and Assyria, where cuneiform writing and law codes flourished.',
+    'اليونان القديمة': 'Ancient Greece',
+    '800–146 ق.م': '800–146 BC',
+    'أثينا ومدن أخرى': 'Athens and other cities',
+    'مدن مستقلة أنتجت الفلسفة والمسرح والديمقراطية الأثينية وعلوم الهندسة.': 'Independent cities produced philosophy, theatre, Athenian democracy, and geometry.',
+    'روما': 'Rome',
+    '753 ق.م–476م': '753 BC – AD 476',
+    'امتدت روما حول المتوسط وتركت القانون والطرق واللغة اللاتينية ونظام الحكم الجمهوري والإمبراطوري.': 'Rome spread around the Mediterranean, leaving law, roads, the Latin language, and republican and imperial government.',
+    'الصين القديمة': 'Ancient China',
+    '2070 ق.م–1912م': '2070 BC – AD 1912',
+    'تغيرت حسب الأسرة': 'Changed by dynasty',
+    'حضارة الأسر الحاكمة: الورق والبوصلة والبارود والطباعة والحرير والفكر الكونفوشي.': 'A civilization of ruling dynasties: paper, compass, gunpowder, printing, silk, and Confucian thought.',
+    'الحضارة الإسلامية': 'Islamic Civilization',
+    '622م فصاعداً': 'From AD 622 onward',
+    'بغداد ودمشق وقرطبة': 'Baghdad, Damascus, and Córdoba',
+    'حضارة ربطت آسيا وأفريقيا وأوروبا بالتجارة والعلم والعمارة والترجمة.': 'A civilization linking Asia, Africa, and Europe through trade, science, architecture, and translation.',
+    'الثورة الصناعية': 'The Industrial Revolution',
+    '1760–1914م': '1760–1914',
+    'لندن ومانشستر': 'London and Manchester',
+    'تحول الإنتاج إلى المصانع والآلات البخارية وبدأت في بريطانيا قبل أن تنتشر عالمياً.': 'Production shifted to factories and steam machines, beginning in Britain before spreading worldwide.',
+    'وادي السند': 'Indus Valley',
+    '3300–1300 ق.م': '3300–1300 BC',
+    'هارابا وموهينجو دارو': 'Harappa and Mohenjo-daro',
+    'حضارة مدن مخططة وصرف صحي متقدم وأوزان موحدة في باكستان وشمال غرب الهند.': 'A civilization of planned cities, advanced drainage, and standardized weights in Pakistan and northwest India.',
+    'المايا': 'The Maya',
+    '2000 ق.م–1520م': '2000 BC – AD 1520',
+    'تيكال وشيتشن إيتزا': 'Tikal and Chichén Itzá',
+    'حضارة أمريكية اشتهرت بالكتابة والتقويم والفلك والمدن الهرمية.': 'A Mesoamerican civilization famed for writing, calendars, astronomy, and pyramid cities.',
+    'الأزتك': 'The Aztecs',
+    '1428–1521م': '1428–1521',
+    'تينوختيتلان': 'Tenochtitlan',
+    'تحالف مدن في وسط المكسيك عاصمته تينوختيتلان، التي بُنيت فوق بحيرة تيكسكوكو.': 'A city-state alliance in central Mexico whose capital, Tenochtitlan, was built on Lake Texcoco.',
+    'الإنكا': 'The Inca',
+    '1438–1533م': '1438–1533',
+    'كوسكو': 'Cusco',
+    'دولة الأنديز الواسعة وشبكة طرقها ومبانيها الحجرية المتقنة.': 'The vast Andean state with its road network and masterful stone buildings.',
+    'إمبراطورية مالي': 'Mali Empire',
+    '1235–1600م': '1235–1600',
+    'نياني': 'Niani',
+    'إمبراطورية غرب أفريقية اشتهرت بالذهب وطرق التجارة وتمبكتو ومنسا موسى.': 'A West African empire famed for gold, trade routes, Timbuktu, and Mansa Musa.',
+    'اليابان القديمة': 'Ancient Japan',
+    '300 ق.م فصاعداً': 'From 300 BC onward',
+    'كيوتو ونارا': 'Kyoto and Nara',
+    'تطورت الدولة اليابانية عبر البلاط الإمبراطوري والساموراي والبوذية والشنتو.': 'The state developed through the imperial court, the samurai, Buddhism, and Shinto.',
+    'الخمير': 'The Khmer',
+    '802–1431م': '802–1431',
+    'أنغكور': 'Angkor',
+    'إمبراطورية جنوب شرق آسيا وصاحبة معبد أنغكور وات وأنظمة الري المتطورة.': 'A Southeast Asian empire famed for Angkor Wat and its irrigation systems.',
+    'الأولمك': 'The Olmec',
+    '1500–400 ق.م': '1500–400 BC',
+    'سان لورينسو ولافينتا': 'San Lorenzo and La Venta',
+    'من أقدم حضارات أمريكا الوسطى، اشتهرت بالرؤوس الحجرية الضخمة والفن والتجارة.': 'Among the earliest Mesoamerican civilizations, known for colossal stone heads, art, and trade.'
   };
   Object.keys(COMMON).forEach(function (k) { cache[k] = COMMON[k]; });
   function saveCache() {
     try {
       var keys = Object.keys(cache);
-      if (keys.length > 6000) keys.slice(0, keys.length - 4500).forEach(function (k) { delete cache[k]; });
+      if (keys.length > 6000) {
+        /* Trim the oldest machine-translated strings first, but always keep
+           the built-in COMMON dictionary: it is inserted first, so a naive
+           oldest-first trim evicts it precisely when the cache fills up —
+           and later-rendered UI (e.g. map markers) then loses its instant
+           translations. */
+        var budget = keys.length - 4500, removed = 0;
+        for (var i = 0; i < keys.length && removed < budget; i++) {
+          if (COMMON[keys[i]] === undefined) { delete cache[keys[i]]; removed++; }
+        }
+      }
       localStorage.setItem('hadaratEnCacheV1', JSON.stringify(cache));
     } catch (e) {}
   }
@@ -92,8 +174,9 @@
         var original = saved[a];
         if (lang === 'ar') { if (el.getAttribute(a) !== original) el.setAttribute(a, original); }
         else if (translatable(original)) {
-          if (cache[original] && el.getAttribute(a) !== cache[original]) el.setAttribute(a, cache[original]);
-          else if (!retryAt[original] || retryAt[original] <= Date.now()) queued[original] = true;
+          if (cache[original]) {
+            if (el.getAttribute(a) !== cache[original]) el.setAttribute(a, cache[original]);
+          } else if (!retryAt[original] || retryAt[original] <= Date.now()) queued[original] = true;
         }
       });
       attrs.set(el, saved);
@@ -186,15 +269,30 @@
       schedule();
     }, delay);
   }
-  function useTranslations(batch, translations) {
+  function useTranslations(batch, translations, retried) {
     var failed = [];
     batch.forEach(function (s, i) {
       var t = translations[i];
-      if (t == null) failed.push(s); else cache[s] = t;
+      /* Built-in dictionary entries always win over machine translation. */
+      if (t == null) failed.push(s); else if (COMMON[s] === undefined) cache[s] = t;
     });
     saveCache();
-    if (failed.length) requeueWithBackoff(failed);
     if (lang === 'en') apply();
+    if (!failed.length) return;
+    if (retried) { requeueWithBackoff(failed); return; }
+    /* The server answered but could not translate these strings (its own
+       quota/network is down): retry just them from the browser before
+       backing off, instead of leaving the UI stuck in Arabic. */
+    myMemoryBatch(failed).then(function (retry) {
+      var still = [];
+      failed.forEach(function (s, i) {
+        var t = retry[i];
+        if (t == null) still.push(s); else if (COMMON[s] === undefined) cache[s] = t;
+      });
+      saveCache();
+      if (still.length) requeueWithBackoff(still);
+      if (lang === 'en') apply();
+    });
   }
   function flush() {
     timer = 0;
@@ -212,7 +310,7 @@
         if (!data.translations || data.translations.length !== batch.length) throw Error('translation');
         useTranslations(batch, data.translations);
       })
-      .catch(function () { return myMemoryBatch(batch).then(function (translations) { useTranslations(batch, translations); }); })
+      .catch(function () { return myMemoryBatch(batch).then(function (translations) { useTranslations(batch, translations, true); }); })
       .catch(function () { requeueWithBackoff(batch); updateButton(); })
       .finally(function () { running = false; updateButton(); if (Object.keys(queued).length) schedule(); });
   }

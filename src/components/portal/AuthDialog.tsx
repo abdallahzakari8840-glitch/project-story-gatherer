@@ -163,9 +163,16 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
     }
   }
 
-  async function submitCode(e: React.FormEvent) {
-    e.preventDefault();
-    const token = code.trim();
+  // Accept Western, Arabic-Indic (٠١٢) and Persian digits alike: Egyptian
+  // keyboards often produce the latter two while typing a code from email.
+  const normalizeCodeDigits = (v: string) =>
+    v
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/\D/g, "");
+
+  async function verifyWith(tokenRaw: string) {
+    const token = tokenRaw.trim();
     if (token.length < 4) {
       setMsg({ ok: false, text: t("أدخل الرمز المُرسل إلى بريدك أولاً.", "Enter the code sent to your email first.") });
       return;
@@ -181,6 +188,11 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
     } finally {
       setBusy(false);
     }
+  }
+
+  async function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    await verifyWith(code);
   }
 
   function backToEmail() {
@@ -245,15 +257,6 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
           </DialogDescription>
         </DialogHeader>
 
-        {step === "email" && (
-          <>
-            <GoogleButton onClick={google} disabled={busy} label={t("المتابعة باستخدام Google", "Continue with Google")} />
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="h-px flex-1 bg-border" /> {t("أو بالبريد الإلكتروني", "or continue with email")} <span className="h-px flex-1 bg-border" />
-            </div>
-          </>
-        )}
-
         {step === "email" ? (
           <form onSubmit={submitEmail} className="space-y-3">
             <div className="space-y-1.5">
@@ -284,7 +287,11 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
                 required
                 maxLength={10}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => {
+                  const next = normalizeCodeDigits(e.target.value);
+                  setCode(next);
+                  if (next.length === 6) void verifyWith(next);
+                }}
                 className="text-center font-mono text-lg tracking-[0.4em]"
                 placeholder="••••••"
               />
@@ -303,6 +310,15 @@ export function AuthDialog({ open, onOpenChange, initialMode = "signin", languag
             </div>
             <p className="text-center text-xs text-muted-foreground">{t("لم يصلك الرمز؟ راجع البريد غير المرغوب (Spam) أيضاً.", "Didn't get the code? Check your Spam folder too.")}</p>
           </form>
+        )}
+
+        {step === "email" && (
+          <>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" /> {t("أو تابع باستخدام", "or continue with")} <span className="h-px flex-1 bg-border" />
+            </div>
+            <GoogleButton onClick={google} disabled={busy} label={t("المتابعة باستخدام Google", "Continue with Google")} />
+          </>
         )}
       </DialogContent>
     </Dialog>
