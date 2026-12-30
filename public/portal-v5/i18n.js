@@ -90,7 +90,75 @@
     'الأولمك': 'The Olmec',
     '1500–400 ق.م': '1500–400 BC',
     'سان لورينسو ولافينتا': 'San Lorenzo and La Venta',
-    'من أقدم حضارات أمريكا الوسطى، اشتهرت بالرؤوس الحجرية الضخمة والفن والتجارة.': 'Among the earliest Mesoamerican civilizations, known for colossal stone heads, art, and trade.'
+    'من أقدم حضارات أمريكا الوسطى، اشتهرت بالرؤوس الحجرية الضخمة والفن والتجارة.': 'Among the earliest Mesoamerican civilizations, known for colossal stone heads, art, and trade.',
+ 'نحو 3000 ق.م': 'c. 3000 BC', 'توحيد القطرين وبداية الدولة المصرية.': 'The unification of the two lands and the beginning of the Egyptian state.',
+ 'نحو 2000 ق.م': 'c. 2000 BC', 'الدولة الوسطى واستقرار النيل.': 'The Middle Kingdom and the stability of the Nile.',
+ 'نحو 1500 ق.م': 'c. 1500 BC', 'اتساع الدولة الحديثة في عصر الإمبراطورية.': 'The expansion of the New Kingdom in the imperial age.',
+ 'نحو 1000 ق.م': 'c. 1000 BC', 'تراجع النفوذ بعد عصر الرعامسة.': 'Declining influence after the Ramesside age.',
+ 'نحو 700 ق.م': 'c. 700 BC', 'مصر في عصر الأسرة الخامسة والعشرين.': 'Egypt in the era of the Twenty-fifth Dynasty.',
+ 'مدن سومر الأولى ودولة أور.': 'The first Sumerian cities and the state of Ur.', 'أور في عصر سلالة أور الثالثة.': 'Ur in the age of the Third Dynasty of Ur.',
+ 'بابل وآشور كقوتين إقليميتين.': 'Babylon and Assyria as regional powers.', 'القوى الرافدية قبل الازدهار الآشوري المتأخر.': 'Mesopotamian powers before the late Assyrian flowering.',
+ 'اتساع آشور وبابل بين دجلة والفرات.': 'The expansion of Assyria and Babylon between the Tigris and the Euphrates.', 'نواة المدن اليونانية الأولى.': 'The nucleus of the first Greek cities.',
+ 'نحو 500 ق.م': 'c. 500 BC', 'المدن والمستعمرات اليونانية.': 'Greek cities and colonies.',
+ 'نحو 400 ق.م': 'c. 400 BC', 'أثينا وإسبرطة والعالم اليوناني.': 'Athens, Sparta, and the Greek world.',
+ 'نحو 323 ق.م': 'c. 323 BC', 'اليونان في نهاية عصر الإسكندر.': 'Greece at the end of the age of Alexander.',
+ 'نحو 200 ق.م': 'c. 200 BC', 'مقدونيا والرابطة الهيلينية.': 'Macedonia and the Hellenistic League.',
+ 'روما المدينة في بداية الجمهورية.': 'Rome the city at the start of the Republic.', 'الجمهورية الرومانية في إيطاليا.': 'The Roman Republic in Italy.',
+ 'روما بعد السيطرة على معظم إيطاليا.': 'Rome after gaining control of most of Italy.', 'نحو 100م': 'c. AD 100',
+ 'الإمبراطورية الرومانية قرب أقصى اتساعها.': 'The Roman Empire near its greatest extent.', 'نحو 200م': 'c. AD 200',
+ 'الإمبراطورية في العصر الأنطوني والسيفيري.': 'The Empire in the Antonine and Severan age.', 'نحو 500م': 'c. AD 500',
+ 'الأراضي الغربية قرب نهاية الإمبراطورية الغربية.': 'The western lands near the end of the Western Empire.', 'نحو 700م': 'c. AD 700',
+ 'الدولة الأموية في أوج اتساعها.': 'The Umayyad state at its greatest extent.', 'نحو 800م': 'c. AD 800',
+ 'الخلافة العباسية وعاصمتها بغداد.': 'The Abbasid Caliphate and its capital Baghdad.', 'نحو 1000م': 'c. AD 1000',
+ 'الدولة الفاطمية وخلافة قرطبة.': 'The Fatimid state and the Caliphate of Cordoba.', 'نحو 1200م': 'c. AD 1200',
+ 'دولة الموحدين في المغرب والأندلس.': 'The Almohad state in Morocco and al-Andalus.', 'أسرة هان بعد توحيد الصين.': 'The Han dynasty after the unification of China.',
+ 'هان الغربية في مرحلة الاتساع.': 'Western Han in its expansion phase.', 'هان الشرقية قرب نهاية حكمها.': 'Eastern Han near the end of its rule.',
+ 'إمبراطورية سونغ.': 'The Song Empire.', 'سونغ الجنوبية في جنوب الصين.': 'Southern Song in southern China.',
+ 'نحو 1500م': 'c. AD 1500', 'الصين في عصر مينغ.': 'China in the Ming age.',
+ 'نحو 1600م': 'c. AD 1600', 'مينغ المتأخرة.': 'Late Ming.',
+ 'نحو 1800م': 'c. AD 1800', 'المملكة المتحدة مع بداية التحول الصناعي الواسع.': 'The United Kingdom at the start of the broad industrial transformation.',
+ 'نحو 1880م': 'c. AD 1880', 'بريطانيا في ذروة قوتها الصناعية والبحرية.': 'Britain at the height of its industrial and naval power.',
+ 'بدايات الحضرية في وادي السند.': 'The beginnings of urban life in the Indus Valley.', 'شبكة المدن في حضارة وادي السند.': 'The city network of the Indus Valley civilization.',
+ 'مراكز المايا قبل الكلاسيكية.': 'Preclassic Maya centers.', 'مدن المايا في العصر الكلاسيكي.': 'Maya cities in the Classic period.',
+ 'ذروة عدد من مدن المايا الكلاسيكية.': 'The peak of several Classic Maya cities.', 'مدن المايا بعد الكلاسيكية.': 'Postclassic Maya cities.',
+ 'نحو 1400م': 'c. AD 1400', 'النواة المكسيكية حول تينوختيتلان قبل التحالف الثلاثي؛ النواة تقريبية.': 'The Mexican nucleus around Tenochtitlan before the Triple Alliance; the nucleus is approximate.',
+ 'الإمبراطورية الأزتكية في عصر التحالف الثلاثي.': 'The Aztec Empire in the age of the Triple Alliance.', 'النواة حول كوسكو قبل توسع باشاكوتي؛ النواة تقريبية.': 'The nucleus around Cusco before the expansion of Pachacuti; the nucleus is approximate.',
+ 'تاوانتينسيو: شبكة الإمبراطورية في الأنديز.': 'Tawantinsuyu: the imperial network in the Andes.', 'النواة المبكرة لمالي في السودان الغربي.': 'The early nucleus of Mali in the western Sudan.',
+ 'مالي قبل ذروتها الكبرى.': 'Mali before its great peak.', 'نحو 1300م': 'c. AD 1300',
+ 'إمبراطورية مالي في أوجها.': 'The Mali Empire at its height.', 'مالي بعد عصر منسا موسى.': 'Mali after the age of Mansa Musa.',
+ 'انكماش مالي مع صعود سونغاي.': 'The contraction of Mali with the rise of Songhai.', 'ياماتو ومرحلة تشكل الدولة اليابانية.': 'Yamato and the formation of the Japanese state.',
+ 'اليابان في عصر نارا وبداية هيأن.': 'Japan in the Nara period and the early Heian.', 'اليابان الإمبراطورية في عصر فوجيوارا.': 'Imperial Japan in the Fujiwara age.',
+ 'شوغونية كاماكورا.': 'The Kamakura shogunate.', 'الأقاليم اليابانية قبل التوحيد.': 'The Japanese provinces before unification.',
+ 'الإمبراطورية الخميرية وعاصمتها أنغكور.': 'The Khmer Empire and its capital Angkor.', 'أنغكور في أقصى اتساع الخمير.': 'Angkor at the greatest extent of the Khmer.',
+ 'تراجع النفوذ الخميري الإقليمي.': 'The decline of Khmer regional influence.', 'المراكز الأولمكية المبكرة على خليج المكسيك.': 'Early Olmec centers on the Gulf of Mexico.',
+ 'ذروة سان لورينسو ثم لافينتا.': 'The peak of San Lorenzo, then La Venta.', 'النفوذ الأولمكي المتأخر.': 'Late Olmec influence.',
+ 'نهاية الثقافة الأولمكية.': 'The end of the Olmec culture.', 'أطلال موهينجو دارو؛ التل البوذي الظاهر أضيف بعد حضارة السند': 'Ruins of Mohenjo-daro; the Buddhist mound seen here was added after the Indus civilization.',
+ 'أطلال هارابا في باكستان': 'Ruins of Harappa in Pakistan.', 'معبد المايا في تيكال، غواتيمالا': 'Maya temple at Tikal, Guatemala.',
+ 'هرم كوكولكان في شيتشن إيتزا، المكسيك': 'Pyramid of Kukulkan at Chichen Itza, Mexico.', 'حجر الشمس الأزتكي في المتحف الوطني للأنثروبولوجيا': 'The Aztec Sun Stone at the National Museum of Anthropology.',
+ 'نموذج للمعبد الكبير في تينوختيتلان': 'Model of the Great Temple of Tenochtitlan.', 'مدينة ماتشو بيتشو في جبال الأنديز، بيرو': 'The city of Machu Picchu in the Andes mountains, Peru.',
+ 'جدران ساكسايهوامان الحجرية قرب كوسكو': 'The stone walls of Sacsayhuaman near Cusco.', 'جامع جينيه الكبير؛ المبنى الحالي أُعيد بناؤه عام 1907': 'The Great Mosque of Djenne; the current building was rebuilt in 1907.',
+ 'جامع جنقربر في تمبكتو، من معالم عصر مالي': 'The Sankore Mosque in Timbuktu, a landmark of the Mali age.', 'معبد هوريوجي البوذي في نارا': 'Horyu-ji Buddhist temple in Nara.',
+ 'الجناح الذهبي كينكاكوجي في كيوتو': 'The Golden Pavilion Kinkaku-ji in Kyoto.', 'معبد أنغكور وات في كمبوديا': 'Angkor Wat temple in Cambodia.',
+ 'معبد بايون في أنغكور توم': 'Bayon temple in Angkor Thom.', 'رأس أولمكي ضخم من سان لورينسو': 'Colossal Olmec head from San Lorenzo.',
+ 'الهرم الترابي في موقع لا فينتا': 'The earthen pyramid at the La Venta site.', 'الهرم الأكبر (هرم خوفو) في الجيزة': 'The Great Pyramid (Pyramid of Khufu) at Giza.',
+ 'أهرامات الجيزة الثلاثة': 'The three Pyramids of Giza.', 'تمثال أبو الهول في هضبة الجيزة': 'The Sphinx statue on the Giza plateau.',
+ 'قبة الصخرة في القدس (بُنيت 691-692م)': 'The Dome of the Rock in Jerusalem (built 691-692 AD).', 'آيا صوفيا في إسطنبول، مسجد عثماني بعمارة بيزنطية': 'Hagia Sophia in Istanbul, an Ottoman mosque with Byzantine architecture.',
+ 'تاج محل في الهند، من روائع العمارة الإسلامية': 'The Taj Mahal in India, a masterpiece of Islamic architecture.', 'زقورة أور العظمى جنوب العراق': 'The Great Ziggurat of Ur in southern Iraq.',
+ 'أطلال مدينة أور الأثرية قرب الناصرية': 'Ruins of the ancient city of Ur near Nasiriyah.', 'مدرجات زقورة أور عن قرب': 'The terraces of the Ziggurat of Ur up close.',
+ 'تفاصيل معبد البارثينون في أكروبوليس أثينا': 'Details of the Parthenon temple on the Acropolis of Athens.', 'الواجهة الغربية للبارثينون': 'The western facade of the Parthenon.',
+ 'البارثينون في الليل': 'The Parthenon at night.', 'الكولوسيوم في روما عند الغروب': 'The Colosseum in Rome at sunset.',
+ 'الكولوسيوم، أكبر مدرج روماني': 'The Colosseum, the largest Roman amphitheatre.', 'الواجهة الخارجية للكولوسيوم وأقواسه': 'The outer facade of the Colosseum and its arches.',
+ 'سور الصين العظيم عند موتيانيو قرب بكين': 'The Great Wall of China at Mutianyu near Beijing.', 'السور العظيم في صورة تاريخية من عام 1907': 'The Great Wall in a historic photograph from 1907.',
+ 'السور يتعرج فوق الجبال': 'The Wall winding over the mountains.', 'الجسر الحديدي في كولبروكديل، أول جسر حديدي كبير (1779)': 'The Iron Bridge at Coalbrookdale, the first great iron bridge (1779).',
+ 'الجسر الحديدي فوق نهر سيفرن': 'The Iron Bridge over the River Severn.', 'قوس الجسر المصبوب من الحديد': 'The cast-iron arch of the bridge.',
+ 'ادخل حضارة مصر الفرعونية ←': 'Enter Pharaonic Egypt ←', 'ادخل حضارة بلاد الرافدين ←': 'Enter Mesopotamia ←',
+ 'ادخل حضارة اليونان القديمة ←': 'Enter Ancient Greece ←', 'ادخل حضارة روما ←': 'Enter Rome ←',
+ 'ادخل حضارة الصين القديمة ←': 'Enter Ancient China ←', 'ادخل حضارة الحضارة الإسلامية ←': 'Enter Islamic Civilization ←',
+ 'ادخل حضارة الثورة الصناعية ←': 'Enter The Industrial Revolution ←', 'ادخل حضارة وادي السند ←': 'Enter Indus Valley ←',
+ 'ادخل حضارة المايا ←': 'Enter The Maya ←', 'ادخل حضارة الأزتك ←': 'Enter The Aztecs ←',
+ 'ادخل حضارة الإنكا ←': 'Enter The Inca ←', 'ادخل حضارة إمبراطورية مالي ←': 'Enter Mali Empire ←',
+ 'ادخل حضارة اليابان القديمة ←': 'Enter Ancient Japan ←', 'ادخل حضارة الخمير ←': 'Enter The Khmer ←',
+ 'ادخل حضارة الأولمك ←': 'Enter The Olmec ←'
   };
   Object.keys(COMMON).forEach(function (k) { cache[k] = COMMON[k]; });
   function saveCache() {
@@ -221,15 +289,26 @@
      Google Translate's lightweight endpoint (no key, generous browser quota).
      Same per-string isolation: failures become null and are retried later. */
   function googleOne(text) {
-    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(text);
-    var init = {};
-    try { init.signal = AbortSignal.timeout(12000); } catch (e) { /* older browser: no timeout */ }
-    return fetch(url, init).then(function (r) { if (!r.ok) throw Error('gtx'); return r.json(); }).then(function (d) {
-      if (!d || !d[0]) throw Error('gtx');
-      var t = d[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('');
-      if (!t) throw Error('gtx');
-      return t;
-    });
+    /* Long strings are chunked like MyMemory: one huge GET URL would be
+       rejected or truncated, silently leaving long paragraphs untranslated
+       whenever the server quota is spent and the browser fallback is used. */
+    var parts = myMemoryChunks(text, 1200), out = '';
+    function oneChunk(chunk) {
+      var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(chunk);
+      var init = {};
+      try { init.signal = AbortSignal.timeout(12000); } catch (e) { /* older browser: no timeout */ }
+      return fetch(url, init).then(function (r) { if (!r.ok) throw Error('gtx'); return r.json(); }).then(function (d) {
+        if (!d || !d[0]) throw Error('gtx');
+        var t = d[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('');
+        if (!t) throw Error('gtx');
+        return t;
+      });
+    }
+    function next(i) {
+      if (i >= parts.length) return Promise.resolve(out);
+      return oneChunk(parts[i]).then(function (t) { out += t; return next(i + 1); });
+    }
+    return next(0);
   }
   function myMemoryBatch(batch) {
     var results = new Array(batch.length), idx = 0;
