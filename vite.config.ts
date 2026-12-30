@@ -24,7 +24,7 @@ const CSP =
   "img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; " +
   "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co " +
   "wss://*.supabase.co https://api.mymemory.translated.net " +
-  "https://translate.googleapis.com https://*.wikipedia.org; " +
+  "https://translate.googleapis.com https://*.wikipedia.org https://va.vercel-scripts.com; " +
   "frame-src 'self'; frame-ancestors 'self'; worker-src 'self' blob:; " +
   "object-src 'none'; base-uri 'self'; form-action 'self'";
 
