@@ -45,18 +45,18 @@
   /* ---------- branding: "حضارات" + logo ---------- */
   document.title = 'حضارات | رحلة تفاعلية عبر الزمن';
   var lg = q('header .logo');
-  if (lg) { lg.classList.add('v5-logo'); lg.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="">Civilizations</span>'; }
+  if (lg) { lg.classList.add('v5-logo'); lg.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات" width="980" height="247"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="" width="256" height="256">Civilizations</span>'; }
   var ico = q('link[rel="icon"]'); if (ico) ico.href = '/favicon.png';
   var hero = q('#home-view .hero');
   if (hero && !q('.v5-hero-brand', hero)) {
     var hb = document.createElement('div'); hb.className = 'v5-hero-brand v6-hero-brand';
-    hb.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="">Civilizations</span>';
+    hb.innerHTML = '<img class="v6-brand-ar" src="' + LOGO + '" alt="حضارات" width="980" height="247"><span class="v6-brand-en" data-no-translate lang="en"><img src="' + MARK + '" alt="" width="256" height="256">Civilizations</span>';
     hero.insertBefore(hb, hero.firstChild);
     var h1 = q('h1', hero); if (h1) h1.textContent = 'حضارات: عوالم ضاعت… وأسرارها مستنية تكتشفها';
     var ps = qa('p', hero); if (ps[1]) ps[1].textContent = 'اختار حضارتك الأولى • اسأل تحوت عن أي سؤال • العب مع أصدقائك';
   }
   function renameMenu() {
-    var mh = q('#site-menu .menu-head strong'); if (mh) mh.innerHTML = '<img src="' + MARK + '" alt="" style="height:22px;vertical-align:middle;margin-left:6px;background:#fbf6ea;border-radius:6px;padding:2px 4px"> حضارات';
+    var mh = q('#site-menu .menu-head strong'); if (mh) mh.innerHTML = '<img src="' + MARK + '" alt="" width="256" height="256" style="height:22px;vertical-align:middle;margin-left:6px;background:#fbf6ea;border-radius:6px;padding:2px 4px"> حضارات';
     var foot = q('footer p'); if (foot) foot.textContent = 'حضارات • رحلة مفتوحة بين حضارات العالم';
     var menu = q('#site-menu');
     if (menu && !q('[data-menu="room"]', menu)) {
@@ -205,7 +205,7 @@
     var wrap = document.createElement('div'); wrap.className = 'v5-congrats'; wrap.setAttribute('role', 'dialog');
     wrap.innerHTML = '<div class="box"><div style="font-size:3rem">🎉</div><h2>تهانينا على إنهاء فصل</h2><div class="chap">«' + esc(ch.title) + '»</div>' +
       '<p style="color:var(--text-muted);margin:6px 0 0">' + esc(civ.name) + ' — الفصل ' + (idx + 1) + ' من ' + civ.chapters.length + '</p>' +
-      (art ? '<div class="art"><img src="' + esc(art.img) + '" alt="' + esc(art.name) + '"><b>🏺 ' + (isNew ? 'حصلت على أثر جديد لمتحفك' : 'أثر هذا الفصل في متحفك') + ': ' + esc(art.name) + '</b><p style="margin:6px 0 0;font-size:.9rem;color:var(--text-muted)">' + esc(art.desc) + '</p></div>' : '') +
+      (art ? '<div class="art"><img src="' + esc(art.img) + '" alt="' + esc(art.name) + '" loading="lazy" decoding="async"><b>🏺 ' + (isNew ? 'حصلت على أثر جديد لمتحفك' : 'أثر هذا الفصل في متحفك') + ': ' + esc(art.name) + '</b><p style="margin:6px 0 0;font-size:.9rem;color:var(--text-muted)">' + esc(art.desc) + '</p></div>' : '') +
       '<div class="v5-row" style="justify-content:center"><button class="v5-ok">رائع! متابعة</button>' + (idx < civ.chapters.length - 1 ? '<button class="v5-next ghost v5-btn">الفصل التالي ←</button>' : '') + '</div></div>';
     document.body.appendChild(wrap);
     var close = function () { wrap.remove(); };

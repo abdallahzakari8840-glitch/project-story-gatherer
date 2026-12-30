@@ -7,6 +7,27 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 
+// Production (Vercel) security + caching headers, emitted into
+// .vercel/output/config.json by the Nitro vercel preset.
+// CSP notes: portal.html and the hydrated shell rely on inline scripts and
+// styles, and the lazy-loaded code-highlighting chunk (shiki, WASM) needs
+// script evaluation; origins are still restricted to 'self' plus exactly the
+// services the app already uses (Supabase REST/Realtime, Google Fonts,
+// MyMemory + Google Translate browser fallbacks, Wikipedia API fallback).
+// Wikimedia/Google avatar images come through img-src https:.
+// COOP/CORP are deliberately omitted so the Supabase OAuth redirect/popup
+// flows keep working unchanged.
+const CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+  "font-src 'self' data: https://fonts.gstatic.com; " +
+  "img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; " +
+  "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co " +
+  "wss://*.supabase.co https://api.mymemory.translated.net " +
+  "https://translate.googleapis.com https://*.wikipedia.org; " +
+  "frame-src 'self'; frame-ancestors 'self'; worker-src 'self' blob:; " +
+  "object-src 'none'; base-uri 'self'; form-action 'self'";
+
 export default defineConfig({
   plugins: [
     tailwindcss(),
@@ -21,7 +42,35 @@ export default defineConfig({
     // Without it the build falls back to a plain node-server bundle
     // (.output/server/index.mjs) which Vercel does not run, leaving
     // the deployed site blank. Dev/preview (vite dev) is unaffected.
-    nitro({ preset: "vercel" }),
+    nitro({
+      preset: "vercel",
+      routeRules: {
+        "/**": {
+          headers: {
+            "content-security-policy": CSP,
+            "x-content-type-options": "nosniff",
+            "x-frame-options": "SAMEORIGIN",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "permissions-policy": "camera=(), geolocation=(), payment=(), microphone=(self)",
+            "strict-transport-security": "max-age=31536000; includeSubDomains",
+          },
+        },
+        // The portal document itself always revalidates so new ?v= script
+        // tags are picked up immediately after a deploy.
+        "/portal.html": {
+          headers: { "cache-control": "public, max-age=0, must-revalidate" },
+        },
+        // Portal scripts carry ?v= cache-busters; data files and the
+        // day/video images change rarely — short shared-cache lifetime
+        // with background revalidation keeps them fresh within the hour.
+        "/portal-v5/**": {
+          headers: { "cache-control": "public, max-age=3600, stale-while-revalidate=86400" },
+        },
+        "/portal-lib/**": {
+          headers: { "cache-control": "public, max-age=3600, stale-while-revalidate=86400" },
+        },
+      },
+    }),
   ],
   // Resolve "@/*" path aliases from tsconfig.json natively (Vite 8).
   resolve: { tsconfigPaths: true },
