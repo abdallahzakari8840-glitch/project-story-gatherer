@@ -1,5 +1,8 @@
-// Translates small batches of the portal's Arabic text while preserving order,
-// via MyMemory's free API (no key needed). Setting MYMEMORY_EMAIL (the site
+// Translates small batches of the portal's Arabic text while preserving order.
+// Primary: MyMemory's free API (no key needed); per string, when MyMemory is
+// quota-blocked or unreachable, Google Translate's lightweight endpoint is
+// tried next, so a single exhausted quota cannot strand a chapter in Arabic.
+// Setting MYMEMORY_EMAIL (the site
 // owner's real email) raises MyMemory's daily quota tenfold. Failures are
 // isolated per string: the response keeps the same length/order with `null`
 // for strings that could not be translated yet, so one quota hit no longer
@@ -75,6 +78,24 @@ async function translateOneViaMyMemory(text: string): Promise<string> {
   return parts.join("");
 }
 
+async function translateOneViaGoogle(text: string): Promise<string> {
+  const parts: string[] = [];
+  for (const chunk of splitForMyMemory(text)) {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=${encodeURIComponent(chunk)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`google ${res.status}`);
+    const data = (await res.json()) as unknown;
+    const segments = Array.isArray(data) ? (data[0] as unknown) : null;
+    if (!Array.isArray(segments)) throw new Error("google bad response");
+    const translated = segments
+      .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+      .join("");
+    if (!translated) throw new Error("google empty response");
+    parts.push(translated);
+  }
+  return parts.join("");
+}
+
 async function translateBatchViaMyMemory(texts: string[]): Promise<(string | null)[]> {
   const results: (string | null)[] = new Array(texts.length);
   let next = 0;
@@ -84,7 +105,12 @@ async function translateBatchViaMyMemory(texts: string[]): Promise<(string | nul
       try {
         results[i] = await translateOneViaMyMemory(texts[i]!);
       } catch {
-        results[i] = null;
+        /* MyMemory quota/network: fall through to the Google endpoint. */
+        try {
+          results[i] = await translateOneViaGoogle(texts[i]!);
+        } catch {
+          results[i] = null;
+        }
       }
     }
   }

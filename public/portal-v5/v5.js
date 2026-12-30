@@ -13,7 +13,7 @@
     if (i === -1) return u;
     var base = u.slice(i + 11).split('/').pop();
     var fn = window.IMG_FILES && window.IMG_FILES[base];
-    return fn ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fn) + '?width=1024' : u;
+    return fn ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(fn) + '?width=800' : u;
   }
   function bridge() { try { return window.parent && window.parent !== window ? window.parent.civBridge : null; } catch (e) { return null; } }
   function whenBridge(fn) { var b = bridge(); if (b) return fn(b); var n = 0; var t = setInterval(function () { b = bridge(); if (b || ++n > 100) { clearInterval(t); if (b) fn(b); } }, 150); }
