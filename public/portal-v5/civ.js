@@ -96,7 +96,7 @@
   var egypt = civilizations.find(function (c) { return c.id === 'egypt'; });
   var iraq = civilizations.find(function (c) { return c.id === 'mesopotamia'; });
   if (egypt) egypt.image = wmDirect('Sphinx of Giza 15.jpg');
-  if (iraq) iraq.image = wmDirect('Ishtar Gate Pergamon Museum.jpg');
+  if (iraq) iraq.image = wmDirect('Ishtar Gate at Berlin Museum.jpg');
   var oldHome = window.renderHome;
   window.renderHome = function () {
     var result = oldHome.apply(this, arguments);
