@@ -7,7 +7,15 @@
 // visitor's browser usually can reach Wikipedia, so ThothGuide retries the
 // question directly against the Wikipedia API (which allows CORS via
 // origin=*) and renders the result as if the server had answered.
-import { cleanQuery, composeWikiAnswer, type WikiLang } from "@/lib/ai/wiki-answer";
+import { composeWikiAnswer, type WikiLang } from "@/lib/ai/wiki-answer";
+import {
+  detectIntent,
+  detectLang,
+  intentAnswer,
+  rankWikiHits,
+  smartQuery,
+  type ThothContext,
+} from "@/lib/ai/thoth-brain";
 
 type WikiSearchPage = { title: string };
 type WikiArticlePage = { title: string; extract?: string; missing?: boolean };
@@ -33,7 +41,7 @@ async function bestArticle(lang: WikiLang, query: string) {
     srsearch: query,
     srlimit: "5",
   })) as { query?: { search?: WikiSearchPage[] } };
-  for (const hit of (search.query?.search ?? []).slice(0, 2)) {
+  for (const hit of rankWikiHits(search.query?.search ?? [], query).slice(0, 3)) {
     const data = (await wikiApi(lang, {
       action: "query",
       prop: "extracts",
@@ -47,14 +55,23 @@ async function bestArticle(lang: WikiLang, query: string) {
   return null;
 }
 
-/** Answer a question straight from Wikipedia in the browser, or null. */
+/**
+ * Answer a question directly in the browser, or null. Persona questions
+ * ("مين أنت؟", greetings, thanks, help, site civilizations) are answered
+ * instantly from Thoth's built-in knowledge; everything else goes to
+ * Wikipedia with a focused query and relevance-ranked hits.
+ */
 export async function answerFromWikipediaInBrowser(
   question: string,
   lang: WikiLang,
+  ctx?: ThothContext,
 ): Promise<string | null> {
-  const query = cleanQuery(question);
+  const detected = detectLang(question, lang);
+  const intent = detectIntent(question);
+  if (intent) return intentAnswer(intent, detected, ctx);
+  const query = smartQuery(question);
   if (!query) return null;
-  const order: WikiLang[] = lang === "en" ? ["en", "ar"] : ["ar", "en"];
+  const order: WikiLang[] = detected === "en" ? ["en", "ar"] : ["ar", "en"];
   for (const candidate of order) {
     try {
       const page = await bestArticle(candidate, query);

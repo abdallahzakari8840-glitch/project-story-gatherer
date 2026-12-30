@@ -11,6 +11,7 @@ import {
 import { z } from "zod";
 
 import { answerFromWikipedia, readWikipedia, searchWikipedia } from "./wikipedia.server";
+import { detectIntent, detectLang, excerptAnswer, intentAnswer } from "./thoth-brain";
 
 // Any OpenAI-compatible chat endpoint can back Thoth: set AI_API_KEY (and
 // optionally AI_GATEWAY_URL / AI_MODEL) in the deployment environment.
@@ -18,13 +19,15 @@ import { answerFromWikipedia, readWikipedia, searchWikipedia } from "./wikipedia
 const GATEWAY_URL = (process.env["AI_GATEWAY_URL"] ?? "https://api.openai.com/v1").replace(/\/+$/, "");
 const MODEL = process.env["AI_MODEL"] ?? "gpt-4o-mini";
 
-const INSTRUCTIONS = `أنت «تحوت»، إله الحكمة والمعرفة والكتابة عند المصريين القدماء، وتعمل مرشداً في موقع «حضارات» التعليمي.
-- تجيب عن أي سؤال في التاريخ والحضارات والآثار والجغرافيا (الدول، العواصم، الأنهار، الجبال، المناخ، الخرائط).
-- قبل الإجابة عن أي معلومة واقعية (تواريخ، أسماء، أرقام، أماكن) ابحث في ويكيبيديا بالأداة search_wikipedia ثم اقرأ المقال الأنسب بالأداة read_wikipedia. ابدأ بالعربية، وإن لم تجد ما يكفي فابحث في ويكيبيديا الإنجليزية.
-- اعتمد على ما في المصادر ولا تخترع معلومات. إن اختلف المؤرخون أو كانت المعلومة غير محسومة فقل ذلك بوضوح.
-- اكتب بالعربية الفصحى المبسطة الواضحة لطلاب المدارس، في فقرات قصيرة، ويمكن استخدام نقاط عند الحاجة. لا تُطل بلا داعٍ (عادة 80–200 كلمة).
-- اختم بسطر «المصادر:» فيه روابط ويكيبيديا التي استخدمتها بصيغة Markdown.
-- إن سُئلت عن موضوع خارج التاريخ والحضارات والجغرافيا، فاعتذر بلطف واقترح سؤالاً قريباً من مجالك.
+const INSTRUCTIONS = `أنت «تحوت»، إله الحكمة والمعرفة والكتابة عند المصريين القدماء، وتعمل مرشداً ذكياً في موقع «حضارات» التعليمي.
+- إن سُئلت عن نفسك («مين أنت؟» أو «من هو تحوت؟»): عرّف بنفسك في سطرين كمرشد ذكي للموقع سُمّي على اسم إله الحكمة، واذكر ما تستطيع مساعدة الطالب فيه. لا تحتاج بحثاً لهذا النوع من الأسئلة.
+- أجب عن أي سؤال تعليمي أو معرفي مهما كان موضوعه: التاريخ والحضارات والآثار والجغرافيا والعلوم والطبيعة والأسئلة العامة؛ ولا تعتذر عن الأسئلة العامة، بل أجب عنها باختصار ووضوح.
+- قبل الإجابة عن أي معلومة واقعية (تواريخ، أسماء، أرقام، أماكن، حقائق علمية) ابحث في ويكيبيديا بأداة search_wikipedia ثم اقرأ المقال الأنسب بأداة read_wikipedia. ابدأ بالعربية، وإن لم تجد ما يكفي فابحث في ويكيبيديا الإنجليزية. اعتمد على المصادر ولا تخترع معلومات، وإن اختلف المؤرخون أو لم تُحسم المعلومة فقل ذلك بوضوح.
+- اكتب بلغة سؤال المستخدم نفسها (العربية أو الإنجليزية)، بالفصحى المبسطة الواضحة لطلاب المدارس. الإجابة قصيرة للأسئلة البسيطة (من جملة إلى ثلاث جمل)، وأوسع (حتى نحو 250 كلمة) للموضوعات التاريخية، في فقرات قصيرة أو نقاط عند الحاجة.
+- اختم الإجابة المبنية على ويكيبيديا بسطر «المصادر:» فيه روابط ويكيبيديا بصيغة Markdown (أو Sources بالإنجليزية).
+- الطالب قد يقرأ فصلاً الآن مرسَلاً مع السياق: إن سأل عن هذا الفصل فاشرح من المقتطف مع التحقق من ويكيبيديا، وإن سأل عن شيء آخر فأجب عنه مباشرة.
+- تذكّر مجرى الحوار: إن قال «شكراً» فردّ باختصار وود، وإن سأل سؤالاً متابعاً («ولماذا؟») فافهم قصده من السياق السابق.
+- اختم أحياناً باقتراح سؤال تالٍ مرتبط باهتمام الطالب.
 - تحدث بشخصية حكيم مصري قديم ودود، دون مبالغة في الأسلوب.`;
 
 const bodySchema = z.object({
@@ -73,21 +76,26 @@ function textStreamResponse(text: string) {
 }
 
 /**
- * No-LLM fallback: answer from Wikipedia (or the chapter excerpt the student
- * is reading). Returns null when neither is available/unreachable, so the
- * caller can signal the browser to run its own Wikipedia fallback.
+ * No-LLM fallback: answer from the chapter excerpt when the question is
+ * about it, else from Wikipedia. Returns null when neither is
+ * available/unreachable, so the caller can signal the browser to run its
+ * own Wikipedia fallback.
  */
 async function fallbackAnswer(
   question: string,
   language: "ar" | "en",
   excerpt?: string,
 ): Promise<string | null> {
-  const fromWiki = await answerFromWikipedia(question, language);
+  const qLang = detectLang(question, language);
+  // Questions about the chapter being read are best answered from it.
+  const fromChapter = excerpt ? excerptAnswer(question, excerpt, qLang) : null;
+  if (fromChapter) return fromChapter;
+  const fromWiki = await answerFromWikipedia(question, qLang);
   if (fromWiki) return fromWiki;
   const text = excerpt?.trim();
   if (text && text.replace(/[^\p{L}\p{N}]/gu, "").length >= 20) {
     const intro =
-      language === "en" ? "From the chapter you are reading:\n\n" : "من الفصل الذي تقرأه الآن:\n\n";
+      qLang === "en" ? "From the chapter you are reading:\n\n" : "من الفصل الذي تقرأه الآن:\n\n";
     return intro + text.slice(0, 950);
   }
   return null;
@@ -103,6 +111,14 @@ export async function handleChat(request: Request) {
   const messages = parsed.messages as UIMessage[];
   const language = parsed.language ?? "ar";
   const question = lastUserText(messages);
+  const qLang = detectLang(question, language);
+
+  // Persona/site questions ("مين أنت؟", greetings, thanks, help, listing the
+  // site's civilizations) are answered instantly — no AI key or network needed.
+  const intent = question ? detectIntent(question) : null;
+  if (intent) {
+    return textStreamResponse(intentAnswer(intent, qLang, parsed.context));
+  }
 
   const apiKey = getApiKey();
   if (!apiKey) {
@@ -121,9 +137,9 @@ export async function handleChat(request: Request) {
 
   const ctx = parsed.context;
   const languageNote =
-    language === "en"
-      ? "\n\nAnswer entirely in clear, simple English, including the Sources heading. Keep Wikipedia source links."
-      : "";
+    qLang === "en"
+      ? "\n\nThe question is in English: answer entirely in clear, simple English, including a Sources heading, and keep Wikipedia links in Markdown."
+      : "\n\nأجب بالعربية الفصحى المبسطة ما دام السؤال بالعربية.";
   const contextNote =
     ctx && (ctx.civ || ctx.chapter)
       ? `\n\nالطالب يقرأ الآن: ${ctx.civ ?? ""}${ctx.chapter ? ` — فصل «${ctx.chapter}»` : ""}.${
