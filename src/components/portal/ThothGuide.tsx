@@ -71,12 +71,14 @@ function textOf(m: UIMessage) {
 
 const SUGGESTIONS = {
   ar: [
+    "مين أنت؟",
     "لماذا بنى المصريون الأهرامات؟",
     "ما هي عاصمة الدولة العباسية؟",
     "ما أطول نهر في أفريقيا؟",
     "من هو حمورابي؟",
   ],
   en: [
+    "Who are you?",
     "Why did Egyptians build pyramids?",
     "What was the Abbasid capital?",
     "What is Africa's longest river?",
@@ -163,7 +165,7 @@ export default function ThothGuide({
           try {
             const question = lastUserTextFromBody(init?.body);
             const answer = question
-              ? await answerFromWikipediaInBrowser(question, langRef.current)
+              ? await answerFromWikipediaInBrowser(question, langRef.current, ctxRef.current)
               : null;
             if (answer) return uiStreamResponse(answer);
           } catch {
@@ -184,7 +186,7 @@ export default function ThothGuide({
       fallbackAttempted.current.add(lastUser.id);
       const question = textOf(lastUser);
       const answer = question
-        ? await answerFromWikipediaInBrowser(question, langRef.current)
+        ? await answerFromWikipediaInBrowser(question, langRef.current, ctxRef.current)
         : null;
       if (!answer) return;
       setFallbackRecovered(true);
@@ -322,8 +324,8 @@ export default function ThothGuide({
           ? "Speaking…"
           : "أتحدث…"
         : en
-          ? "Ask me about history and civilizations"
-          : "اسألني عن التاريخ والحضارات";
+          ? "Ask me about history or anything else"
+          : "اسألني عن التاريخ أو أي سؤال عام";
 
   return (
     <section
@@ -417,11 +419,11 @@ export default function ThothGuide({
         <ConversationContent className="gap-5 px-3 py-4">
           {messages.length === 0 ? (
             <ConversationEmptyState
-              title={en ? "Ask me about history and civilizations" : "اسألني عن التاريخ والحضارات"}
+              title={en ? "Ask me anything — history or general knowledge" : "اسألني عن التاريخ أو أي سؤال عام"}
               description={
                 en
-                  ? "I search Wikipedia and answer with sources."
-                  : "أبحث لك في ويكيبيديا وأجيبك مع ذكر المصادر."
+                  ? "I search Wikipedia and the site's content and answer with sources."
+                  : "أبحث في ويكيبيديا ومحتوى الموقع وأجيبك مع ذكر المصادر."
               }
               icon={
                 <span className="text-4xl" aria-hidden>

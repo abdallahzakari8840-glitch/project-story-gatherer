@@ -1,5 +1,6 @@
 // Wikipedia lookups used by the Thoth guide's tools. Runs on the server only.
-import { cleanQuery, composeWikiAnswer, type WikiLang } from "./wiki-answer";
+import { composeWikiAnswer, type WikiLang } from "./wiki-answer";
+import { detectLang, rankWikiHits, smartQuery } from "./thoth-brain";
 
 const UA = "Hadarat-Educational/1.0";
 
@@ -63,21 +64,24 @@ export async function readWikipedia(title: string, lang: Lang = "ar") {
 /**
  * Direct (no-LLM) answer built from the best Wikipedia match.
  * Used when the AI gateway is not configured or fails, so Thoth still
- * answers instead of dying with a generic error. Tries the preferred
- * language first, then the other one. Returns null when nothing usable
- * was found (including when Wikipedia is unreachable from the server).
+ * answers instead of dying with a generic error. The question is turned
+ * into a focused search query, hits are ranked by relevance to it, and
+ * the question's own language is tried first (then the other one).
+ * Returns null when nothing usable was found (including when Wikipedia
+ * is unreachable from the server).
  */
 export async function answerFromWikipedia(
   question: string,
   lang: Lang = "ar",
 ): Promise<string | null> {
-  const query = cleanQuery(question);
+  const query = smartQuery(question);
   if (!query) return null;
-  const order: Lang[] = lang === "en" ? ["en", "ar"] : ["ar", "en"];
+  const detected = detectLang(question, lang);
+  const order: Lang[] = detected === "en" ? ["en", "ar"] : ["ar", "en"];
   for (const candidate of order) {
     try {
       const { results } = await searchWikipedia(query, candidate);
-      for (const hit of results.slice(0, 2)) {
+      for (const hit of rankWikiHits(results, query).slice(0, 3)) {
         const article = await readWikipedia(hit.title, candidate);
         if (!article.found || !("text" in article) || !article.url) continue;
         const answer = composeWikiAnswer({
@@ -87,6 +91,19 @@ export async function answerFromWikipedia(
           lang: candidate as WikiLang,
         });
         if (answer) return answer;
+      }
+      // Short queries may be exact article titles that search ranked poorly.
+      if (query.split(/\s+/).length <= 4) {
+        const article = await readWikipedia(query, candidate);
+        if (article.found && "text" in article && article.url) {
+          const answer = composeWikiAnswer({
+            title: article.title,
+            url: article.url,
+            extract: article.text,
+            lang: candidate as WikiLang,
+          });
+          if (answer) return answer;
+        }
       }
     } catch {
       // Network/HTTP failure for this language — try the next one.
